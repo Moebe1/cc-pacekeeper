@@ -19,7 +19,21 @@ import {
     resolveLaneName,
     type Checkpoint
 } from './checkpoint';
-import { contextPercent, readContextTokens, resolveUsableContextWindow } from './ctx-tokens';
+import { contextPercent, exceeds400kAuto, readContextTokens, resolveAutoCompactWindow } from './ctx-tokens';
+import {
+    applyOps,
+    checkpointView,
+    embedGraph,
+    emptyGraph,
+    pageMarkdown,
+    pageView,
+    renderView,
+    seedGraphFromGoal,
+    showNode,
+    similarIds,
+    splitBody,
+    type Graph
+} from './checkpoint-graph';
 import { readUsageCacheFile } from './vendor/usage-fetch';
 import { projectRootFromTranscript, resolveProjectRoot, transcriptPathForSession, worktreeInfo } from './resolve-root';
 import { archiveHandoff, listHandoffs, writeHandoff } from './agent-budget';
@@ -30,6 +44,10 @@ interface Args {
     flags: Record<string, string | true>;
     positional: string[];
 }
+
+/** Flags that never take a value, so `resume --quiet main` keeps `main` as
+ *  the lane. (Older flags keep their old parsing.) */
+const BOOLEAN_FLAGS = new Set(['quiet', 'all']);
 
 export function parseArgs(argv: string[]): Args {
     const [verb = 'help', ...rest] = argv;
@@ -43,7 +61,7 @@ export function parseArgs(argv: string[]): Args {
                 flags[a.slice(2, eq)] = a.slice(eq + 1);
             } else {
                 const next = rest[i + 1];
-                if (next !== undefined && !next.startsWith('--')) {
+                if (!BOOLEAN_FLAGS.has(a.slice(2)) && next !== undefined && !next.startsWith('--')) {
                     flags[a.slice(2)] = next;
                     i++;
                 } else {
@@ -81,23 +99,29 @@ function buildSavePrompt(cwd: string): void {
         '## Goal',
         '<the user\'s request in their own words, quoted verbatim; on later saves in this lane copy the lane goal verbatim — progress goes under Status>',
         '',
+        '## Constraints',
+        '<rules and limits the user set, in their words; or "none">',
+        '',
         '## Status',
-        '<where we are in the plan; bullet list of completed steps>',
+        '<where we are in the plan; bullet list of completed steps; mark anything not checked this session UNVERIFIED: and say how to check it>',
         '',
         '## In flight',
-        '<the exact step interrupted, with enough detail for fresh-session resume>',
+        '<the exact step interrupted, with enough detail for fresh-session resume; for each open step, what it depends on or is blocked by>',
         '',
         '## Next',
-        '<the next concrete step>',
+        '<the next concrete step, and what it waits on>',
+        '',
+        '## Decisions',
+        '<current decisions and settings with their values, what each replaced, and approaches rejected (do not retry)>',
         '',
         '## Open questions',
-        '<anything blocked on user input; or "none">',
+        '<every question still open for the user, and answered ones with the answer; or "none">',
         '',
         '## References',
-        '- <plan/PR/issue/related-file>'
+        '- <every file, branch, PR, issue, doc, command or URL the work depends on, and what it is for>'
     ].join('\n');
     process.stdout.write(tpl);
-    process.stderr.write(`\nFill in the template above and re-invoke with --body or via the /cc-pacekeeper:checkpoint skill in cwd ${cwd}.\n`);
+    process.stderr.write(`\nFill in the template above and re-invoke with --body, or save edits to the lane's graph with --ops-file (see the /cc-pacekeeper:checkpoint skill), in cwd ${cwd}.\n`);
 }
 
 async function readAllStdin(): Promise<string> {
@@ -111,8 +135,10 @@ function gatherMeters(transcriptPath: string | undefined, configWindowSize: numb
     const ctx = transcriptPath ? readContextTokens(transcriptPath) : null;
     const meters: Record<string, unknown> = {};
     if (ctx) {
-        const usable = resolveUsableContextWindow(ctx.model, configWindowSize);
-        meters.context_pct = Math.round(contextPercent(ctx.contextLength, usable));
+        let window = resolveAutoCompactWindow(ctx.model, configWindowSize);
+        // Past 400K uncompacted means this session is not on the 400K default.
+        if (exceeds400kAuto(window.source, ctx)) window = resolveAutoCompactWindow(ctx.model, configWindowSize, undefined, { raised: true });
+        meters.context_pct = Math.round(contextPercent(ctx.contextLength, window.tokens));
     }
     if (usage) {
         if (usage.sessionUsage !== undefined) meters.five_hour_pct = Math.round(usage.sessionUsage);
@@ -148,16 +174,28 @@ export function verbSave(args: Args, cwd: string, cfg: ReturnType<typeof loadCon
     const wakeAt = typeof args.flags['wake-at'] === 'string' ? args.flags['wake-at'] : undefined;
     const wakePrompt = typeof args.flags['wake-prompt'] === 'string' ? args.flags['wake-prompt'] : undefined;
 
+    const opsArg = readOpsArg(args);
+
     return (async () => {
         let body = bodyFromFlag ?? bodyFromFile;
-        if (body === null) {
+        if (opsArg !== null && body !== null) {
+            process.stdout.write('Give either --ops/--ops-file (a graph save) or --body/--body-file (a markdown save), not both — nothing saved.\n');
+            process.exitCode = 2;
+            return;
+        }
+        if (opsArg !== null && 'error' in opsArg) {
+            process.stdout.write(`${opsArg.error} — nothing saved.\n`);
+            process.exitCode = 2;
+            return;
+        }
+        if (opsArg === null && body === null) {
             // Try stdin; if empty, emit template and bail.
             if (!process.stdin.isTTY) {
                 const stdin = await readAllStdin();
                 if (stdin.trim() !== '') body = stdin;
             }
         }
-        if (body === null || body.trim() === '') {
+        if (opsArg === null && (body === null || body.trim() === '')) {
             buildSavePrompt(cwd);
             process.exitCode = 2;
             return;
@@ -182,10 +220,33 @@ export function verbSave(args: Args, cwd: string, cfg: ReturnType<typeof loadCon
         // without a Goal section and lanes with no recent anchor pass through.
         const lane = resolveLaneName(laneSource, cwd);
         const anchor = laneGoalAnchor(cwd, cfg.checkpoint_dir_name, lane, cfg.checkpoint.stale_after_days);
+        const notes: string[] = [];
+        let graphGoalChanged = false;
+        if (opsArg !== null) {
+            // Graph save: apply the edits to the lane's current graph. The goal
+            // comes from that graph (locked), so there is no goal to compare.
+            const built = buildGraphSave(opsArg.ops, anchor, args.flags['goal-changed'] !== undefined);
+            if (built.errors.length > 0) {
+                process.stdout.write([
+                    `Graph save refused — nothing saved. Fix these and run the same save again:`,
+                    ...built.errors.map(e => `  - ${e}`),
+                    ...(built.warnings.length ? ['Warnings:', ...built.warnings.map(w => `  - ${w}`)] : []),
+                    ''
+                ].join('\n'));
+                process.exitCode = 2;
+                return;
+            }
+            body = built.body;
+            graphGoalChanged = built.goalChanged;
+            notes.push(...built.warnings.map(w => `Warning: ${w}`), ...built.notes);
+        } else if (anchor && splitBody(anchor.body).graph) {
+            notes.push(`Note: lane "${lane}" was a graph checkpoint; this markdown save replaces it, and the next --ops save starts a new graph from this Goal. Use --ops-file to keep editing the graph.`);
+        }
+        body = body!;
         const newGoal = goalSection(body);
-        const anchorGoal = anchor ? goalSection(anchor.body) : null;
-        const goalChanged = anchorGoal !== null && newGoal !== null && normalizeGoal(anchorGoal) !== normalizeGoal(newGoal);
-        if (goalChanged && args.flags['goal-changed'] === undefined) {
+        const anchorGoal = anchor ? goalSection(splitBody(anchor.body).view) : null;
+        const goalChanged = graphGoalChanged || (opsArg === null && anchorGoal !== null && newGoal !== null && normalizeGoal(anchorGoal) !== normalizeGoal(newGoal));
+        if (opsArg === null && goalChanged && args.flags['goal-changed'] === undefined) {
             process.stdout.write([
                 `Goal differs from lane "${lane}"'s current goal — nothing saved.`,
                 `Lane goal (${path.basename(anchor!.path)}, ${anchor!.frontmatter.status}):`,
@@ -222,7 +283,70 @@ export function verbSave(args: Args, cwd: string, cfg: ReturnType<typeof loadCon
         if (supersededPaths.length > 0) {
             process.stdout.write(`Superseded ${supersededPaths.length} earlier active checkpoint(s) → archive/\n`);
         }
+        for (const n of notes) process.stdout.write(`${n}\n`);
     })();
+}
+
+type OpsArg = { ops: unknown } | { error: string } | null;
+
+/** `--ops <json>` or `--ops-file <path>`: the edits of a graph save. Accepts
+ *  a JSON array, or an object with an `ops` array. */
+function readOpsArg(args: Args): OpsArg {
+    const inline = args.flags.ops;
+    const file = args.flags['ops-file'];
+    if (inline === undefined && file === undefined) return null;
+    let raw: string;
+    if (typeof file === 'string') {
+        try { raw = fs.readFileSync(file, 'utf8'); }
+        catch (e) { return { error: `Could not read --ops-file ${file}: ${e instanceof Error ? e.message : String(e)}` }; }
+    } else if (typeof inline === 'string') {
+        raw = inline;
+    } else {
+        return { error: '--ops needs a JSON array and --ops-file needs a path' };
+    }
+    try {
+        const v = JSON.parse(raw) as unknown;
+        if (Array.isArray(v)) return { ops: v };
+        if (v && typeof v === 'object' && Array.isArray((v as { ops?: unknown }).ops)) return { ops: (v as { ops: unknown[] }).ops };
+        return { error: 'The ops must be a JSON array of edits (or {"ops": [...]})' };
+    } catch (e) {
+        return { error: `The ops are not valid JSON: ${e instanceof Error ? e.message : String(e)}` };
+    }
+}
+
+interface GraphSave { body: string; errors: string[]; warnings: string[]; notes: string[]; goalChanged: boolean }
+
+/** Apply a graph save's ops to the lane's current graph and render the body. */
+export function buildGraphSave(ops: unknown, anchor: Checkpoint | null, goalChangedFlag: boolean): GraphSave {
+    const notes: string[] = [];
+    let base: Graph = emptyGraph();
+    if (anchor) {
+        const split = splitBody(anchor.body);
+        if (split.graph) {
+            base = split.graph;
+        } else {
+            const goal = goalSection(split.view);
+            if (goal !== null) {
+                base = seedGraphFromGoal(goal);
+                base.nodes.push({
+                    id: 'MD-SEED', type: 'note',
+                    text: `This graph started from the markdown checkpoint ${path.basename(anchor.path)}; its other sections are in that file under archive/.`,
+                    born: 0, updated: 0, history: []
+                });
+                notes.push(`Note: lane's last checkpoint (${path.basename(anchor.path)}) was markdown. Started the graph from its Goal; its other sections were not carried over, so add the live work, decisions and open questions as ops.`);
+            }
+            if (split.graphError) notes.push(`Note: the lane's last checkpoint had an unreadable graph (${split.graphError}); started from its Goal.`);
+        }
+    }
+    const res = applyOps(base, ops, base.cycle + 1, { goalChanged: goalChangedFlag });
+    const oldGoal = base.nodes.find(n => n.type === 'goal')?.text;
+    const newGoal = res.graph.nodes.find(n => n.type === 'goal')?.text;
+    const view = renderView(res.graph).text;
+    const body = embedGraph(view, res.graph);
+    if (res.errors.length === 0) {
+        notes.push(`Graph save ${res.graph.cycle}: ${res.graph.nodes.length} items, ${res.graph.edges.length} links; full view ${view.length} characters.`);
+    }
+    return { body, errors: res.errors, warnings: res.warnings, notes, goalChanged: oldGoal !== undefined && newGoal !== undefined && oldGoal !== newGoal };
 }
 
 export function verbList(args: Args, cwd: string, cfg: ReturnType<typeof loadConfig>): void {
@@ -286,14 +410,23 @@ function resolveTarget(selector: string | undefined, active: Checkpoint[]): Chec
     return found;
 }
 
-function printOrientation(ckpt: Checkpoint): void {
+function printOrientation(ckpt: Checkpoint, opts: { budget: number; quiet?: boolean }): void {
     process.stdout.write('=== Checkpoint orientation ===\n');
     process.stdout.write(`File: ${ckpt.path}\n`);
     process.stdout.write(`Lane: ${laneOf(ckpt.frontmatter)}\n`);
     process.stdout.write(`Created: ${ckpt.frontmatter.created_at}\n`);
     if (ckpt.frontmatter.git_branch) process.stdout.write(`Git: ${ckpt.frontmatter.git_branch} @ ${ckpt.frontmatter.git_head ?? '?'}\n`);
     process.stdout.write('\n');
-    process.stdout.write(ckpt.body + '\n');
+    if (opts.quiet) {
+        process.stdout.write('(Body not printed: --quiet. It is already in this session; `pacekeeper-checkpoint show` prints it again.)\n');
+    } else {
+        const view = checkpointView(ckpt.body, opts.budget);
+        if (view.graphError) process.stdout.write(`(This checkpoint's graph could not be read: ${view.graphError}. Showing its saved view.)\n\n`);
+        process.stdout.write(view.text.replace(/\n+$/, '') + '\n');
+        if (view.shortened) {
+            process.stdout.write(`\n(Shortened to about ${opts.budget} characters so it shows in full; the file holds everything.)\n`);
+        }
+    }
     process.stdout.write('\n=== End checkpoint ===\n');
     // Auto-loop wake re-arming: if the block-reset wake time is still ahead,
     // the checkpoint being resumed manually (e.g. in-session) means whatever
@@ -362,7 +495,7 @@ export function verbPeek(args: Args, cwd: string, cfg: ReturnType<typeof loadCon
     const active = listActive(cwd, cfg.checkpoint_dir_name);
     const ckpt = resolveTarget(args.positional[0], active);
     if (!ckpt) { process.exitCode = active.length === 0 ? 0 : 1; return; }
-    printOrientation(ckpt);
+    printOrientation(ckpt, { budget: cfg.checkpoint.resume_budget_chars });
 }
 
 export function verbResume(args: Args, cwd: string, cfg: ReturnType<typeof loadConfig>): void {
@@ -370,7 +503,7 @@ export function verbResume(args: Args, cwd: string, cfg: ReturnType<typeof loadC
     const ckpt = resolveTarget(args.positional[0], active);
     if (!ckpt) { process.exitCode = active.length === 0 ? 0 : (args.positional[0] ? 1 : 0); return; }
 
-    printOrientation(ckpt);
+    printOrientation(ckpt, { budget: cfg.checkpoint.resume_budget_chars, quiet: args.flags.quiet === true });
 
     // Same rule as `save`: record the resuming session only when its id is the
     // one with a transcript (see verbSave).
@@ -387,6 +520,81 @@ export function verbResume(args: Args, cwd: string, cfg: ReturnType<typeof loadC
     if (args.flags.worktree === true) {
         handleWorktreeFlag(ckpt, cwd);
     }
+}
+
+/**
+ * The lane's newest active or resumed checkpoint, active or archived, any
+ * age: what `show` reads, so it works after `resume` has archived it.
+ */
+function newestInLane(cwd: string, cfg: ReturnType<typeof loadConfig>, lane: string): Checkpoint | null {
+    const stamp = (c: Checkpoint): number => Math.max(
+        Date.parse(c.frontmatter.created_at) || 0,
+        c.frontmatter.resumed_at ? (Date.parse(c.frontmatter.resumed_at) || 0) : 0
+    );
+    return [...listLive(cwd, cfg.checkpoint_dir_name), ...listArchive(cwd, cfg.checkpoint_dir_name)]
+        .filter(c => laneOf(c.frontmatter) === lane)
+        .filter(c => c.frontmatter.status === 'active' || c.frontmatter.status === 'resumed')
+        .sort((a, b) => stamp(b) - stamp(a))[0] ?? null;
+}
+
+/**
+ * `show [<id>] [--lane <name|N>] [--all] [--page N]`: read the lane's current
+ * checkpoint without archiving anything. Bare: the shortened resume view.
+ * `<id>`: one graph item with its links and history. `--all`: everything,
+ * in pages of the resume budget.
+ */
+export function verbShow(args: Args, cwd: string, cfg: ReturnType<typeof loadConfig>): void {
+    const budget = cfg.checkpoint.resume_budget_chars;
+    const laneFlag = typeof args.flags.lane === 'string' ? args.flags.lane : undefined;
+    const active = listActive(cwd, cfg.checkpoint_dir_name);
+    let lane: string;
+    if (laneFlag !== undefined && /^\d+$/.test(laneFlag)) {
+        const c = active[parseInt(laneFlag, 10) - 1];
+        if (!c) { process.stdout.write(`Index ${laneFlag} out of range. Use \`list\` to see active checkpoints (1..${active.length}).\n`); process.exitCode = 1; return; }
+        lane = laneOf(c.frontmatter);
+    } else if (laneFlag !== undefined) {
+        lane = sanitizeLaneName(laneFlag);
+    } else if (active.length === 1) {
+        lane = laneOf(active[0]!.frontmatter);
+    } else {
+        lane = resolveLaneName(undefined, cwd);
+    }
+    const ckpt = newestInLane(cwd, cfg, lane);
+    if (!ckpt) {
+        process.stdout.write(`No active or resumed checkpoint in lane "${lane}". Use \`list\` (or \`list --archived\`) to see lanes, and --lane to pick one.\n`);
+        process.exitCode = 1;
+        return;
+    }
+    const split = splitBody(ckpt.body);
+    const id = args.positional[0];
+    process.stdout.write(`Lane ${lane}: ${path.basename(ckpt.path)} (${ckpt.frontmatter.status})\n\n`);
+    if (id !== undefined) {
+        if (!split.graph) {
+            process.stdout.write('This checkpoint is markdown, so it has no item ids. Use `show --all` to read it whole.\n');
+            process.exitCode = 1;
+            return;
+        }
+        const out = showNode(split.graph, id);
+        if (out === null) {
+            const near = similarIds(split.graph, id);
+            process.stdout.write(`No item "${id}".${near.length ? ` Close ids: ${near.join(', ')}.` : ''}\n`);
+            process.exitCode = 1;
+            return;
+        }
+        process.stdout.write(out);
+        return;
+    }
+    if (args.flags.all === true) {
+        const pages = split.graph ? pageView(split.graph, budget) : pageMarkdown(split.view, budget);
+        const pageFlag = typeof args.flags.page === 'string' ? parseInt(args.flags.page, 10) : 1;
+        const n = Number.isFinite(pageFlag) && pageFlag >= 1 ? pageFlag : 1;
+        if (n > pages.length) { process.stdout.write(`There ${pages.length === 1 ? 'is 1 page' : `are ${pages.length} pages`}.\n`); process.exitCode = 1; return; }
+        process.stdout.write(`Page ${n} of ${pages.length}\n\n${pages[n - 1]!.replace(/\n+$/, '')}\n`);
+        if (n < pages.length) process.stdout.write(`\nMore: \`pacekeeper-checkpoint show --all --page ${n + 1}${laneFlag ? ` --lane ${laneFlag}` : ''}\`\n`);
+        return;
+    }
+    const view = checkpointView(ckpt.body, budget);
+    process.stdout.write(view.text.replace(/\n+$/, '') + '\n');
 }
 
 export function verbDiscard(args: Args, cwd: string, cfg: ReturnType<typeof loadConfig>): void {
@@ -531,22 +739,32 @@ function verbHelp(): void {
         'git branch name (or "default" outside a repo / detached HEAD).',
         '',
         'Verbs:',
-        '  save [--body <text> | --body-file <path>] [--trigger <kind>] [--name <slug>]',
-        '       [--session-id <id>] [--transcript-path <path>] [--cwd <path>] [--goal-changed]',
-        '       [--wake-at <iso>] [--wake-prompt <text>]',
+        '  save [--body <text> | --body-file <path> | --ops <json> | --ops-file <path>]',
+        '       [--trigger <kind>] [--name <slug>] [--session-id <id>] [--transcript-path <path>]',
+        '       [--cwd <path>] [--goal-changed] [--wake-at <iso>] [--wake-prompt <text>]',
         '       Write a new active checkpoint in the given lane (default: current',
         '       branch, sanitized). Only prior actives in the SAME lane are',
-        '       superseded. Body may also be piped on stdin. If no body is',
-        '       provided, emits a template and exits 2. --wake-at/--wake-prompt',
+        '       superseded. A markdown body may also be piped on stdin. --ops/--ops-file',
+        '       is a graph save: a JSON array of edits (add, set, link, unlink,',
+        '       supersede, next, remove) applied to the lane\'s current graph; invalid',
+        '       edits are listed and nothing is saved (exit 2). With no body or ops,',
+        '       emits a markdown template and exits 2. --wake-at/--wake-prompt',
         '       record when + with what prompt the auto-loop scheduled a wake.',
         '',
-        '  resume [name|N] [--session-id <id>] [--worktree]',
+        '  resume [name|N] [--session-id <id>] [--worktree] [--quiet]',
         '                        Show a checkpoint by lane name or list index, archive it as',
         '                        resumed. Bare `resume` resumes the sole active lane, or lists',
         '                        all active lanes and asks you to pick if there are several',
         '                        (nothing is archived in that case). --worktree prints (or',
-        '                        creates) a worktree directory to re-enter afterward.',
-        '  peek <name|N>         Print a checkpoint\'s body without archiving or mutating it.',
+        '                        creates) a worktree directory to re-enter afterward. A view',
+        '                        longer than checkpoint.resume_budget_chars is shortened, live',
+        '                        work first. --quiet archives without printing the body (used',
+        '                        after /clear, when the checkpoint is already in the session).',
+        '  peek <name|N>         Print a checkpoint\'s view without archiving or mutating it.',
+        '  show [<id>] [--lane <name|N>] [--all] [--page N]',
+        '                        Read the lane\'s current checkpoint (active or resumed) without',
+        '                        archiving: bare prints the resume view; <id> prints one graph',
+        '                        item with its links and history; --all pages through everything.',
         '  list [--archived]     List live (or archived) checkpoints: index, lane, branch,',
         '                        worktree, age, and first Goal line.',
         '  discard [name|N] [--reason <text>]  Move an active checkpoint to archive without resuming.',
@@ -606,6 +824,7 @@ async function main(): Promise<void> {
         case 'save': await verbSave(args, cwd, cfg); return;
         case 'resume': verbResume(args, cwd, cfg); return;
         case 'peek': verbPeek(args, cwd, cfg); return;
+        case 'show': verbShow(args, cwd, cfg); return;
         case 'list': verbList(args, cwd, cfg); return;
         case 'discard': verbDiscard(args, cwd, cfg); return;
         case 'cleanup': verbCleanup(args, cwd, cfg); return;

@@ -1,10 +1,11 @@
 #!/usr/bin/env bun
 import { bootstrapConfigIfMissing, isProjectDenied, loadConfig, type Config } from './config';
-import { contextPercent, readAutoCompactEnabled, readContextTokens, readMostRecentModel, resolveUsableContextWindow } from './ctx-tokens';
+import { contextPercent, exceeds400kAuto, readAutoCompactEnabled, readContextTokens, readMostRecentModel, resolveAutoCompactWindow } from './ctx-tokens';
 import { emitAdditionalContext, emitEmpty, hookContextWindowSize, readStdinJson, type HookStdin } from './hook-io';
 import { recordCrash } from './crash-log';
 import { lookupRoot } from './resolve-root';
-import { laneOf, listActive, newestSince } from './checkpoint';
+import { laneOf, listActive, newestSince, resolveLaneName } from './checkpoint';
+import { checkpointView, renderView, splitBody } from './checkpoint-graph';
 import {
     computeSnapshot,
     formatArbitrageNudge,
@@ -143,9 +144,12 @@ async function main(): Promise<void> {
     if (isMainThread && event === 'SessionStart') {
         // After a compaction the summary is all Claude has; hand it this
         // session's checkpoint body instead of a pointer to run `resume`.
+        const isClearStart = stdin.source === 'clear';
         sessionStartBlock = isCompactStart
             ? buildPostCompactContext(lookupRootFor(cwd), cfg.checkpoint_dir_name, sessionEntry.sessionStartedAt, sessionId, nowMs)
-            : buildSessionStartContext(lookupRootFor(cwd), cfg.checkpoint_dir_name);
+            : (isClearStart && cfg.checkpoint.inject_on_clear
+                ? buildPostClearContext(lookupRootFor(cwd), cfg.checkpoint_dir_name, cwd, nowMs)
+                : null) ?? buildSessionStartContext(lookupRootFor(cwd), cfg.checkpoint_dir_name);
         // One-time channel onboarding. SessionStart, not Stop: Stop fires every
         // turn-end, so the question would repeat all session. Not on a compact
         // start either — that is the same session, mid-work.
@@ -192,7 +196,21 @@ async function main(): Promise<void> {
         try { await fetchAndCacheMaxInputTokens(model); } catch { /* fall through to 200k */ }
     }
 
-    const usableWindow = resolveUsableContextWindow(model, cfg.context_window_size, harnessWindow);
+    // Claude Code's `auto` window on a native-1M model is 400K (2.1.334+), but
+    // some sessions on auto still run to 1M (see AUTO_400K_RAISED_ABOVE_TOKENS).
+    // A reading past 400K with no compaction proves it: remember it for this
+    // session and model, and drop the memory when the session compacts.
+    let windowRaised = !isCompactStart && !!model && sessionEntry.autoWindowRaised === model;
+    if (isCompactStart && sessionEntry.autoWindowRaised !== undefined) {
+        updateSession(key, nowMs, { autoWindowRaised: undefined });
+    }
+    let resolvedWindow = resolveAutoCompactWindow(model, cfg.context_window_size, harnessWindow, { raised: windowRaised });
+    if (model && exceeds400kAuto(resolvedWindow.source, ctxTokens)) {
+        windowRaised = true;
+        updateSession(key, nowMs, { autoWindowRaised: model });
+        resolvedWindow = resolveAutoCompactWindow(model, cfg.context_window_size, harnessWindow, { raised: true });
+    }
+    const usableWindow = resolvedWindow.tokens;
     const ctxPct = ctxTokens ? contextPercent(ctxTokens.contextLength, usableWindow) : null;
 
     let usage: UsageData | null = readUsageCacheFile({ verifyTokenHash: event === 'SessionStart' });
@@ -251,7 +269,9 @@ async function main(): Promise<void> {
             // that actually fires the directive.
             ctxAutoSaveDirective = formatCtxAutoSaveDirective(snap, {
                 mainThread: isMainThread,
-                autoCompact: readAutoCompactEnabled()
+                autoCompact: readAutoCompactEnabled(),
+                resumeMode: cfg.checkpoint.resume_mode,
+                injectOnClear: cfg.checkpoint.inject_on_clear
             });
             updateSession(key, nowMs, { ctxAutoSaveArmed: true });
         } else if (ctxReading && ctxReading.level !== 'warn' && ctxReading.level !== 'critical' && armed) {
@@ -896,9 +916,18 @@ export function buildPostCompactContext(
     const lines: string[] = [];
     if (ckpt) {
         const relPath = ckpt.path.startsWith(cwd) ? ckpt.path.slice(cwd.length + 1) : ckpt.path;
-        let body = ckpt.body;
-        if (body.length > bodyCap) {
-            body = `${body.slice(0, bodyCap)}\n\n[… truncated; full text in ${relPath}]`;
+        // A graph checkpoint renders its view within the cap (live work
+        // first; never the stored JSON). A markdown one is cut as before.
+        const split = splitBody(ckpt.body);
+        let body: string;
+        if (split.graph) {
+            const view = renderView(split.graph, bodyCap);
+            body = view.text.replace(/\n+$/, '');
+        } else {
+            body = ckpt.body;
+            if (body.length > bodyCap) {
+                body = `${body.slice(0, bodyCap)}\n\n[… truncated; full text in ${relPath}]`;
+            }
         }
         lines.push(
             `🔁 Context was just compacted. The summary above is lossy; this is the checkpoint saved this session (lane ${laneOf(ckpt.frontmatter)}, ${agoLabel(ckpt.frontmatter.created_at, nowMs)}, ${relPath}):`,
@@ -912,6 +941,50 @@ export function buildPostCompactContext(
             '🔁 Context was just compacted and no checkpoint was saved this session, so the summary above is the only record of the goal. Before continuing, restate the goal, its constraints and the next step in three lines, then save a checkpoint via /cc-pacekeeper:checkpoint save at the next natural break.'
         );
     }
+    if (handoffLines.length > 0) lines.push('', ...handoffLines);
+    return lines.join('\n');
+}
+
+/**
+ * SessionStart after /clear (`checkpoint.inject_on_clear`): put the lane's
+ * active checkpoint straight into the fresh session, so a clear needs no
+ * manual resume. The lane is the session directory's (branch or worktree),
+ * else the only active lane; with several and none matching, the usual
+ * banner lists them. Nothing is archived here: Claude marks it resumed with
+ * `resume --quiet` (the view is already in context), exactly as a manual
+ * `resume` would, so an active checkpoint keeps the cache-warm waiter armed
+ * until it is picked up.
+ */
+export function buildPostClearContext(
+    cwd: string,
+    checkpointDirName: string,
+    sessionDir: string,
+    nowMs: number = Date.now()
+): string | null {
+    const active = listActive(cwd, checkpointDirName);
+    if (active.length === 0) return null;
+    let lane: string;
+    try { lane = resolveLaneName(undefined, sessionDir); } catch { lane = ''; }
+    const ckpt = active.find(c => laneOf(c.frontmatter) === lane) ?? (active.length === 1 ? active[0]! : null);
+    if (!ckpt) return null;
+    const ckptLane = laneOf(ckpt.frontmatter);
+    const handoffLines = formatHandoffLines(listHandoffs(cwd, checkpointDirName), checkpointDirName);
+    const framing = 900;
+    const cap = Math.max(1000, POST_COMPACT_BODY_CAP - framing - handoffLines.join('\n').length);
+    const view = checkpointView(ckpt.body, cap);
+    const relPath = ckpt.path.startsWith(cwd) ? ckpt.path.slice(cwd.length + 1) : ckpt.path;
+    const others = active.length - 1;
+    const pickUp = view.shortened
+        ? `This view was shortened to fit. Run \`pacekeeper-checkpoint resume ${ckptLane} --session-id "$CLAUDE_CODE_SESSION_ID"\` now to read the fuller view and mark the checkpoint resumed.`
+        : `Run \`pacekeeper-checkpoint resume ${ckptLane} --quiet --session-id "$CLAUDE_CODE_SESSION_ID"\` now to mark it resumed without printing it again.`;
+    const lines = [
+        `🔁 This session was just cleared. This is the active checkpoint for lane ${ckptLane} (${agoLabel(ckpt.frontmatter.created_at, nowMs)}, ${relPath}):`,
+        '',
+        view.text.replace(/\n+$/, ''),
+        '',
+        `${pickUp} Then continue from its "Next" unless the user asks for something else. If an item matters and is not shown here, \`pacekeeper-checkpoint show <id>\` or \`show --all\` prints it.`
+    ];
+    if (others > 0) lines.push('', `${others} other active lane(s) exist; \`pacekeeper-checkpoint list\` shows them.`);
     if (handoffLines.length > 0) lines.push('', ...handoffLines);
     return lines.join('\n');
 }
@@ -937,7 +1010,12 @@ async function buildSubagentStartContext(
     const usage = readUsageCacheFile();
     const ctxTokens = stdin.transcript_path ? readContextTokens(stdin.transcript_path) : null;
     const model = stdin.model ?? ctxTokens?.model ?? (stdin.transcript_path ? readMostRecentModel(stdin.transcript_path) : null) ?? undefined;
-    const usableWindow = resolveUsableContextWindow(model, cfg.context_window_size, hookContextWindowSize(stdin));
+    const raised = !!model && getSessionEntry(sessionId)?.autoWindowRaised === model;
+    let resolved = resolveAutoCompactWindow(model, cfg.context_window_size, hookContextWindowSize(stdin), { raised });
+    if (exceeds400kAuto(resolved.source, ctxTokens)) {
+        resolved = resolveAutoCompactWindow(model, cfg.context_window_size, hookContextWindowSize(stdin), { raised: true });
+    }
+    const usableWindow = resolved.tokens;
     const ctxPct = ctxTokens ? contextPercent(ctxTokens.contextLength, usableWindow) : null;
     const snap = computeSnapshot({ contextPercent: ctxPct, usage }, cfg);
 
@@ -1028,8 +1106,25 @@ function formatDispatchAdvisory(snap: Snapshot): string | null {
  * post-compaction SessionStart, and with auto-compaction off there is no
  * compaction to wait for — the session stops at the limit instead.
  */
-function formatCtxAutoSaveDirective(snap: Snapshot, opts: { mainThread: boolean; autoCompact: boolean }): string {
+export function formatCtxAutoSaveDirective(
+    snap: Snapshot,
+    opts: { mainThread: boolean; autoCompact: boolean; resumeMode?: 'compact' | 'clear'; injectOnClear?: boolean }
+): string {
     const status = formatStatusLine(snap);
+    // resume_mode 'clear' (main thread, auto-compaction on): hand the user a
+    // clean point to /clear instead of riding on toward compaction.
+    if (opts.resumeMode === 'clear' && opts.mainThread && opts.autoCompact) {
+        const after = opts.injectOnClear !== false
+            ? 'pacekeeper puts the checkpoint into the fresh session automatically'
+            : 'then they run /cc-pacekeeper:checkpoint resume in the fresh session';
+        return [
+            status,
+            '',
+            '🛑 Context window at critical — save now, do not ask: run /cc-pacekeeper:checkpoint save immediately.',
+            'Then finish only the step already in progress (start nothing new, dispatch no subagents), save again with what changed, and tell the user the checkpoint is ready and they can run /clear for a fresh session: ' + after + '.',
+            'If the user keeps working instead, keep to small steps; Claude Code compacts at the limit as usual.'
+        ].join('\n');
+    }
     const tail = opts.autoCompact
         ? `, then continue on small steps until compaction runs.${opts.mainThread ? ' Do not start a new session for this: when Claude Code compacts, pacekeeper re-injects this checkpoint.' : ''}`
         : ', then start a fresh session from that checkpoint before the context limit — auto-compaction is off in this session, so the limit ends the session instead of compacting.';

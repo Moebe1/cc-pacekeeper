@@ -6,6 +6,70 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Graph checkpoints.** `save --ops-file <edits.json>` (or `--ops '<json>'`)
+  edits the lane's record instead of rewriting it: `add`, `set`, `link`,
+  `unlink`, `supersede`, `next` and `remove` (notes, references and Next only).
+  Items have a type (goal, constraint, task, setting, decision, rejected,
+  question, finding, reference, note and more), a status, and optional value,
+  owner, why, where, answer and `unverified` fields; links say what depends on,
+  is blocked by, is part of or touches what. An item the edits do not mention is
+  kept. A changed status, value, owner or answer, a reversed decision and a
+  user-changed goal keep their old values. The graph is stored as JSON in an
+  HTML comment under a markdown view, so the file stays readable. A bad edit
+  refuses the whole save, with numbered reasons, and saves nothing. The goal
+  lock applies as before. The first graph save in a markdown lane starts from
+  its Goal and says which sections were not carried over.
+- **`show`.** `pacekeeper-checkpoint show` prints the lane's current checkpoint
+  without archiving it, also after `resume`: bare for the resume view,
+  `show <id>` for one item with its links and history, `show --all [--page N]`
+  for everything.
+- **`resume --quiet`** marks the checkpoint resumed without printing it, for a
+  session that already has it in context.
+- **Checkpoint after `/clear`** (`checkpoint.inject_on_clear`, default true). On
+  SessionStart with source `clear`, the lane's active checkpoint (or the only
+  one) is injected, shortened to fit the hook limit, and Claude is told to run
+  `resume <lane> --quiet` to mark it resumed. Nothing is archived by the hook,
+  so a checkpoint stays pending, and keepalive keeps running, exactly until it
+  is resumed, as with a manual resume.
+- **`checkpoint.resume_mode`** (`"compact"` default, or `"clear"`). In clear
+  mode, the main thread's ctx-critical directive says to save, finish only the
+  step in progress, save again and tell the user the checkpoint is ready for
+  `/clear`. Compact mode is unchanged.
+- The save template asks for dependencies and blockers under In flight, what
+  Next waits on, and a new `## Decisions` section (current decisions and
+  settings with values, what each replaced, rejected approaches).
+
+### Changed
+
+- **Resume prints a view sized to show in full**
+  (`checkpoint.resume_budget_chars`, default 25,000 characters). Claude Code
+  shows a command's output in full only up to about 30,000 characters. A
+  markdown checkpoint that fits is printed unchanged; a longer one keeps Goal,
+  Next, in-flight work and open questions, then References and other sections
+  in order, with long Status/Done/Progress/Log sections cut to their newest
+  lines. The file keeps everything and `show` reads it. This is about the view
+  arriving whole and quickly, not about what the checkpoint records.
+- **Context meter follows Claude Code's 400K auto default.** Since Claude Code
+  2.1.334, sessions on current native-1M models (Fable, Sonnet 5 and later,
+  Haiku 5.5, Opus 4.7 and later) compact near 400K by default (about 367K),
+  not near 1M. ctx% now uses, in order: `CLAUDE_CODE_AUTO_COMPACT_WINDOW`
+  (which now accepts `k`/`M` suffixes, as Claude Code does: `1M`, `500k`), the
+  per-model size Claude Code saves under `modelSettings` (from
+  `/autocompact`), the top-level `autoCompactWindow` setting, then about 367K
+  for a native-1M model with auto-compaction on, and about 967K for other 1M
+  windows. A session seen past 400K tokens without a compaction is on a 1M
+  window (the 400K default is still rolling out, and some resumed sessions run
+  at 1M), so it switches to about 967K until its next compaction. Behaviour
+  change: such a session, with no size saved, gets its warn and critical
+  directives, and one context auto-save, earlier (critical at about 330K)
+  before it switches; this can happen once per compaction cycle.
+- `doctor` describes the 400K default, the 1M switch, per-model sizes and the
+  auto-compaction-off case.
+- The post-compaction injection shows a graph checkpoint's view, never its
+  JSON.
+
 ## [0.10.1]
 
 ### Changed

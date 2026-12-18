@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { configDir, configFile, configValidationIssues, loadConfig } from './config';
 import { crashLogFile, readCrashLog } from './crash-log';
-import { autoCompactWindow, readContextTokens, readMostRecentModel } from './ctx-tokens';
+import { autoCompactWindow, readAutoCompactEnabled, readAutoCompactSetting, readContextTokens, readMostRecentModel } from './ctx-tokens';
 import { MODEL_INFO_CACHE_FILE, resolveModelInfoAuth } from './model-info';
 import { idleCompactionEnabled, keepaliveUseless, mainCacheTtl, readPromptCacheTtlSetting } from './cache-ttl';
 import { listWaiters } from './idle-wait';
@@ -95,11 +95,15 @@ export async function runDoctor(opts: { network?: boolean; transcript?: string }
     // 5b. Auto-compact window: the ctx% denominator follows Claude Code's own
     // compaction point, so an override here moves where "100%" sits.
     {
-        const probe = autoCompactWindow(1_000_000);
+        const probe = autoCompactWindow(1_000_000, process.env, readAutoCompactSetting(), { model: 'claude-opus-5-5', autoCompact: readAutoCompactEnabled() });
         const cannotDetect = ' On Claude Code 2.1.345+ the hooks report the real window (no 1M entitlement, Bedrock/Vertex at 200K) and pacekeeper uses it; on older versions set context_window_size in the plugin config or CLAUDE_CODE_DISABLE_1M_CONTEXT=1 if a 1M-capable model actually runs at 200K.';
-        checks.push(probe.source === 'model-default'
-            ? { name: 'auto-compact window', severity: 'ok', detail: `no override — 1M-window models compact at ~967K tokens, others at their full window; ctx% is relative to that.${cannotDetect}` }
-            : { name: 'auto-compact window', severity: 'ok', detail: `${probe.tokens} tokens from ${probe.source === 'env' ? 'CLAUDE_CODE_AUTO_COMPACT_WINDOW' : 'settings.json autoCompactWindow'}, capped at the model's own window — ctx% is relative to the smaller of the two. Only the user-scope settings.json is read; a project or managed autoCompactWindow is not.${cannotDetect}` });
+        const perModel = ' A per-model size that /autocompact saved under modelSettings in the user settings.json is read too and beats the top-level value for that model.';
+        const autoText = readAutoCompactEnabled()
+            ? 'no override. On current native-1M models (Fable, Sonnet 5+, Haiku 5.5, Opus 4.7+) Claude Code 2.1.334+ defaults to a 400K window and compacts at ~367K, so ctx% is relative to that; a session seen past 400K without compacting switches to ~967K. Other 1M windows compact at ~967K, other models at their full window.'
+            : 'auto-compaction is off, so a session runs to its limit; 1M windows count to ~967K, other models to their full window.';
+        checks.push(probe.source === 'auto-400k' || probe.source === 'model-default'
+            ? { name: 'auto-compact window', severity: 'ok', detail: `${autoText}${perModel}${cannotDetect}` }
+            : { name: 'auto-compact window', severity: 'ok', detail: `${probe.tokens} tokens from ${probe.source === 'env' ? 'CLAUDE_CODE_AUTO_COMPACT_WINDOW' : probe.source === 'model-settings' ? 'settings.json modelSettings (checked for claude-opus-5-5)' : 'settings.json autoCompactWindow'}, capped at the model's own window. ctx% is relative to the smaller of the two. Only the user-scope settings.json is read; a project or managed setting is not.${perModel}${cannotDetect}` });
     }
 
     // 6. Model-info cache.

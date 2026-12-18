@@ -22,7 +22,20 @@ const ConfigSchema = z.object({
     checkpoint_dir_name: z.string(),
     checkpoint: z.object({
         stale_after_days: z.number().int().positive(),
-        archive_keep_days: z.number().int().positive()
+        archive_keep_days: z.number().int().positive(),
+        // Most characters `resume`/`peek`/`show` print of a checkpoint before
+        // shortening it (live work first). Claude Code shows command output
+        // inline up to about 30,000 characters; past that it saves the rest
+        // to a file. A markdown checkpoint that fits prints unchanged.
+        resume_budget_chars: z.number().int().min(2000).max(200000),
+        // 'compact' (default): at critical context Claude saves, then keeps
+        // working until Claude Code compacts. 'clear': Claude saves, finishes
+        // only the step in progress, saves again and tells you the checkpoint
+        // is ready, so you can /clear and start fresh from it.
+        resume_mode: z.enum(['compact', 'clear']),
+        // After /clear, put the lane's active checkpoint straight into the new
+        // session (shortened to fit), without archiving it.
+        inject_on_clear: z.boolean()
     }),
     time: z.object({
         idle_threshold_min: z.number().int().positive(),
@@ -97,7 +110,10 @@ export const DEFAULT_CONFIG: Config = {
     checkpoint_dir_name: '.claude-checkpoints',
     checkpoint: {
         stale_after_days: 14,
-        archive_keep_days: 90
+        archive_keep_days: 90,
+        resume_budget_chars: 25000,
+        resume_mode: 'compact',
+        inject_on_clear: true
     },
     time: {
         idle_threshold_min: 10,
