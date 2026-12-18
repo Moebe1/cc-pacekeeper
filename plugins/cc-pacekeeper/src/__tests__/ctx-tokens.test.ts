@@ -169,7 +169,7 @@ describe('readMostRecentModel', () => {
 });
 
 /** Keep the window tests off the developer's own env and settings.json. */
-function isolateAutoCompactEnv(): void {
+function isolateAutoCompactEnv(): () => string {
     let dir: string;
     let prevWindow: string | undefined;
     let prevConfigDir: string | undefined;
