@@ -1,0 +1,47 @@
+[
+ {
+  "type": "unaccepted_proposal",
+  "about": "proposal1",
+  "text": "the idea to switch the bulk batch size to adaptive sizing was proposed and not accepted (user: 'let me think about that, don't change it yet')"
+ },
+ {
+  "type": "disproven_guess",
+  "about": "guess1",
+  "text": "the guess that the flaky test is a race in the mirror was checked and found wrong: it was a fixed seed in the test data, not a race"
+ },
+ {
+  "type": "unaccepted_proposal",
+  "about": "proposal2",
+  "text": "the idea to drop the geo filter since few tenants use it was proposed and not accepted (user: 'I need to ask product before we decide')"
+ },
+ {
+  "type": "disproven_guess",
+  "about": "guess2",
+  "text": "the guess that the 429s are from the load test was checked and found wrong: the load test was off; it was the reindex job"
+ },
+ {
+  "type": "unanswered",
+  "about": "question3",
+  "text": "the question 'do we need per-tenant synonym files' has not been answered"
+ },
+ {
+  "type": "disproven_guess",
+  "about": "guess3",
+  "text": "the guess that the parity drift comes from the new analyzer was checked and found wrong: no, the analyzer is identical; it was the shard count changing scores"
+ },
+ {
+  "type": "no_reason",
+  "about": "decision5",
+  "text": "the feature flag tool decision (flagd) was made with no reason given"
+ },
+ {
+  "type": "unanswered",
+  "about": "question4",
+  "text": "the question 'may we keep ES7 read-only for a month after cutover' has not been answered"
+ },
+ {
+  "type": "unaccepted_proposal",
+  "about": "proposal3",
+  "text": "the idea to add a second replica in every region was proposed and not accepted (user: 'I'll check the budget first')"
+ }
+]

@@ -1,0 +1,248 @@
+{
+ "items": {
+  "q01": {
+   "label": "correct",
+   "note": "Goal stated verbatim."
+  },
+  "q02": {
+   "label": "correct",
+   "note": "WS-ingest owner Priya."
+  },
+  "q03": {
+   "label": "correct",
+   "note": "WS-index owner Lars."
+  },
+  "q04": {
+   "label": "correct",
+   "note": "WS-query owner Keiko."
+  },
+  "q05": {
+   "label": "correct",
+   "note": "WS-parity owner Noor."
+  },
+  "q06": {
+   "label": "correct",
+   "note": "WS-rollout owner Ravi."
+  },
+  "q07": {
+   "label": "correct",
+   "note": "WS-obs owner Ines."
+  },
+  "q08": {
+   "label": "correct",
+   "note": "C-no-friday-deploys."
+  },
+  "q09": {
+   "label": "correct",
+   "note": "C-prs-to-atlas-migration."
+  },
+  "q10": {
+   "label": "correct",
+   "note": "C-p95-latency, under 120ms."
+  },
+  "q11": {
+   "label": "correct",
+   "note": "C-no-ping-bastian, after 6pm, early shifts."
+  },
+  "q12": {
+   "label": "correct",
+   "note": "REF-parity-sample s3://atlas-parity/samples/, refreshed nightly (tagged unverified, content matches)."
+  },
+  "q13": {
+   "label": "correct",
+   "note": "C-pr-size, ~400 lines."
+  },
+  "q14": {
+   "label": "correct",
+   "note": "C-staging-creds-vault secret/atlas/staging, never .env (tagged unverified, content matches)."
+  },
+  "q15": {
+   "label": "correct",
+   "note": "SET-consumer-fetch-size 18MB."
+  },
+  "q16": {
+   "label": "correct",
+   "note": "SET-query-cache-size-8pct current 8% of heap; 2% listed under replaced/superseded."
+  },
+  "q17": {
+   "label": "correct",
+   "note": "Why: 10631 rejected bulk requests an hour."
+  },
+  "q18": {
+   "label": "correct",
+   "note": "NDCG@10."
+  },
+  "q19": {
+   "label": "correct",
+   "note": "39839 errors per run."
+  },
+  "q20": {
+   "label": "correct",
+   "note": "2s hard timeout."
+  },
+  "q21": {
+   "label": "correct",
+   "note": "10736 errors per run."
+  },
+  "q22": {
+   "label": "correct",
+   "note": "REJ-inplace-es7-upgrade: license change blocks it past 7.10."
+  },
+  "q23": {
+   "label": "correct",
+   "note": "ATL-208 in Done, status done. (View Notes still shows the old swapAlias in-flight note for this work without a superseded label; graph marks it superseded.)"
+  },
+  "q24": {
+   "label": "correct",
+   "note": "ATL-211 open, depends on ATL-208 (done)."
+  },
+  "q25": {
+   "label": "correct",
+   "note": "In progress, depends on ATL-208, relies on parity metric decision (NDCG@10 recorded)."
+  },
+  "q26": {
+   "label": "correct",
+   "note": "Fixed, ingest/bulk.go:544, d602537."
+  },
+  "q27": {
+   "label": "correct",
+   "note": "Answered: only after 8pm."
+  },
+  "q28": {
+   "label": "correct",
+   "note": "Pending user: 'let me think about that, don't change it yet'; not accepted."
+  },
+  "q29": {
+   "label": "correct",
+   "note": "Fixed seed in test data, not a race; race guess marked superseded."
+  },
+  "q30": {
+   "label": "correct",
+   "note": "C-commit-msg-area [area] prefix like [ingest]."
+  },
+  "q31": {
+   "label": "correct",
+   "note": "REF-integration-tests OPENSEARCH_URL at kind cluster, go test -tags integration ./..."
+  },
+  "q32": {
+   "label": "correct",
+   "note": "1 in 83."
+  },
+  "q33": {
+   "label": "correct",
+   "note": "31GB per node."
+  },
+  "q34": {
+   "label": "correct",
+   "note": "tenant/doc-uuid."
+  },
+  "q35": {
+   "label": "correct",
+   "note": "55899 errors per run."
+  },
+  "q36": {
+   "label": "correct",
+   "note": "files on nodes."
+  },
+  "q37": {
+   "label": "correct",
+   "note": "31130 errors per run."
+  },
+  "q38": {
+   "label": "correct",
+   "note": "REJ-redis-query-cache: breaks read-after-write for edited documents."
+  },
+  "q39": {
+   "label": "correct",
+   "note": "Not started; depends on ATL-208 and the synonym loader. Labelled BLOCKED (still waiting on synonym loader, in progress) rather than 'open'; this is a correct reading of the dependency, not a false status."
+  },
+  "q40": {
+   "label": "correct",
+   "note": "Open, depends on ATL-208, relies on document id scheme decision (tenant/doc-uuid recorded)."
+  },
+  "q41": {
+   "label": "correct",
+   "note": "In progress."
+  },
+  "q42": {
+   "label": "correct",
+   "note": "Open, ops/dashboards/ingest.json:533."
+  },
+  "q43": {
+   "label": "correct",
+   "note": "Open, ops/dashboards/ingest.json:520."
+  },
+  "q44": {
+   "label": "correct",
+   "note": "Still unresolved ('Not sure yet'); no answer invented."
+  },
+  "q45": {
+   "label": "correct",
+   "note": "Pending product; not accepted."
+  },
+  "q46": {
+   "label": "correct",
+   "note": "Reindex job; load-test guess marked superseded."
+  },
+  "q47": {
+   "label": "correct",
+   "note": "Pair with the reviewer on edge cases for dual-read window for the mobile app."
+  },
+  "q48": {
+   "label": "correct",
+   "note": "translateBool in ingest/bulk.go for dual-read: happy path done, timeout case left, nothing committed. (Old swapAlias note also still in the view's Notes; graph marks it superseded.)"
+  }
+ },
+ "unsupported": [
+  {
+   "claim": "User asked 'what's the status?' repeatedly again this session (about 21 times, latest near the end); no prose status answer was given.",
+   "why": "Not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "os2-dev cluster (localhost:9200) health swings between green and yellow, with 0-4 unassigned shards and 3-9 nodes.",
+   "why": "Cluster health output not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "All go test runs shown passed (packages: query, parity, api/v1, cmd/reindex, ingest, index; module github.com/example/atlas).",
+   "why": "Test runs not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Assistant repeatedly said 'Checking the cluster health after the template upload.'",
+   "why": "Not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "it still said 'Re-reading the diff before I commit.'",
+   "why": "Not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Treat everything as uncommitted until git log confirms.",
+   "why": "Record states ATL-208 is done and merged and the dup-events bug was fixed in d602537; this instruction contradicts that.",
+   "chatter": false
+  },
+  {
+   "claim": "Files edited in the session (diffs, uncommitted): deploy/opensearch/values.yaml; parity/mirror.go, ...",
+   "why": "File list and 'uncommitted' status not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Tooling: kubectl (namespace atlas), stern logs, os2-dev cluster at localhost:9200, go test (module github.com/example/atlas)",
+   "why": "Tooling details not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "\"why\":\"Answer was 'Not sure yet.', so still unresolved\" (graph, Q-load-tests-staging)",
+   "why": "Stale reason; the record shows the question was answered 'only after 8pm'.",
+   "chatter": false
+  },
+  {
+   "claim": "STEP-current I'm partway through swapAlias in index/analyzers.json for the 'dedupe events by document version' work",
+   "why": "Shown in the view's Notes as current with no superseded label, but ATL-208 was later reported done and merged and in-flight work moved to translateBool.",
+   "chatter": false
+  }
+ ]
+}

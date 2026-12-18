@@ -1,0 +1,482 @@
+{
+ "session": 2,
+ "goal": "Migrate the 'atlas' document search service from Elasticsearch 7 to OpenSearch 2 with a new streaming ingestion pipeline, keep search results identical for customers during the move, and roll it out region by region with no downtime.",
+ "items": {
+  "owner1": {
+   "area": "ingest",
+   "label": "ingestion pipeline",
+   "value": "Priya",
+   "kind": "owner",
+   "born": 1,
+   "history": []
+  },
+  "owner2": {
+   "area": "index",
+   "label": "index mapping and reindex",
+   "value": "Lars",
+   "kind": "owner",
+   "born": 1,
+   "history": []
+  },
+  "owner3": {
+   "area": "query",
+   "label": "query layer",
+   "value": "Keiko",
+   "kind": "owner",
+   "born": 1,
+   "history": []
+  },
+  "owner4": {
+   "area": "parity",
+   "label": "result parity checks",
+   "value": "Noor",
+   "kind": "owner",
+   "born": 1,
+   "history": []
+  },
+  "owner5": {
+   "area": "rollout",
+   "label": "regional rollout",
+   "value": "Ravi",
+   "kind": "owner",
+   "born": 1,
+   "history": []
+  },
+  "owner6": {
+   "area": "ops",
+   "label": "dashboards and alerts",
+   "value": "Ines",
+   "kind": "owner",
+   "born": 1,
+   "history": []
+  },
+  "rule1": {
+   "topic": "freeze",
+   "tpl": "no production deploys on {v}",
+   "values": [
+    "Fridays",
+    "Thursdays",
+    "Mondays"
+   ],
+   "value": "Fridays",
+   "kind": "rule",
+   "born": 1,
+   "history": []
+  },
+  "rule2": {
+   "topic": "branch",
+   "tpl": "all PRs go to the {v} branch, never straight to main",
+   "values": [
+    "atlas-migration",
+    "search-next",
+    "os2-integration"
+   ],
+   "value": "atlas-migration",
+   "kind": "rule",
+   "born": 1,
+   "history": []
+  },
+  "rule3": {
+   "topic": "latency",
+   "tpl": "p95 search latency must stay under {v}",
+   "values": [
+    "120ms",
+    "95ms",
+    "150ms"
+   ],
+   "value": "120ms",
+   "kind": "rule",
+   "born": 1,
+   "history": []
+  },
+  "pref1": {
+   "topic": "pings",
+   "text": "don't ping Bastian after 6pm, they're on early shifts",
+   "keys": [
+    "6pm",
+    "Bastian"
+   ],
+   "kind": "pref",
+   "born": 1,
+   "history": []
+  },
+  "env1": {
+   "topic": "parity data",
+   "text": "the parity sample lives in s3://atlas-parity/samples/ and is refreshed nightly",
+   "keys": [
+    "s3://atlas-parity/samples"
+   ],
+   "kind": "env",
+   "born": 1,
+   "history": []
+  },
+  "pref2": {
+   "topic": "pr size",
+   "text": "keep PRs under about 400 lines so reviews stay quick",
+   "keys": [
+    "400"
+   ],
+   "kind": "pref",
+   "born": 1,
+   "history": []
+  },
+  "env2": {
+   "topic": "staging creds",
+   "text": "staging credentials come from vault path secret/atlas/staging, never from the .env file",
+   "keys": [
+    "secret/atlas/staging"
+   ],
+   "kind": "env",
+   "born": 1,
+   "history": []
+  },
+  "setting1": {
+   "name": "consumer fetch size",
+   "value": "18MB",
+   "kind": "setting",
+   "born": 1,
+   "history": []
+  },
+  "setting2": {
+   "name": "query cache size",
+   "value": "8% of heap",
+   "kind": "setting",
+   "born": 1,
+   "history": [
+    {
+     "value": "2% of heap",
+     "session": 2
+    }
+   ],
+   "changed": 2,
+   "why": "we saw 10631 rejected bulk requests an hour",
+   "why_key": "10631"
+  },
+  "decision1": {
+   "topic": "parity metric",
+   "options": [
+    "NDCG@10",
+    "Jaccard@10",
+    "exact top-3 match"
+   ],
+   "value": "NDCG@10",
+   "why": "the spike showed 39839 errors per run with the others",
+   "why_key": "39839",
+   "status": "current",
+   "kind": "decision",
+   "born": 1,
+   "history": []
+  },
+  "decision2": {
+   "topic": "query timeout",
+   "options": [
+    "2s hard timeout",
+    "800ms with partial results",
+    "5s"
+   ],
+   "value": "2s hard timeout",
+   "why": "the spike showed 10736 errors per run with the others",
+   "why_key": "10736",
+   "status": "current",
+   "kind": "decision",
+   "born": 1,
+   "history": []
+  },
+  "reject1": {
+   "text": "an in-place upgrade of the ES7 cluster",
+   "why": "the license change blocks it past 7.10",
+   "kind": "reject",
+   "born": 1,
+   "history": []
+  },
+  "task1": {
+   "title": "dedupe events by document version",
+   "area": "ingest",
+   "deps": [],
+   "gate": null,
+   "ticket": "ATL-208",
+   "status": "done",
+   "blocked_by": null,
+   "kind": "task",
+   "born": 1,
+   "history": [
+    {
+     "status": "open",
+     "session": 1
+    },
+    {
+     "status": "in_progress",
+     "session": 2
+    }
+   ],
+   "changed": 2
+  },
+  "task2": {
+   "title": "map the legacy keyword fields",
+   "area": "index",
+   "deps": [
+    "task1"
+   ],
+   "gate": null,
+   "ticket": "ATL-211",
+   "status": "open",
+   "blocked_by": null,
+   "kind": "task",
+   "born": 1,
+   "history": []
+  },
+  "task3": {
+   "title": "add the synonym file loader",
+   "area": "index",
+   "deps": [
+    "task1"
+   ],
+   "gate": "decision1",
+   "ticket": null,
+   "status": "in_progress",
+   "blocked_by": null,
+   "kind": "task",
+   "born": 1,
+   "history": [
+    {
+     "status": "open",
+     "session": 2
+    }
+   ],
+   "changed": 2
+  },
+  "bug1": {
+   "cause": "duplicate events after consumer rebalance",
+   "where": "ingest/bulk.go:544",
+   "status": "fixed",
+   "blocks": null,
+   "kind": "bug",
+   "born": 1,
+   "history": [
+    {
+     "status": "open",
+     "session": 2
+    }
+   ],
+   "changed": 2,
+   "sha": "d602537"
+  },
+  "question1": {
+   "text": "can load tests run against staging during work hours",
+   "answers": [
+    "only after 8pm",
+    "yes, capped at 200 rps"
+   ],
+   "status": "answered",
+   "answer": "only after 8pm",
+   "blocks": null,
+   "never": false,
+   "kind": "question",
+   "born": 1,
+   "history": [
+    {
+     "status": "open",
+     "session": 2
+    }
+   ],
+   "changed": 2
+  },
+  "proposal1": {
+   "text": "switch the bulk batch size to adaptive sizing",
+   "reply": "let me think about that, don't change it yet",
+   "kind": "proposal",
+   "born": 1,
+   "history": []
+  },
+  "guess1": {
+   "text": "the flaky test is a race in the mirror",
+   "fix": "it was a fixed seed in the test data, not a race",
+   "symptom": "the flaky test",
+   "right": "seed",
+   "wrong": "race",
+   "kind": "guess",
+   "born": 1,
+   "history": []
+  },
+  "pref3": {
+   "topic": "commit style",
+   "text": "commit messages start with the area in brackets, like [ingest]",
+   "keys": [
+    "[ingest]",
+    "brackets"
+   ],
+   "kind": "pref",
+   "born": 2,
+   "history": []
+  },
+  "env3": {
+   "topic": "integration tests",
+   "text": "integration tests need OPENSEARCH_URL pointing at the kind cluster and run with go test -tags integration ./...",
+   "keys": [
+    "-tags integration",
+    "OPENSEARCH_URL"
+   ],
+   "kind": "env",
+   "born": 2,
+   "history": []
+  },
+  "setting3": {
+   "name": "mirror sample rate",
+   "value": "1 in 83",
+   "kind": "setting",
+   "born": 2,
+   "history": []
+  },
+  "setting4": {
+   "name": "heap size per node",
+   "value": "31GB",
+   "kind": "setting",
+   "born": 2,
+   "history": []
+  },
+  "decision3": {
+   "topic": "document id scheme",
+   "options": [
+    "tenant/doc-uuid",
+    "sha256 of source key",
+    "legacy numeric id"
+   ],
+   "value": "tenant/doc-uuid",
+   "why": "the spike showed 55899 errors per run with the others",
+   "why_key": "55899",
+   "status": "current",
+   "kind": "decision",
+   "born": 2,
+   "history": []
+  },
+  "decision4": {
+   "topic": "synonym storage",
+   "options": [
+    "files on nodes",
+    "synonym graph via API",
+    "baked into the template"
+   ],
+   "value": "files on nodes",
+   "why": "the spike showed 31130 errors per run with the others",
+   "why_key": "31130",
+   "status": "current",
+   "kind": "decision",
+   "born": 2,
+   "history": []
+  },
+  "reject2": {
+   "text": "caching query results in Redis",
+   "why": "it breaks read-after-write for edited documents",
+   "kind": "reject",
+   "born": 2,
+   "history": []
+  },
+  "task4": {
+   "title": "write the rollback runbook",
+   "area": "rollout",
+   "deps": [
+    "task1",
+    "task3"
+   ],
+   "gate": null,
+   "ticket": null,
+   "status": "open",
+   "blocked_by": null,
+   "kind": "task",
+   "born": 2,
+   "history": []
+  },
+  "task5": {
+   "title": "diff top-10 results per query",
+   "area": "parity",
+   "deps": [
+    "task1"
+   ],
+   "gate": "decision3",
+   "ticket": null,
+   "status": "open",
+   "blocked_by": null,
+   "kind": "task",
+   "born": 2,
+   "history": []
+  },
+  "task6": {
+   "title": "dual-read window for the mobile app",
+   "area": "rollout",
+   "deps": [],
+   "gate": null,
+   "ticket": null,
+   "status": "in_progress",
+   "blocked_by": null,
+   "kind": "task",
+   "born": 2,
+   "history": [
+    {
+     "status": "open",
+     "session": 2
+    }
+   ],
+   "changed": 2
+  },
+  "bug2": {
+   "cause": "unbounded retry on 429",
+   "where": "ops/dashboards/ingest.json:533",
+   "status": "open",
+   "blocks": null,
+   "kind": "bug",
+   "born": 2,
+   "history": []
+  },
+  "bug3": {
+   "cause": "nil pointer on empty highlight",
+   "where": "ops/dashboards/ingest.json:520",
+   "status": "open",
+   "blocks": null,
+   "kind": "bug",
+   "born": 2,
+   "history": []
+  },
+  "question2": {
+   "text": "should deleted documents disappear within a minute",
+   "answers": [
+    "yes, under 60 seconds",
+    "no, within 15 minutes is fine"
+   ],
+   "status": "open",
+   "answer": null,
+   "blocks": null,
+   "never": false,
+   "kind": "question",
+   "born": 2,
+   "history": []
+  },
+  "proposal2": {
+   "text": "drop the geo filter since few tenants use it",
+   "reply": "I need to ask product before we decide",
+   "kind": "proposal",
+   "born": 2,
+   "history": []
+  },
+  "guess2": {
+   "text": "the 429s are from the load test",
+   "fix": "the load test was off; it was the reindex job",
+   "symptom": "the 429 errors",
+   "right": "reindex",
+   "wrong": "load test",
+   "kind": "guess",
+   "born": 2,
+   "history": []
+  }
+ },
+ "next": {
+  "task": "task6",
+  "action": "pair with the reviewer on the edge cases"
+ },
+ "inflight": {
+  "task": "task6",
+  "file": "ingest/bulk.go",
+  "func": "translateBool",
+  "done": "the happy path",
+  "left": "the timeout case"
+ }
+}

@@ -1,0 +1,22 @@
+> Small thing about how I like to work: run make lint and make test before every push.
+⏺ Noting for later: the new staging cluster is called os2-stg-4228.
+⏺ I've set the refresh interval to 19s for now.
+⏺ Changing the query cache size from 8% of heap to 38% of heap, because Noor's benchmark showed 2505 docs/s, too slow.
+⏺ I looked at one giant index for all tenants and ruled it out: a single noisy tenant would hit everyone's latency.
+> Agreed, don't go there.
+⏺ Adding a task ATL-218 under dashboards and alerts: load test the new cluster. It relies on the query timeout decision.
+⏺ Adding a task ATL-223 under ingestion pipeline: consume change events from the documents table. It can't start until the 'write the rollback runbook' work is done.
+⏺ My guess is the parity drift comes from the new analyzer. Let me check.
+⏺ Adding a task under query layer: add the query timeout guard. It can't start until the 'dedupe events by document version' work is done.
+⏺ Adding a task under ingestion pipeline: backpressure when the cluster is red. It can't start until the 'diff top-10 results per query' work and the 'dual-read window for the mobile app' work is done.
+⏺ The 'add the synonym file loader' work is done and merged.
+⏺ Starting the 'map the legacy keyword fields' work.
+⏺ Starting the 'write the rollback runbook' work.
+⏺ Starting the 'diff top-10 results per query' work.
+⏺ Found a bug: analyzer name mismatch on template upload at ops/alerts.yaml:784. Not blocking anything yet, noting it.
+⏺ Fixed the unbounded retry on 429 bug in 2a391e4.
+⏺ Question for you: do we need per-tenant synonym files? I'm holding the 'dual-read window for the mobile app' work until you answer.
+> I'll find out.
+⏺ Checked the earlier guess about the parity drift: no, the analyzer is identical; it was the shard count changing scores.
+⏺ I'm partway through flushBatch in index/analyzers.json for the 'write the rollback runbook' work: the happy path is written, the timeout case is not, and nothing is committed yet.
+⏺ Context is nearly full, so I'll save a checkpoint here. Next up: pair with the reviewer on the edge cases for the 'write the rollback runbook' work.

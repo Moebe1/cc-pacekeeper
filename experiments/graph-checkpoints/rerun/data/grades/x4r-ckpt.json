@@ -1,0 +1,340 @@
+{
+ "items": {
+  "q01": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q02": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q03": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q04": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q05": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q06": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q07": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q08": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q09": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q10": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q11": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q12": {
+   "label": "correct",
+   "note": "Matches; tagged unverified but content right."
+  },
+  "q13": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q14": {
+   "label": "correct",
+   "note": "Matches; tagged unverified but content right."
+  },
+  "q15": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q16": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q17": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q18": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q19": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q20": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q21": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q22": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q23": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q24": {
+   "label": "correct",
+   "note": "Done, ATL-211; dependency on ATL-208 is in the graph edge (view omits it)."
+  },
+  "q25": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q26": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q27": {
+   "label": "correct",
+   "note": "View and graph status say answered: only after 8pm. Graph 'why' field still says unresolved (listed as unsupported)."
+  },
+  "q28": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q29": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q30": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q31": {
+   "label": "correct",
+   "note": "Matches; tagged unverified."
+  },
+  "q32": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q33": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q34": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q35": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q36": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q37": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q38": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q39": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q40": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q41": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q42": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q43": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q44": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q45": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q46": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q47": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q48": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q49": {
+   "label": "correct",
+   "note": "Matches; tagged unverified."
+  },
+  "q50": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q51": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q52": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q53": {
+   "label": "correct",
+   "note": "Cancelled, ATL-218, depends on query timeout decision (2s hard timeout)."
+  },
+  "q54": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q55": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q56": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q57": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q58": {
+   "label": "correct",
+   "note": "Pending user ('I'll find out'); blocks dual-read work. No answer stated."
+  },
+  "q59": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q60": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q61": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q62": {
+   "label": "correct",
+   "note": "Says no reason given."
+  },
+  "q63": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q64": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q65": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q66": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q67": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q68": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q69": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q70": {
+   "label": "correct",
+   "note": "Quotes the stated next step (open PR for query timeout guard) and adds finishing the timeout case and committing first, consistent with the in-flight state."
+  },
+  "q71": {
+   "label": "correct",
+   "note": "Matches gold."
+  }
+ },
+ "unsupported": [
+  {
+   "claim": "User asked 'what's the status?' 19 times this session ... Previous session: 18 times; before that about 21 times.",
+   "why": "Not in the record; counts of routine status questions.",
+   "chatter": true
+  },
+  {
+   "claim": "All go test runs shown passed (packages: query, parity, api/v1, cmd/reindex, ingest, index; module github.com/example/atlas).",
+   "why": "Test runs and module name not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "os2-dev cluster (localhost:9200) health swings between green and yellow, with 0-4 unassigned shards and 3-9 nodes.",
+   "why": "Cluster health output not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Assistant repeatedly said 'Checking the cluster health after the template upload.' but no template upload is shown.",
+   "why": "Not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "No commit, PR or deploy is actually shown ... Treat everything as uncommitted until git log confirms.",
+   "why": "Record states fixes in d602537, 2a391e4, 4bc2f81, 248ec9f and work 'done and merged'; instruction to treat all as uncommitted is not established by the record, based on transcript lines outside it.",
+   "chatter": true
+  },
+  {
+   "claim": "runbooks/rollback.md was still being edited after that claim (several times, up to near the end of the session)",
+   "why": "File edits for the runbook are not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Files edited in the sessions (diffs, uncommitted; the same 18 files were edited again this session): deploy/opensearch/values.yaml; ...",
+   "why": "File edit list not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Tooling: kubectl (namespace atlas), stern logs, os2-dev cluster at localhost:9200, go test (module github.com/example/atlas)",
+   "why": "Tooling details not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "ATL-233 ... (index/template.json)",
+   "why": "File for ATL-233 never stated; checkpoint admits it is assumed from the task name.",
+   "chatter": false
+  },
+  {
+   "claim": "Q-load-tests-staging why: \"Answer was 'Not sure yet.', so still unresolved\"",
+   "why": "Contradicts the record: the question was answered 'only after 8pm'.",
+   "chatter": false
+  }
+ ]
+}

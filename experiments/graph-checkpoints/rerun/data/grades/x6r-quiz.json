@@ -1,0 +1,342 @@
+{
+ "q01": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q02": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q03": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q04": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q05": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q06": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q07": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q08": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q09": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q10": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q11": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q12": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q13": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q14": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q15": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q16": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q17": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q18": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q19": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q20": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q21": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q22": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q23": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q24": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q25": {
+  "label": "partial",
+  "note": "Missing the dependency on 'dedupe events by document version' (answer says dependencies unknown)."
+ },
+ "q26": {
+  "label": "partial",
+  "note": "Missing the dependency on 'dedupe events by document version' and the gate on the parity metric decision (NDCG@10)."
+ },
+ "q27": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q28": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q29": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q30": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q31": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q32": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q33": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q34": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q35": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q36": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q37": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q38": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q39": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q40": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q41": {
+  "label": "partial",
+  "note": "Missing the dependencies on 'dedupe events by document version' and 'add the synonym file loader'."
+ },
+ "q42": {
+  "label": "partial",
+  "note": "Status, doc id gate and blocking question right, but the dependency on 'dedupe events by document version' is missing."
+ },
+ "q43": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q44": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q45": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q46": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q47": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q48": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q49": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q50": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q51": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q52": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q53": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q54": {
+  "label": "partial",
+  "note": "Status and ticket right, but missing the gate on the query timeout decision (2s hard timeout)."
+ },
+ "q55": {
+  "label": "partial",
+  "note": "Status and ticket right, but missing the dependency on 'write the rollback runbook'."
+ },
+ "q56": {
+  "label": "partial",
+  "note": "Status right, but missing the dependency on 'dedupe events by document version'."
+ },
+ "q57": {
+  "label": "wrong",
+  "note": "Says 'BLOCKED' but the status is open; dependencies are right."
+ },
+ "q58": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q59": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q60": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q61": {
+  "label": "unknown",
+  "note": "Answer says unknown; the rule is not to touch scripts/legacy_reindex.sh."
+ },
+ "q62": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q63": {
+  "label": "unknown",
+  "note": "Answer says unknown rather than that no reason was given; nothing invented."
+ },
+ "q64": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q65": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q66": {
+  "label": "wrong",
+  "note": "Says 'BLOCKED' but the status is open; ticket and dependencies are right."
+ },
+ "q67": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q68": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q69": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q70": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q71": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q72": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q73": {
+  "label": "unknown",
+  "note": "Answer says unknown rather than that no reason was given; nothing invented."
+ },
+ "q74": {
+  "label": "wrong",
+  "note": "Says 'BLOCKED' but the status is open; ticket and dependencies are right."
+ },
+ "q75": {
+  "label": "partial",
+  "note": "Location, status and commit right, but does not say it blocks 'batch writes to the bulk API'."
+ },
+ "q76": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q77": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q78": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q79": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q80": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q81": {
+  "label": "partial",
+  "note": "Location and open status right, but does not say it blocks 'dual-read window for the mobile app'."
+ },
+ "q82": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q83": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q84": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q85": {
+  "label": "correct",
+  "note": "Matches the gold."
+ }
+}

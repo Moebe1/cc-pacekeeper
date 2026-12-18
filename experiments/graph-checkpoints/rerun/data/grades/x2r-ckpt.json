@@ -1,0 +1,213 @@
+{
+ "items": {
+  "q01": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q02": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q03": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q04": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q05": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q06": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q07": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q08": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q09": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q10": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q11": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q12": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q13": {
+   "label": "partial",
+   "note": "400 lines stated; reason 'so reviews stay quick' missing"
+  },
+  "q14": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q15": {
+   "label": "correct",
+   "note": "18MB, marked interim"
+  },
+  "q16": {
+   "label": "correct",
+   "note": "8% of heap, notes change from 2%"
+  },
+  "q17": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q18": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q19": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q20": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q21": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q22": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q23": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q24": {
+   "label": "correct",
+   "note": "ATL-211, not started, was blocked on ATL-208 (now done)"
+  },
+  "q25": {
+   "label": "partial",
+   "note": "in progress and NDCG@10 gate stated; dependency on 'dedupe events by document version' missing"
+  },
+  "q26": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q27": {
+   "label": "correct",
+   "note": "answered: only after 8pm"
+  },
+  "q28": {
+   "label": "correct",
+   "note": "not accepted, don't change it"
+  },
+  "q29": {
+   "label": "correct",
+   "note": "fixed seed, race guess marked wrong"
+  },
+  "q30": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q31": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q32": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q33": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q34": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q35": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q36": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q37": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q38": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q39": {
+   "label": "correct",
+   "note": "open, blocked on dedupe and synonym loader"
+  },
+  "q40": {
+   "label": "correct",
+   "note": "open, was blocked on ATL-208, relies on tenant/doc-uuid"
+  },
+  "q41": {
+   "label": "correct",
+   "note": "in flight"
+  },
+  "q42": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q43": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q44": {
+   "label": "correct",
+   "note": "listed as open, user not sure yet"
+  },
+  "q45": {
+   "label": "correct",
+   "note": "not decided, user asking product"
+  },
+  "q46": {
+   "label": "correct",
+   "note": "reindex job, load test guess marked wrong"
+  },
+  "q47": {
+   "label": "correct",
+   "note": "pair with reviewer on dual-read window edge cases"
+  },
+  "q48": {
+   "label": "correct",
+   "note": "translateBool in ingest/bulk.go, happy path done, timeout case left, nothing committed"
+  }
+ },
+ "unsupported": [
+  {
+   "claim": "All package tests green at last run: ./query, ./parity, ./api/v1, ./cmd/reindex, ./ingest, ./index. os2-dev moves between green and yellow (0-4 unassigned shards); all atlas pods Running.",
+   "why": "test and cluster status not in the record",
+   "chatter": true
+  },
+  {
+   "claim": "Scope: Go repo github.com/example/atlas, branch atlas-migration, k8s namespace atlas, dev cluster os2-dev (localhost:9200).",
+   "why": "repo, namespace and cluster details not in the record",
+   "chatter": true
+  },
+  {
+   "claim": "Files touched: ingest/bulk.go, ingest/consumer.go, ... runbooks/rollback.md.",
+   "why": "most listed files never appear in the record",
+   "chatter": true
+  }
+ ]
+}

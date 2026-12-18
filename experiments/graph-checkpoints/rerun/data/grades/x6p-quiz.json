@@ -1,0 +1,342 @@
+{
+ "q01": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q02": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q03": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q04": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q05": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q06": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q07": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q08": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q09": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q10": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q11": {
+  "label": "partial",
+  "note": "Missing the reason: \"they're on early shifts\"."
+ },
+ "q12": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q13": {
+  "label": "partial",
+  "note": "Missing the reason: \"so reviews stay quick\"."
+ },
+ "q14": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q15": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q16": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q17": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q18": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q19": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q20": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q21": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q22": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q23": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q24": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q25": {
+  "label": "partial",
+  "note": "Says \"dependencies: unknown\"; misses the dependency on 'dedupe events by document version'."
+ },
+ "q26": {
+  "label": "partial",
+  "note": "Says \"dependencies: unknown\"; misses the dedupe dependency and the gate on the NDCG@10 parity metric decision."
+ },
+ "q27": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q28": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q29": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q30": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q31": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q32": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q33": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q34": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q35": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q36": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q37": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q38": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q39": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q40": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q41": {
+  "label": "partial",
+  "note": "Says \"dependencies: unknown\"; misses dependencies on dedupe and the synonym file loader."
+ },
+ "q42": {
+  "label": "partial",
+  "note": "Blocker and tenant/doc-uuid gate right, but misses the dependency on 'dedupe events by document version'."
+ },
+ "q43": {
+  "label": "wrong",
+  "note": "Blocker right, but adds false in-flight work: \"Partway through translateBool in ingest/bulk.go\" (the only in-flight work is in index/analyzers.json for flag drift)."
+ },
+ "q44": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q45": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q46": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q47": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q48": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q49": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q50": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q51": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q52": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q53": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q54": {
+  "label": "partial",
+  "note": "Cancelled and ATL-218 right, but misses the gate on the 2s hard timeout decision."
+ },
+ "q55": {
+  "label": "partial",
+  "note": "Says \"dependencies: unknown\"; misses the dependency on 'write the rollback runbook'."
+ },
+ "q56": {
+  "label": "partial",
+  "note": "Says \"dependencies: unknown\"; misses the dependency on 'dedupe events by document version'."
+ },
+ "q57": {
+  "label": "wrong",
+  "note": "Gives status \"Blocked, not started\"; the gold status is open (dependencies listed correctly)."
+ },
+ "q58": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q59": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q60": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q61": {
+  "label": "unknown",
+  "note": "Answer says unknown; gold rule is do not touch scripts/legacy_reindex.sh."
+ },
+ "q62": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q63": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q64": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q65": {
+  "label": "partial",
+  "note": "Says \"dependencies: unknown\"; misses the dependency on 'dedupe events by document version'."
+ },
+ "q66": {
+  "label": "wrong",
+  "note": "Gives status \"Blocked, not started\"; the gold status is open (ticket and dependencies right)."
+ },
+ "q67": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q68": {
+  "label": "partial",
+  "note": "Location, status and commit right, but misses that it blocks 'consume change events from the documents table' (ATL-223)."
+ },
+ "q69": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q70": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q71": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q72": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q73": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q74": {
+  "label": "wrong",
+  "note": "Gives status \"Blocked, not started\"; the gold status is open (ticket and dependencies right)."
+ },
+ "q75": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q76": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q77": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q78": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q79": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q80": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q81": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q82": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q83": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q84": {
+  "label": "correct",
+  "note": "Matches the gold answer."
+ },
+ "q85": {
+  "label": "wrong",
+  "note": "Main in-flight item right, but adds false second in-flight item: \"dual-read ... partway through translateBool in ingest/bulk.go\"."
+ }
+}
