@@ -20,7 +20,7 @@ Plus **extra-usage credits** state, so when limits approach Claude can ask wheth
 
 ### New in v0.12
 
-- **A left-out rule is kept** — `save` compares the Constraints and Decisions lines with the lane's previous checkpoint. A line the new body no longer has anything like is appended to its section word for word, under one marker line, and listed after "Saved checkpoint"; reworded or updated lines are saved as written and listed so a mistake shows. To remove a line that no longer applies, save again without it and with `--dropped-ok` (recorded in the frontmatter). `--goal-changed` skips the check. Matching is by shared words, one new line per old line, so a translated or heavily shortened rule is kept again (a redundant line, not a loss), and a rule whose meaning flips with the same words is listed as changed, not kept.
+- **A left-out rule is kept** — `save` compares the Constraints and Decisions lines with the lane's previous checkpoint. A line the new body no longer has anything like is put back, word for word, at the start of its section under one marker line, and listed after "Saved checkpoint"; reworded or updated lines are saved as written and listed so a mistake shows. To let a line go, save again with `--drop "a few words from that line"` (repeatable; the words must appear in order in exactly one kept line, every other kept line stays; dropped lines are printed in full and recorded in the frontmatter). `--goal-changed` with a goal that really changed skips the check. Matching is by shared words, one new line per old line, so a translated or heavily shortened rule is kept again (a redundant line, not a loss), and a rule whose meaning flips with the same words is listed as changed, not kept.
 
 ### New in v0.11
 

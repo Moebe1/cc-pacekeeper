@@ -11,19 +11,24 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - **Left-out rules are kept by `save`.** After the goal lock, `save` compares
-  the lane's last checkpoint's Constraints and Decisions lines with the new
-  body. Lines with nothing like them in the Constraints or Decisions of the new
-  body (a rule moved between the two counts as present; words elsewhere in the
-  body do not) are appended word for word to the end of their section under one
-  marker line, a missing section is created, and `none` makes way for them. The
-  save succeeds and prints the kept lines (up to about 3,000 characters, then
-  the file path). Reworded or updated lines, a new value or a flipped negation
-  are saved as written and listed. The kept lines are ordinary rules from then
-  on; the marker is never compared or stacked. To remove one that no longer
-  applies, save again without it and with `--dropped-ok`, which saves the body
-  as written and records `dropped_ok: true` (shown by `list`). `--goal-changed`
-  skips the check. Matching is by shared words, one new line per old line, so
-  a translated or heavily shortened rule is kept again as a redundant line.
+  the lane's last checkpoint's Constraints and Decisions lines (also under
+  headings such as "Key decisions") with the new body. Lines with nothing like
+  them in the Constraints or Decisions of the new body (a rule moved between
+  the two counts as present; words elsewhere do not) are put back word for word
+  at the start of their section under one marker line, followed by a blank
+  line; a missing section is created and `none` makes way for them. The save
+  succeeds and prints the kept lines (up to about 3,000 characters, then the
+  file path). Reworded or updated lines, a new value or a flipped negation are
+  saved as written and listed. Kept lines are ordinary rules from then on; the
+  marker is never compared or stacked. To let a line go, save again with
+  `--drop "<a few words from that line>"`, repeatable: the words, ignoring case
+  and punctuation, must appear in order in exactly one kept line; anything
+  else drops nothing and names the lines it could mean. Dropped lines are
+  printed in full and recorded as `dropped_lines` in the frontmatter (`list`
+  shows `dropped(N)`). `--goal-changed` skips the check only when the goal
+  really changed. Matching is by shared words, one new line per old line, so a
+  translated or heavily shortened rule is kept again as a redundant line.
+  Frontmatter lists of text are now always quoted.
 
 ## [0.11.1]
 
