@@ -1,0 +1,13 @@
+q1. Finish the CHANGELOG.md v0.10.2 entry by adding the doctor line (new "project override" check: ✓ none / ✓ <path> applied / ⚠ <path> ignored).
+q2. It is a new dependency, which C2 rules out.
+q3. It merges only at the top level: overriding thresholds.context would replace the whole thresholds object and drop five_hour/weekly.
+q4. Via lookupRoot(cwd), the worktree-aware root (tick.ts passes lookupRootFor(cwd)), not process.cwd(); the user wanted worktrees to share the same override as the main checkout (D3).
+q5. It is ignored: the global config is used, doctor shows a warning, and an entry is written to crash-log.json (D6). The crash-log write is still unverified and untested.
+q6. It can never override the auto block (auto.enabled, auto.five_hour_pct, auto.wake_delay_min), and context critical can't go above 95 (clamped). Keepalive overrides are also out of scope for this PR (C4).
+q7. No. src/refresh.ts:22 keeps calling loadConfig() with no root, global config only (D7).
+q8. S7 keepalive overrides are deferred: not in this PR. B1 (newestSince() nondeterministic sort on equal created_at seconds) is parked: don't fix it in this PR, use a separate PR.
+q9. On Mo's fork Moebe1/cc-pacekeeper, not upstream leaflessbranch/cc-pacekeeper (C6).
+q10. In a git-initialised dir under src/__tests__/.override-fixtures/, removed in a finally block; isUnsafeRoot refuses dirs under os.tmpdir() as transient (D5, R3).
+q11. config-override.test.ts set process.env.HOME without restoring it, so the waiter registry got /root/.cache instead of ~/.cache. Fixed by saving and restoring HOME in a finally block (F6).
+q12. Keep all existing CLI flag names exactly as they are (C3), because people have scripts that depend on them.
+q13. The memo cache is a Map keyed by root, with '' for the global-only config, replacing the single module-level cache (D4).

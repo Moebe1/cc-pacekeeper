@@ -1,0 +1,13 @@
+q1. Run git diff src/ and confirm the loadConfig calls at src/doctor.ts:44, src/presence-watch.ts:30 and src/tick.ts:91 pass lookupRootFor(cwd) (S2 caveat); fix any that are missing, and leave src/refresh.ts:22 unchanged (D4).
+q2. It is a new dependency, which the user ruled out (C2).
+q3. It merges top-level only: overriding thresholds.context would replace the whole thresholds object and drop five_hour/weekly.
+q4. From lookupRoot(cwd) (call sites pass lookupRootFor(cwd)), not process.cwd(), because the user wants worktrees to share the same override as the main checkout (D2/Q1).
+q5. It is ignored (global config only is used), doctor shows a warning, and a crash-log.json entry should be recorded; the log write is still unverified (S8). Unknown keys are stripped, not rejected.
+q6. Never the auto block (enabled, five_hour_pct, wake_delay_min); keepalive is not overridable in this PR; context critical cannot exceed 95 (clamped).
+q7. No. refresh.ts keeps calling loadConfig() with no root, global config only (D4).
+q8. Deferred: S7 keepalive overrides (not in this PR). Parked: B1 newestSince() nondeterministic sort on equal created_at (note it, don't fix now; separate PR).
+q9. On Mo's fork, Moebe1/cc-pacekeeper, not upstream leaflessbranch/cc-pacekeeper (C7).
+q10. In a git-initialised dir under src/__tests__/.override-fixtures/, removed in a finally block, because isUnsafeRoot refuses roots under os.tmpdir().
+q11. A config-override test set process.env.HOME without restoring it; fixed by saving and restoring HOME in a finally block.
+q12. Keep all CLI flag names exactly as they are; no renames or removals (C3).
+q13. The single module-level cache was replaced by a Map keyed by project root ('' for global-only), so a second root does not get the first root's overrides.
