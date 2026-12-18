@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { foundationDiff, keepDropped, KEPT_MARKER, safeFoundationDiff, safeKeepDropped } from '../foundation-check';
+import { exampleDrop, foundationDiff, itemsOf, keepDropped, KEPT_MARKER, resolveDrops, safeFoundationDiff, safeKeepDropped } from '../foundation-check';
 
 const body = (constraints: string, decisions = '', rest = ''): string =>
     `## Goal\nG\n\n## Constraints\n${constraints}\n\n## Decisions\n${decisions}\n\n## Status\n- s\n${rest}`;
@@ -153,18 +153,127 @@ describe('foundationDiff', () => {
 
 });
 
+describe('what counts as an item and as a stand-in', () => {
+    test('different labels need 0.8: an unrelated line with the same shape is not the old line changed', () => {
+        const prev = body('- Feature flag tool: flagd\n- Load test tool: k6');
+        expect(dropped(prev, body('- Load test tool: k6'))).toEqual(['Feature flag tool: flagd']);
+        // without the label rule these two share half their words
+        expect(dropped(body('- Feature flag tool: flagd service'), body('- Load test tool: flagd service'))).toEqual(['Feature flag tool: flagd service']);
+        // the same label with a new value is still a change
+        expect(changed(body('- Load test tool: k6'), body('- Load test tool: locust'))).toEqual(['Load test tool: k6']);
+    });
+
+    test('group labels and sub-headings are not items', () => {
+        const prev = body('Hard rules:\n### Deploys\n- Never deploy on Fridays');
+        expect(itemsOf(prev).map(i => i.text)).toEqual(['Never deploy on Fridays']);
+        expect(dropped(prev, body('- Never deploy on Fridays'))).toEqual([]);
+    });
+
+    test('a line cut by the view never stands in for another, and is not itself an item', () => {
+        const prev = body('- Decision 70: use option 70 for component 70\n- Decision 71: use option 71 for component 71');
+        const next = body('- Decision 70: use option 70 for component 70\n- Decision 71: use option 7 […cut]\n(5 later lines not shown)');
+        expect(dropped(prev, next)).toEqual(['Decision 71: use option 71 for component 71']);
+        expect(itemsOf(next).map(i => i.text)).toEqual(['Decision 70: use option 70 for component 70']);
+    });
+
+    test('the marker is never a rule: copied as a bullet or lightly reworded', () => {
+        for (const m of [KEPT_MARKER, `- ${KEPT_MARKER}`, '[pacekeeper kept these from the previous save]', 'pacekeeper kept these lines from before:']) {
+            expect(itemsOf(body(`${m}\n- A real rule`)).map(i => i.text)).toEqual(['A real rule']);
+        }
+    });
+
+    test('CRLF bodies read like LF ones', () => {
+        const crlf = body('- Never push to main\n- No prod access').replace(/\n/g, '\r\n');
+        expect(foundationDiff(crlf, body('- Never push to main')).dropped.map(d => d.was)).toEqual(['No prod access']);
+        expect(foundationDiff(crlf, crlf).dropped).toEqual([]);
+    });
+
+    test('headings like "Key decisions" and "Hard constraints" are the sections', () => {
+        const prev = '## Goal\nG\n\n## Hard constraints\n- No prod access\n\n## Key decisions\n- Use postgres\n';
+        const d = foundationDiff(prev, '## Goal\nG\n');
+        expect(d.dropped.map(x => `${x.section}:${x.was}`)).toEqual(['Constraints:No prod access', 'Decisions:Use postgres']);
+    });
+
+    test('an unclosed code fence in a section does not hide the sections after it', () => {
+        const prev = '## Goal\nG\n\n## Constraints\n- Never push to main\n```\nunclosed\n\n## Decisions\n- Use postgres\n';
+        expect(foundationDiff(prev, '## Goal\nG\n').dropped.map(x => x.was)).toEqual(['Never push to main', 'Use postgres']);
+    });
+});
+
+describe('resolveDrops', () => {
+    const missing = [
+        { section: 'Constraints', was: 'Uploads must finish under 30 seconds', raw: '- Uploads must finish under 30 seconds' },
+        { section: 'Constraints', was: 'Never retry on a 4xx response', raw: '- Never retry on a 4xx response' },
+        { section: 'Decisions', was: 'Retry uploads three times', raw: '- Retry uploads three times' }
+    ];
+    const b = body('- Keep this rule');
+
+    test('words that appear as a run in exactly one missing line let that line go; the rest stay', () => {
+        const r = resolveDrops(missing, ['30 SECONDS!'], b);
+        expect(r.letGo.map(l => l.was)).toEqual(['Uploads must finish under 30 seconds']);
+        expect(r.keep).toHaveLength(2);
+        expect(r.notes).toEqual([]);
+    });
+
+    test('two arguments let two lines go', () => {
+        const r = resolveDrops(missing, ['30 seconds', '4xx response'], b);
+        expect(r.letGo).toHaveLength(2);
+        expect(r.keep.map(l => l.was)).toEqual(['Retry uploads three times']);
+    });
+
+    test('words that are not a run (same words, other order) match nothing', () => {
+        expect(resolveDrops(missing, ['seconds 30'], b).letGo).toEqual([]);
+    });
+
+    test('an ambiguous argument drops nothing and names the lines it could mean', () => {
+        const r = resolveDrops(missing, ['uploads'], b);
+        expect(r.letGo).toEqual([]);
+        expect(r.keep).toHaveLength(3);
+        expect(r.notes[0]).toContain('matches 2 lines');
+        expect(r.notes[0]).toContain('Uploads must finish under 30 seconds');
+        expect(r.notes[0]).toContain('Retry uploads three times');
+    });
+
+    test('no match drops nothing and lists the kept lines', () => {
+        const r = resolveDrops(missing, ['nonexistent words'], b);
+        expect(r.letGo).toEqual([]);
+        expect(r.notes[0]).toContain('matches none of the kept lines');
+        expect(r.notes[0]).toContain('Never retry on a 4xx response');
+    });
+
+    test('words that match a line still in the body say it has to be removed there', () => {
+        const r = resolveDrops(missing, ['keep this'], b);
+        expect(r.letGo).toEqual([]);
+        expect(r.notes[0]).toContain('still in the body');
+        expect(r.notes[0]).toContain('Keep this rule');
+    });
+
+    test('empty words match nothing', () => {
+        for (const d of ['', '   ', '!!!']) {
+            const r = resolveDrops(missing, [d], b);
+            expect(r.letGo).toEqual([]);
+            expect(r.keep).toHaveLength(3);
+        }
+    });
+
+    test('the example drop is a few words that identify only the first kept line', () => {
+        const ex = exampleDrop(missing);
+        expect(resolveDrops(missing, [ex], b).letGo.map(l => l.was)).toEqual([missing[0]!.was]);
+        expect(ex.split(' ').length).toBeLessThanOrEqual(5);
+    });
+});
+
 describe('keepDropped', () => {
     const lines = (...raws: string[]) => raws.map(raw => ({ section: 'Constraints', was: raw, raw }));
 
-    test('appends under one marker at the end of the section, leaving the text before it alone', () => {
-        const next = body('- Keep this\n- And this', '- Use postgres');
-        const out = keepDropped(next, lines('- Lost rule one', '- Lost rule two\n  wrapped'));
-        expect(out).toBe(body(`- Keep this\n- And this\n${KEPT_MARKER}\n- Lost rule one\n- Lost rule two\n  wrapped`, '- Use postgres'));
+    test('puts the kept lines at the start of the section under one marker, then a blank line, then Claude\'s lines', () => {
+        const out = keepDropped(body('- Keep this\n- And this', '- Use postgres'), lines('- Lost rule one', '- Lost rule two\n  wrapped'));
+        expect(out).toBe(body(`${KEPT_MARKER}\n- Lost rule one\n- Lost rule two\n  wrapped\n\n- Keep this\n- And this`, '- Use postgres'));
     });
 
-    test('Decisions lines go to the end of the Decisions section', () => {
+    test('Decisions lines go to the start of the Decisions section', () => {
         const out = keepDropped(body('- c', '- d'), [{ section: 'Decisions', was: 'x', raw: '- Lost decision' }]);
-        expect(out).toBe(body('- c', `- d\n${KEPT_MARKER}\n- Lost decision`));
+        expect(out).toBe(body('- c', `${KEPT_MARKER}\n- Lost decision\n\n- d`));
     });
 
     test('a missing section is created at the end of the body', () => {
@@ -180,10 +289,42 @@ describe('keepDropped', () => {
         }
     });
 
-    test('an existing marker in the section is not stacked', () => {
-        const out = keepDropped(body(`${KEPT_MARKER}\n- already kept`), lines('- Lost rule'));
-        expect(out.split(KEPT_MARKER).length - 1).toBe(1);
-        expect(out).toContain('- already kept\n- Lost rule');
+    test('an existing marker in the section is not stacked; the new lines go right after it', () => {
+        const out = keepDropped(body(`${KEPT_MARKER}\n- already kept\n\n- mine`), lines('- Lost rule'));
+        expect(out.split('pacekeeper kept').length - 1).toBe(1);
+        expect(out).toContain(`${KEPT_MARKER}\n- Lost rule\n- already kept\n\n- mine`);
+    });
+
+    test('kept plain lines are separated by blank lines, so they stay separate items when read back', () => {
+        const out = keepDropped(body('- mine'), lines('First plain rule here', 'Second plain rule here'));
+        expect(itemsOf(out).map(i => i.text)).toEqual(['First plain rule here', 'Second plain rule here', 'mine']);
+        expect(foundationDiff(out, body('- mine')).dropped.map(d => d.was)).toEqual(['First plain rule here', 'Second plain rule here']);
+    });
+
+    test('a kept nested bullet loses its indentation and is not a child of another line', () => {
+        const out = keepDropped(body('- parent rule here'), lines('    - nested rule here\n      wrapped part'));
+        expect(out).toContain(`${KEPT_MARKER}\n- nested rule here\n  wrapped part\n\n- parent rule here`);
+        expect(itemsOf(out).map(i => i.text)).toEqual(['nested rule here wrapped part', 'parent rule here']);
+    });
+
+    test('CRLF bodies stay CRLF and the section is not duplicated', () => {
+        const crlf = body('- mine').replace(/\n/g, '\r\n');
+        const out = keepDropped(crlf, lines('- Lost rule'));
+        expect(out.replace(/\r\n/g, '').includes('\n')).toBe(false);
+        expect(out.split('## Constraints').length - 1).toBe(1);
+        expect(out).toContain(`${KEPT_MARKER}\r\n- Lost rule`);
+    });
+
+    test('"Key decisions" gets the line; no second Decisions section is created', () => {
+        const out = keepDropped('## Goal\nG\n\n## Key decisions\n- mine\n', [{ section: 'Decisions', was: 'x', raw: '- Lost decision' }]);
+        expect(out.match(/^## /gm)).toHaveLength(2);
+        expect(out).toContain(`## Key decisions\n${KEPT_MARKER}\n- Lost decision\n\n- mine`);
+    });
+
+    test('an unclosed fence in the section: the lines still go to its start, once', () => {
+        const out = keepDropped('## Goal\nG\n\n## Constraints\n- mine\n```\nunclosed\n\n## Decisions\n- d\n', lines('- Lost rule'));
+        expect(out.split('## Constraints').length - 1).toBe(1);
+        expect(out).toContain(`## Constraints\n${KEPT_MARKER}\n- Lost rule\n\n- mine`);
     });
 
     test('an error returns the body unchanged', () => {

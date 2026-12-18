@@ -22,7 +22,7 @@ import {
 import { contextPercent, readContextTokens, resolveSessionWindow } from './ctx-tokens';
 import { readUsageCacheFile } from './vendor/usage-fetch';
 import { projectRootFromTranscript, resolveProjectRoot, transcriptPathForSession, worktreeInfo } from './resolve-root';
-import { safeFoundationDiff, safeKeepDropped } from './foundation-check';
+import { exampleDrop, resolveDrops, safeFoundationDiff, safeKeepDropped } from './foundation-check';
 import { budgetMarkdown } from './checkpoint-view';
 import { archiveHandoff, listHandoffs, writeHandoff } from './agent-budget';
 import { formatDoctorReport, runDoctor } from './doctor';
@@ -31,32 +31,39 @@ interface Args {
     verb: string;
     flags: Record<string, string | true>;
     positional: string[];
+    /** Every `--drop` value, in order (flags keeps only the last). */
+    drops: string[];
 }
 
 export function parseArgs(argv: string[]): Args {
     const [verb = 'help', ...rest] = argv;
     const flags: Record<string, string | true> = {};
     const positional: string[] = [];
+    const drops: string[] = [];
+    const set = (key: string, value: string | true): void => {
+        flags[key] = value;
+        if (key === 'drop') drops.push(value === true ? '' : value);
+    };
     for (let i = 0; i < rest.length; i++) {
         const a = rest[i] ?? '';
         if (a.startsWith('--')) {
             const eq = a.indexOf('=');
             if (eq > 0) {
-                flags[a.slice(2, eq)] = a.slice(eq + 1);
+                set(a.slice(2, eq), a.slice(eq + 1));
             } else {
                 const next = rest[i + 1];
                 if (next !== undefined && !next.startsWith('--')) {
-                    flags[a.slice(2)] = next;
+                    set(a.slice(2), next);
                     i++;
                 } else {
-                    flags[a.slice(2)] = true;
+                    set(a.slice(2), true);
                 }
             }
         } else {
             positional.push(a);
         }
     }
-    return { verb, flags, positional };
+    return { verb, flags, positional, drops };
 }
 
 function fmt(ts: string | undefined): string {
@@ -217,14 +224,20 @@ export function verbSave(args: Args, cwd: string, cfg: ReturnType<typeof loadCon
         }
 
         // Foundation check: Constraints and Decisions lines the lane's last
-        // checkpoint had and this save left out are appended to it, word for
-        // word, unless --dropped-ok says they were dropped on purpose.
-        // --goal-changed means new work and skips it; an error in the check or
-        // in adding the lines saves the body as written.
-        const fdiff = anchor && args.flags['goal-changed'] === undefined ? safeFoundationDiff(anchor.body, body) : null;
-        const droppedOk = args.flags['dropped-ok'] !== undefined;
-        const missing = fdiff?.dropped ?? [];
-        if (missing.length > 0 && !droppedOk) body = safeKeepDropped(body, missing);
+        // checkpoint had and this save left out are put back, word for word,
+        // unless --drop "<words>" lets one go. --goal-changed with a goal that
+        // really differs means new work and skips it. An error in the check or
+        // in adding the lines saves the body as written, and says so.
+        const checking = anchor !== null && !(goalChanged && args.flags['goal-changed'] !== undefined);
+        const fdiff = checking ? safeFoundationDiff(anchor.body, body) : null;
+        const notes: string[] = checking && fdiff === null ? ['The Constraints/Decisions check could not run; the body was saved as written.'] : [];
+        const drops = resolveDrops(fdiff?.dropped ?? [], checking ? args.drops : [], body);
+        notes.push(...drops.notes);
+        if (drops.keep.length > 0) {
+            const kept = safeKeepDropped(body, drops.keep);
+            if (kept === body) notes.push('The lines could not be added back; the body was saved as written.');
+            body = kept;
+        }
 
         const meters = gatherMeters(transcriptPath, cfg.context_window_size, cwd);
 
@@ -242,7 +255,7 @@ export function verbSave(args: Args, cwd: string, cfg: ReturnType<typeof loadCon
                 ...(wakeAt ? { wake_at: wakeAt } : {}),
                 ...(wakePrompt ? { wake_prompt: wakePrompt } : {}),
                 ...(goalChanged ? { goal_changed: true } : {}),
-                ...(droppedOk && missing.length > 0 ? { dropped_ok: true } : {})
+                ...(drops.letGo.length > 0 ? { dropped_lines: drops.letGo.map(l => l.was) } : {})
             },
             body
         });
@@ -251,15 +264,29 @@ export function verbSave(args: Args, cwd: string, cfg: ReturnType<typeof loadCon
             process.stdout.write(['Changed since the last save (check each is right):',
                 ...listLines(fdiff.changed.map(c => `[${c.section}] ${cut(c.was, 70)} → ${cut(c.now, 70)}`), 5), ''].join('\n'));
         }
-        if (missing.length > 0 && !droppedOk) {
-            process.stdout.write(`Kept ${missing.length} line(s) from the previous checkpoint that this save left out, word for word, at the end of ${missing.length === 1 ? 'its section' : 'their sections'}:\n`);
+        for (const n of notes) process.stdout.write(`${n}\n`);
+        const show = (ls: { section: string; raw: string }[]): string[] =>
+            ls.map(l => l.raw.split('\n').map((x, k) => `  ${k === 0 ? `[${l.section}] ` : ''}${x}`).join('\n'));
+        if (drops.letGo.length > 0) {
+            process.stdout.write([`Let go, as asked (${drops.letGo.length} line(s), not kept):`, ...show(drops.letGo.map(l => ({ section: l.section, raw: l.was }))), ''].join('\n'));
+        }
+        if (drops.keep.length > 0) {
             let used = 0;
-            for (const [i, m] of missing.entries()) {
-                if (used > 3000) { process.stdout.write(`  ... and ${missing.length - i} more in ${written}\n`); break; }
-                process.stdout.write(`${m.raw.split('\n').map(l => `  ${l}`).join('\n')}\n`);
-                used += m.raw.length;
+            const shown: string[] = [];
+            for (const [i, l] of show(drops.keep).entries()) {
+                if (used > 3000) { shown.push(`  ... and ${drops.keep.length - i} more in ${written}`); break; }
+                shown.push(l);
+                used += l.length;
             }
-            process.stdout.write('To remove one that no longer applies, save again without it and with --dropped-ok.\n');
+            process.stdout.write([
+                `Kept ${drops.keep.length} line(s) the previous checkpoint had and this save left out. They are in the saved file, word for word:`,
+                ...shown,
+                'If they still apply, nothing more to do.',
+                'If the user dropped one, save again with --drop and a few words from that line, for example:',
+                `  --drop "${exampleDrop(drops.keep)}"`,
+                'Every line you do not name stays.',
+                ''
+            ].join('\n'));
         }
         if (supersededPaths.length > 0) {
             process.stdout.write(`Superseded ${supersededPaths.length} earlier active checkpoint(s) → archive/\n`);
@@ -279,7 +306,7 @@ export function verbList(args: Args, cwd: string, cfg: ReturnType<typeof loadCon
     }
     const rows = items.map((c, i) => {
         const age = ageDays(c).toFixed(1);
-        const status = c.frontmatter.status + (c.frontmatter.goal_changed ? ' goal-changed' : '') + (c.frontmatter.dropped_ok ? ' dropped-ok' : '');
+        const status = c.frontmatter.status + (c.frontmatter.goal_changed ? ' goal-changed' : '') + (c.frontmatter.dropped_lines?.length ? ` dropped(${c.frontmatter.dropped_lines.length})` : '');
         const goal = shortGoal(c.body);
         const name = laneOf(c.frontmatter);
         const branch = c.frontmatter.git_branch ?? '-';
@@ -579,14 +606,15 @@ function verbHelp(): void {
         '',
         'Verbs:',
         '  save [--body <text> | --body-file <path>] [--trigger <kind>] [--name <slug>]',
-        '       [--session-id <id>] [--transcript-path <path>] [--cwd <path>] [--goal-changed] [--dropped-ok]',
+        '       [--session-id <id>] [--transcript-path <path>] [--cwd <path>] [--goal-changed] [--drop <words>]...',
         '       [--wake-at <iso>] [--wake-prompt <text>]',
         '       Write a new active checkpoint in the given lane (default: current',
         '       branch, sanitized). Only prior actives in the SAME lane are',
         '       superseded. Body may also be piped on stdin. If no body is',
         '       provided, emits a template and exits 2. Constraints/Decisions lines the',
-        '       lane\'s last checkpoint had and the body left out are appended to it word for',
-        '       word; --dropped-ok saves the body as written. --wake-at/--wake-prompt',
+        '       lane\'s last checkpoint had and the body left out are put back at the start of',
+        '       their sections, word for word; --drop "<words>" (repeatable) lets one line go:',
+        '       the words must appear, in order, in exactly one such line. --wake-at/--wake-prompt',
         '       record when + with what prompt the auto-loop scheduled a wake.',
         '',
         '  resume [name|N] [--session-id <id>] [--worktree]',

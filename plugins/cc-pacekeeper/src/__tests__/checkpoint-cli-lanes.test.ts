@@ -7,6 +7,7 @@ import * as path from 'path';
 import { saveCheckpoint, listActive, listArchive, readCheckpoint } from '../checkpoint';
 import { DEFAULT_CONFIG } from '../config';
 import { budgetMarkdown } from '../checkpoint-view';
+import { KEPT_MARKER } from '../foundation-check';
 import { parseArgs, verbCleanup, verbDiscard, verbList, verbPeek, verbResume, verbSave } from '../checkpoint-cli';
 
 const CLI = path.join(import.meta.dir, '..', 'checkpoint-cli.ts');
@@ -581,7 +582,7 @@ describe('save: the foundation check keeps Constraints and Decisions lines a sav
     const base = (constraints: string, decisions = '- Use postgres', goal = 'Ship the thing.', status = '- step') =>
         `## Goal\n${goal}\n\n## Constraints\n${constraints}\n\n## Decisions\n${decisions}\n\n## Status\n${status}\n`;
     const RULES = '- Never push to main\n- No prod access\n- Timeout is 30s';
-    const MARKER = '[pacekeeper kept these from the previous save]';
+    const MARKER = KEPT_MARKER;
 
     async function save(body: string, extra: string[] = []): Promise<{ out: string; code: number | undefined }> {
         process.exitCode = 0;
@@ -616,19 +617,22 @@ describe('save: the foundation check keeps Constraints and Decisions lines a sav
         const { out, code } = await save(mine);
         expect(code).toBeUndefined();
         expect(out).toContain('Saved checkpoint:');
-        expect(saved().body).toBe(base(`- Never push to main\n- Timeout is 30s\n${MARKER}\n- No prod access`).trim());
+        expect(saved().body).toBe(base(`${MARKER}\n- No prod access\n\n- Never push to main\n- Timeout is 30s`).trim());
         // Claude's own text is untouched: removing the added part gives back the body as written
-        expect(saved().body.replace(`${MARKER}\n- No prod access\n`, '')).toBe(mine.trim());
+        expect(saved().body.replace(`${MARKER}\n- No prod access\n\n`, '')).toBe(mine.trim());
         expect(active()).toHaveLength(1);
     });
 
     test('the output lists the kept lines and says how to remove one', async () => {
         await save(base(RULES));
         const { out } = await save(base('- Never push to main\n- Timeout is 30s'));
-        expect(out).toContain('Kept 1 line');
-        expect(out).toContain('- No prod access');
-        expect(out).toContain('save again without it and with --dropped-ok');
-        expect(out).not.toContain('nothing saved');
+        expect(out).toContain(`Kept 1 line(s) the previous checkpoint had and this save left out. They are in the saved file, word for word:
+  [Constraints] - No prod access
+If they still apply, nothing more to do.
+If the user dropped one, save again with --drop and a few words from that line, for example:
+  --drop "No prod access"
+Every line you do not name stays.
+`);
     });
 
     test('a reworded or updated rule is not re-added, and is listed as changed', async () => {
@@ -695,25 +699,75 @@ describe('save: the foundation check keeps Constraints and Decisions lines a sav
         expect(out).not.toContain('Kept ');
     });
 
-    test('--dropped-ok saves the body as written, leaves a trace, and a withdrawn rule stays gone', async () => {
-        await save(base(RULES));
-        const mine = base('- Never push to main\n- Timeout is 30s');
-        const { out, code } = await save(mine, ['--dropped-ok']);
+    test('--drop lets one line go and keeps every other missing line (the live three-step case)', async () => {
+        const rules = '- Uploads must finish under 30 seconds\n- Never retry on a 4xx response\n- No prod access\n- Timeout is 30s';
+        await save(base(rules));
+        // the user withdrew the upload rule; a short draft leaves out several rules
+        const draft = base('- Timeout is 30s');
+        const { out, code } = await save(draft, ['--drop', '30 seconds']);
         expect(code).toBeUndefined();
-        expect(saved().body).toBe(mine.trim());
-        expect(saved().frontmatter.dropped_ok).toBe(true);
-        expect(out).not.toContain('Kept ');
-        await save(mine);
-        await save(mine);
-        expect(saved().body).toBe(mine.trim());
-        expect(saved().frontmatter.dropped_ok).toBeUndefined();
-        expect(count(saved().body, 'No prod access')).toBe(0);
+        expect(saved().body).not.toContain('Uploads must finish');
+        expect(saved().body).toContain('- Never retry on a 4xx response');
+        expect(saved().body).toContain('- No prod access');
+        expect(out).toContain('Kept 2 line(s)');
+        expect(out).toContain('Let go, as asked');
+        expect(out).toContain('[Constraints] Uploads must finish under 30 seconds');
+        expect(saved().frontmatter.dropped_lines).toEqual(['Uploads must finish under 30 seconds']);
+        // the next plain save does not bring it back
+        await save(draft);
+        expect(saved().body).not.toContain('Uploads must finish');
+        expect(saved().frontmatter.dropped_lines).toBeUndefined();
+        expect(saved().body).toContain('- No prod access');
     });
 
-    test('--dropped-ok with nothing missing leaves no trace', async () => {
+    test('two --drop flags, in both spellings, let two lines go', async () => {
+        await save(base('- Uploads must finish under 30 seconds\n- Never retry on a 4xx response\n- No prod access'));
+        const { out } = await save(base('- Keep me'), ['--drop', '30 seconds', '--drop=4xx response']);
+        expect(saved().body).not.toContain('Uploads must');
+        expect(saved().body).not.toContain('4xx');
+        expect(saved().body).toContain('- No prod access');
+        expect(saved().frontmatter.dropped_lines).toHaveLength(2);
+        expect(out).toContain('Kept 1 line(s)');
+    });
+
+    test('an ambiguous --drop, or one that matches nothing, drops nothing and says which lines it could mean', async () => {
+        await save(base('- Uploads must finish under 30 seconds\n- Retry uploads three times\n- No prod access'));
+        const amb = await save(base('- Keep me'), ['--drop', 'uploads']);
+        expect(amb.out).toContain('matches 2 lines');
+        expect(amb.out).toContain('Retry uploads three times');
+        expect(saved().body).toContain('Uploads must finish under 30 seconds');
+        expect(saved().frontmatter.dropped_lines).toBeUndefined();
+        const none = await save(base('- Keep me'), ['--drop', 'zebra']);
+        expect(none.out).toContain('matches none of the kept lines');
+        expect(saved().body).toContain('- No prod access');
+    });
+
+    test('--drop words that match a line still in the body say it has to be removed there', async () => {
         await save(base(RULES));
-        await save(base(RULES), ['--dropped-ok']);
-        expect(saved().frontmatter.dropped_ok).toBeUndefined();
+        const { out } = await save(base('- No prod access\n- Timeout is 30s'), ['--drop', 'timeout is 30s']);
+        expect(out).toContain('still in the body');
+        expect(saved().body).toContain('- Timeout is 30s');
+    });
+
+    test('--dropped-ok no longer exists: it is just an unknown flag and the lines are kept', async () => {
+        await save(base(RULES));
+        await save(base('- Never push to main\n- Timeout is 30s'), ['--dropped-ok']);
+        expect(saved().body).toContain('- No prod access');
+    });
+
+    test('list shows that something was dropped', async () => {
+        await save(base(RULES));
+        await save(base('- Never push to main\n- Timeout is 30s'), ['--drop', 'prod access']);
+        expect(captureStdout(() => verbList(parseArgs(['list']), CWD, cfg))).toContain('dropped(1)');
+    });
+
+    test('dropped lines are recorded in full and survive the frontmatter, quotes, colons and hashes included', async () => {
+        const odd = 'Use "quoted" values, a: colon, # hash, {braces} and \'single\' quotes';
+        const whole = '"A fully quoted rule about retries"';
+        await save(base(`- ${odd}\n- ${whole}\n- Keep`));
+        await save(base('- Keep'), ['--drop', 'colon hash braces', '--drop', 'fully quoted rule']);
+        expect(saved().frontmatter.dropped_lines).toEqual([odd, whole]);
+        expect(listActive(CWD, CHECKPOINT_DIR)[0]!.frontmatter.dropped_lines).toEqual([odd, whole]);
     });
 
     test('the goal lock still refuses, and --goal-changed skips the check', async () => {
@@ -721,11 +775,27 @@ describe('save: the foundation check keeps Constraints and Decisions lines a sav
         const refused = await save(base('- Never push to main', '- Use postgres', 'A different goal.'));
         expect(refused.code).toBe(2);
         expect(refused.out).toContain('Goal differs');
-        expect(refused.out).not.toContain('--dropped-ok');
+        expect(refused.out).not.toContain('--drop');
         expect(active()).toHaveLength(1);
         const { code } = await save(base('- Something else', '- Other', 'A new goal.'), ['--goal-changed']);
         expect(code).toBeUndefined();
         expect(saved().body).not.toContain(MARKER);
+    });
+
+    test('--goal-changed with the same goal does not turn the check off', async () => {
+        await save(base(RULES));
+        await save(base('- Never push to main\n- Timeout is 30s'), ['--goal-changed']);
+        expect(saved().body).toContain('- No prod access');
+        expect(saved().frontmatter.goal_changed).toBeUndefined();
+    });
+
+    test('the kept lines are at the start of the section and visible in the 8,000-character view', async () => {
+        const decisions = Array.from({ length: 150 }, (_, i) => `- Decision ${i}: use option ${i} for component ${i} because of constraint number ${i}`).join('\n');
+        await save(base(RULES, `- Use postgres\n${decisions}`));
+        await save(base('- Never push to main\n- Timeout is 30s', `- Use postgres\n${decisions}`, 'Ship the thing.', Array.from({ length: 200 }, (_, i) => `- done ${i} ${'z'.repeat(40)}`).join('\n')));
+        const view = budgetMarkdown(saved().body, 8_000).text;
+        expect(view).toContain(`${MARKER}\n- No prod access`);
+        expect(saved().body.indexOf('- No prod access')).toBeLessThan(saved().body.indexOf('- Never push to main'));
     });
 
     test('a Decisions section rewritten from the 8,000-character view comes back whole', async () => {
@@ -746,5 +816,20 @@ describe('save: the foundation check keeps Constraints and Decisions lines a sav
         const out = captureStdout(() => verbPeek(parseArgs(['peek', 'lane']), CWD, cfg));
         expect(out).toContain('- No prod access');
         expect(out).toContain(MARKER);
+    });
+});
+
+describe('parseArgs: repeatable --drop', () => {
+    test('collects every --drop in both spellings, in order; flags keeps the last', () => {
+        const a = parseArgs(['save', '--drop', 'one two', '--name', 'x', '--drop=three four', '--drop', 'five']);
+        expect(a.drops).toEqual(['one two', 'three four', 'five']);
+        expect(a.flags.drop).toBe('five');
+        expect(a.flags.name).toBe('x');
+    });
+
+    test('a --drop without words is an empty argument; no --drop gives an empty list', () => {
+        expect(parseArgs(['save', '--drop']).drops).toEqual(['']);
+        expect(parseArgs(['save', '--drop', '--name', 'x']).drops).toEqual(['']);
+        expect(parseArgs(['save', '--name', 'x']).drops).toEqual([]);
     });
 });

@@ -21,8 +21,8 @@ export interface CheckpointFrontmatter {
     discard_reason?: string;
     /** True when this save changed the lane's Goal with --goal-changed (see laneGoalAnchor). */
     goal_changed?: boolean;
-    /** True when this save left out Constraints/Decisions lines on purpose (--dropped-ok). */
-    dropped_ok?: boolean;
+    /** Constraints/Decisions lines this save let go with --drop, in full. */
+    dropped_lines?: string[];
     resumed_at?: string;
     resumed_by_session?: string;
     /** ISO time the auto-loop scheduled a wake one-shot for (block reset + wake_delay_min). */
@@ -97,9 +97,8 @@ function emitYaml(obj: Record<string, unknown>, indent = ''): string {
                 lines.push(`${indent}${key}:`);
                 for (const item of value) {
                     if (typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean') {
-                        const s = typeof item === 'string'
-                            ? (/[:#&*!|>%@`,{}[\]]/.test(item) ? JSON.stringify(item) : item)
-                            : String(item);
+                        // Strings are always quoted: free text (a dropped rule) holds quotes, colons and hashes.
+                        const s = typeof item === 'string' ? JSON.stringify(item) : String(item);
                         lines.push(`${indent}  - ${s}`);
                     } else if (typeof item === 'object' && item !== null) {
                         lines.push(`${indent}  -`);
