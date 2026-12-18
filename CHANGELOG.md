@@ -28,6 +28,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   shows `dropped(N)`). `--goal-changed` skips the check only when the goal
   really changed. Matching is by shared words, one new line per old line, so a
   translated or heavily shortened rule is kept again as a redundant line.
+  On by default. The plugin option "Keep rules and decisions"
+  (`userConfig.keep_dropped_lines`, a row in `/config`; `claude plugin
+  configure` also sets it) turns it off, and then `save` stores the body
+  exactly as sent (a `--drop` while it is off says so). Claude Code stores the
+  value in the user's `settings.json` under `pluginConfigs`; `save` reads it
+  from there, and `doctor` shows it.
   Frontmatter lists of text are now always quoted.
 
 ## [0.11.1]

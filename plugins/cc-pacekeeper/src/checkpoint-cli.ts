@@ -22,6 +22,7 @@ import {
 import { contextPercent, readContextTokens, resolveSessionWindow } from './ctx-tokens';
 import { readUsageCacheFile } from './vendor/usage-fetch';
 import { projectRootFromTranscript, resolveProjectRoot, transcriptPathForSession, worktreeInfo } from './resolve-root';
+import { keepDroppedLines } from './plugin-options';
 import { exampleDrop, resolveDrops, safeFoundationDiff, safeKeepDropped } from './foundation-check';
 import { budgetMarkdown } from './checkpoint-view';
 import { archiveHandoff, listHandoffs, writeHandoff } from './agent-budget';
@@ -228,9 +229,12 @@ export function verbSave(args: Args, cwd: string, cfg: ReturnType<typeof loadCon
         // unless --drop "<words>" lets one go. --goal-changed with a goal that
         // really differs means new work and skips it. An error in the check or
         // in adding the lines saves the body as written, and says so.
-        const checking = anchor !== null && !(goalChanged && args.flags['goal-changed'] !== undefined);
+        const keepOn = keepDroppedLines().on;
+        const checking = keepOn && anchor !== null && !(goalChanged && args.flags['goal-changed'] !== undefined);
         const fdiff = checking ? safeFoundationDiff(anchor.body, body) : null;
-        const notes: string[] = checking && fdiff === null ? ['The Constraints/Decisions check could not run; the body was saved as written.'] : [];
+        const notes: string[] = !keepOn && args.drops.length > 0
+            ? ['The check that keeps left-out lines is off (the Keep rules and decisions option), so nothing needed dropping.']
+            : checking && fdiff === null ? ['The Constraints/Decisions check could not run; the body was saved as written.'] : [];
         const drops = resolveDrops(fdiff?.dropped ?? [], checking ? args.drops : [], body);
         notes.push(...drops.notes);
         if (drops.keep.length > 0) {

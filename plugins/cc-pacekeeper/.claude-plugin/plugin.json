@@ -17,5 +17,13 @@
     "pacing",
     "checkpoints",
     "hooks"
-  ]
+  ],
+  "userConfig": {
+    "keep_dropped_lines": {
+      "type": "boolean",
+      "title": "Keep rules and decisions",
+      "description": "When a new checkpoint leaves out a rule or decision from the last one, put it back. Turn off to save checkpoints exactly as Claude writes them.",
+      "default": true
+    }
+  }
 }

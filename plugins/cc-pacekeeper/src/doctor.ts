@@ -6,6 +6,7 @@ import { clampAutoCompact, parsePctOverride, parseWindowEnv, readAutoCompactEnab
 import { MODEL_INFO_CACHE_FILE, resolveModelInfoAuth } from './model-info';
 import { idleCompactionEnabled, keepaliveUseless, mainCacheTtl, readPromptCacheTtlSetting, sessionUnattended } from './cache-ttl';
 import { listWaiters } from './idle-wait';
+import { keepDroppedLines } from './plugin-options';
 import { fuse, probeAll } from './presence';
 import { transcriptPathForSession } from './resolve-root';
 import { stateDir } from './state';
@@ -267,6 +268,12 @@ export async function runDoctor(opts: { network?: boolean; transcript?: string }
                 ? { name: 'session env', severity: 'ok', detail: `CLAUDE_CODE_SESSION_ID=${sid}; transcript ${t}` }
                 : { name: 'session env', severity: 'warn', detail: `CLAUDE_CODE_SESSION_ID=${sid} but no transcript found under ${getClaudeConfigDir()}/projects — context meter will be absent from checkpoints, and the id is not stamped (on \`--continue\`/\`--resume\` without an explicit id this variable can be the startup id rather than the resumed one)` });
         }
+    }
+
+    // Keep rules and decisions: a plugin option stored in Claude Code's settings, not in pacekeeper's config.
+    {
+        const k = keepDroppedLines();
+        checks.push({ name: 'keep rules and decisions', severity: 'ok', detail: k.on ? k.source : `off — ${k.source}; saves store the body exactly as written` });
     }
 
     return checks;

@@ -21,12 +21,21 @@ const cfg = DEFAULT_CONFIG;
 
 let CWD: string;
 
+let SAVED_CONFIG_DIR: string | undefined;
+let CONFIG_DIR = '';
+
 beforeEach(() => {
+    // The plugin option lives in the user's settings.json: never read the developer's.
+    SAVED_CONFIG_DIR = process.env.CLAUDE_CONFIG_DIR;
+    CONFIG_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-pacekeeper-cli-cfg-'));
+    process.env.CLAUDE_CONFIG_DIR = CONFIG_DIR;
     CWD = path.join(os.tmpdir(), `cc-pacekeeper-cli-test-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`);
     fs.mkdirSync(CWD, { recursive: true });
 });
 
 afterEach(() => {
+    if (SAVED_CONFIG_DIR === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = SAVED_CONFIG_DIR;
+    try { fs.rmSync(CONFIG_DIR, { recursive: true, force: true }); } catch { /* ignore */ }
     try { fs.rmSync(CWD, { recursive: true, force: true }); } catch { /* ignore */ }
     for (const dir of cleanups.splice(0)) {
         try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* ignore */ }
@@ -584,7 +593,14 @@ describe('save: the foundation check keeps Constraints and Decisions lines a sav
     const RULES = '- Never push to main\n- No prod access\n- Timeout is 30s';
     const MARKER = KEPT_MARKER;
 
-    async function save(body: string, extra: string[] = []): Promise<{ out: string; code: number | undefined }> {
+    /** The user's settings.json with the plugin option switched off (or removed). */
+    const setOption = (value: unknown): void => {
+        const file = path.join(CONFIG_DIR, 'settings.json');
+        if (value === undefined) fs.rmSync(file, { force: true });
+        else fs.writeFileSync(file, JSON.stringify({ pluginConfigs: { 'cc-pacekeeper@some-marketplace': { options: { keep_dropped_lines: value } } } }));
+    };
+    const off = true;
+    async function save(body: string, extra: string[] = [], turnedOff = false): Promise<{ out: string; code: number | undefined }> {
         process.exitCode = 0;
         const chunks: string[] = [];
         const original = process.stdout.write.bind(process.stdout);
@@ -592,6 +608,7 @@ describe('save: the foundation check keeps Constraints and Decisions lines a sav
         try {
             const f = path.join(CWD, `body-${Math.random().toString(36).slice(2)}.md`);
             fs.writeFileSync(f, body);
+            setOption(turnedOff ? false : undefined);
             await verbSave(parseArgs(['save', '--name', 'lane', '--body-file', f, ...extra]), CWD, cfg);
         } finally {
             process.stdout.write = original;
@@ -780,6 +797,56 @@ Every line you do not name stays.
         const { code } = await save(base('- Something else', '- Other', 'A new goal.'), ['--goal-changed']);
         expect(code).toBeUndefined();
         expect(saved().body).not.toContain(MARKER);
+    });
+
+    test('with the plugin option off, save stores the body byte for byte and prints what it always did', async () => {
+        await save(base(RULES), [], off);
+        const mine = base('- Never push to main');
+        const { out, code } = await save(mine, [], off);
+        expect(code).toBeUndefined();
+        expect(saved().body).toBe(mine.trim());
+        expect(saved().body).not.toContain(MARKER);
+        expect(saved().frontmatter.dropped_lines).toBeUndefined();
+        expect(out.replace(/Saved checkpoint: .*\n/, 'Saved checkpoint: X\n')).toBe('Saved checkpoint: X\nSuperseded 1 earlier active checkpoint(s) → archive/\n');
+        // the same save with no earlier checkpoint to compare with gives the same stored text
+        const mine2 = base('- Never push to main', '- Use postgres', 'A fresh lane goal.');
+        fs.rmSync(path.join(CWD, CHECKPOINT_DIR), { recursive: true, force: true });
+        await save(mine2, [], off);
+        const offBody = saved().body;
+        fs.rmSync(path.join(CWD, CHECKPOINT_DIR), { recursive: true, force: true });
+        await save(mine2);
+        expect(saved().body).toBe(offBody);
+    });
+
+    test('--drop while the check is off saves as normal and says the check is off in one line', async () => {
+        await save(base(RULES), [], off);
+        const { out, code } = await save(base('- Never push to main'), ['--drop', 'prod access'], off);
+        expect(code).toBeUndefined();
+        expect(saved().body).toBe(base('- Never push to main').trim());
+        expect(saved().frontmatter.dropped_lines).toBeUndefined();
+        const extra = out.split('\n').filter(l => /off/.test(l));
+        expect(extra).toHaveLength(1);
+        expect(extra[0]).toContain('Keep rules and decisions');
+        expect(out).not.toContain('matches');
+    });
+
+    test('on, off, then on again in one lane: each save compares with the newest checkpoint', async () => {
+        await save(base(RULES));
+        await save(base('- Never push to main\n- Timeout is 30s'));
+        expect(saved().body).toContain(`${MARKER}\n- No prod access`);
+        // off: stored as sent, the earlier checkpoint with its marker stays readable and untouched
+        const sent = base('- Never push to main');
+        await save(sent, [], off);
+        expect(saved().body).toBe(sent.trim());
+        const archived = listArchive(CWD, CHECKPOINT_DIR).find(c => c.body.includes(MARKER));
+        expect(archived?.body).toContain(`${MARKER}\n- No prod access`);
+        // on again: compared with the newest (the off save), so nothing from earlier comes back
+        const { out } = await save(sent);
+        expect(saved().body).toBe(sent.trim());
+        expect(out).not.toContain('Kept ');
+        // and a new omission is kept again
+        await save(base('- Something else entirely'));
+        expect(saved().body).toContain('- Never push to main');
     });
 
     test('--goal-changed with the same goal does not turn the check off', async () => {
