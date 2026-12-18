@@ -115,3 +115,14 @@ export function idleCompactionEnabled(env: Record<string, string | undefined>, c
 export function keepaliveUseless(ttl: CacheTtl): boolean {
     return ttl === 'off' || ttl === '5m';
 }
+
+/**
+ * Claude Code sets CLAUDE_CODE_SESSION_ATTENDED on every hook: '1' in the
+ * terminal and VS Code ('1' in the desktop app was only emulated, not seen
+ * live), '0' in `claude -p` and SDK runs. Undocumented (observed on 2.1.345 to
+ * 2.1.352), so only an explicit '0' counts: without it keepalive works as if
+ * attended.
+ */
+export function sessionUnattended(env: Record<string, string | undefined> = process.env): boolean {
+    return env.CLAUDE_CODE_SESSION_ATTENDED === '0';
+}

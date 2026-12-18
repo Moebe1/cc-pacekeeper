@@ -18,6 +18,38 @@ describe('doctor', () => {
         }
     });
 
+    describe('keepalive waiter and CLAUDE_CODE_SESSION_ATTENDED', () => {
+        async function waiterLine(value: string | undefined): Promise<string> {
+            const prev = process.env.CLAUDE_CODE_SESSION_ATTENDED;
+            if (value === undefined) delete process.env.CLAUDE_CODE_SESSION_ATTENDED; else process.env.CLAUDE_CODE_SESSION_ATTENDED = value;
+            try {
+                return (await runDoctor({ network: false })).find(c => c.name === 'keepalive waiter')!.detail;
+            } finally {
+                if (prev === undefined) delete process.env.CLAUDE_CODE_SESSION_ATTENDED; else process.env.CLAUDE_CODE_SESSION_ATTENDED = prev;
+            }
+        }
+
+        test('0: shows the value and says keepalive stays off', async () => {
+            const d = await waiterLine('0');
+            expect(d).toContain('CLAUDE_CODE_SESSION_ATTENDED=0');
+            expect(d).toContain('keepalive stays off: this session is unattended');
+        });
+
+        test('1: shows the value and the idle time', async () => {
+            const d = await waiterLine('1');
+            expect(d).toContain('CLAUDE_CODE_SESSION_ATTENDED=1');
+            expect(d).not.toContain('stays off');
+            expect(d).toContain('idle');
+        });
+
+        test('not set: says keepalive runs as if attended', async () => {
+            const d = await waiterLine(undefined);
+            expect(d).toContain('CLAUDE_CODE_SESSION_ATTENDED not set');
+            expect(d).toContain('keepalive runs as if attended');
+            expect(d).not.toContain('stays off');
+        });
+    });
+
     test('report renders one line per check with severity glyph', () => {
         const checks: DoctorCheck[] = [
             { name: 'runtime', severity: 'ok', detail: 'bun 1.3.14' },

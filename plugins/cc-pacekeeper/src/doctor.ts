@@ -4,7 +4,7 @@ import { configDir, configFile, configValidationIssues, loadConfig } from './con
 import { crashLogFile, readCrashLog } from './crash-log';
 import { clampAutoCompact, parsePctOverride, parseWindowEnv, readAutoCompactEnabled, readContextTokens, readMostRecentModel, windowSettingsByScope } from './ctx-tokens';
 import { MODEL_INFO_CACHE_FILE, resolveModelInfoAuth } from './model-info';
-import { idleCompactionEnabled, keepaliveUseless, mainCacheTtl, readPromptCacheTtlSetting } from './cache-ttl';
+import { idleCompactionEnabled, keepaliveUseless, mainCacheTtl, readPromptCacheTtlSetting, sessionUnattended } from './cache-ttl';
 import { listWaiters } from './idle-wait';
 import { fuse, probeAll } from './presence';
 import { transcriptPathForSession } from './resolve-root';
@@ -181,7 +181,12 @@ export async function runDoctor(opts: { network?: boolean; transcript?: string }
             detail: [
                 `${live.length} live, ${waiters.length - live.length} stale registry entr${waiters.length - live.length === 1 ? 'y' : 'ies'}`,
                 mine,
-                `fires after ${cfg.keepalive.interval_min}m idle${cfg.keepalive.require_pending ? ', only while a checkpoint lane or handoff is pending' : ''}`
+                sessionUnattended()
+                    ? 'CLAUDE_CODE_SESSION_ATTENDED=0 — keepalive stays off: this session is unattended'
+                    : `fires after ${cfg.keepalive.interval_min}m idle${cfg.keepalive.require_pending ? ', only while a checkpoint lane or handoff is pending' : ''}; ${
+                        process.env.CLAUDE_CODE_SESSION_ATTENDED === undefined
+                            ? 'CLAUDE_CODE_SESSION_ATTENDED not set, so keepalive runs as if attended'
+                            : `CLAUDE_CODE_SESSION_ATTENDED=${process.env.CLAUDE_CODE_SESSION_ATTENDED}`}`
             ].filter(Boolean).join('; ')
         });
     }

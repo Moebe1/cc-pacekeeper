@@ -19,7 +19,7 @@ import {
     type Snapshot
 } from './thresholds';
 import { keepaliveDirective, keepaliveStateFromCrons, scanLegacyKeepaliveCron, scanMarkerCreates, pingGate, legacyCronDeleteText, KEEPALIVE_MARKER } from './keepalive';
-import { mainCacheTtl, readPromptCacheTtlSetting } from './cache-ttl';
+import { mainCacheTtl, readPromptCacheTtlSetting, sessionUnattended } from './cache-ttl';
 import { getClaudeConfigDir } from './vendor/claude-config-dir';
 import { isKeepaliveWakeNotification, isValidSessionId, isWaiterAlive, waiterCommand, WAITER_DESCRIPTION } from './idle-wait';
 import { levelGt, peekLevel, shouldInjectAndRecord, stateKey, type Level, type Meter } from './state';
@@ -521,7 +521,7 @@ async function main(): Promise<void> {
                         legacyCron: keepaliveStateFromCrons(stdin.session_crons, KEEPALIVE_MARKER) ?? scanLegacyKeepaliveCron(stdin.transcript_path),
                         waiter: { command: waiterCommand(sessionId), description: WAITER_DESCRIPTION },
                         cacheTtl: configuredCacheTtl(cwd),
-                        unattended: isUnattended()
+                        unattended: sessionUnattended()
                     });
                     if (ka.directive) {
                         if (stopLines.length > 0) stopLines.push('');
@@ -547,17 +547,6 @@ async function main(): Promise<void> {
 function configuredCacheTtl(cwd: string) {
     const setting = readPromptCacheTtlSetting(getClaudeConfigDir(), process.env.CLAUDE_PROJECT_DIR ?? cwd);
     return mainCacheTtl(process.env, setting).ttl;
-}
-
-/**
- * Claude Code sets CLAUDE_CODE_SESSION_ATTENDED on every hook: '1' in the
- * terminal, the desktop app and VS Code, '0' in `claude -p` and SDK runs, set
- * afresh for a run started inside another session. Undocumented (observed on
- * 2.1.345 to 2.1.352; the app and VS Code through their entrypoint names), so
- * only an explicit '0' counts: without it keepalive works as if attended.
- */
-function isUnattended(): boolean {
-    return process.env.CLAUDE_CODE_SESSION_ATTENDED === '0';
 }
 
 /**
@@ -609,7 +598,7 @@ function keepaliveTurnGuidance(stdin: HookStdin, cfg: ReturnType<typeof loadConf
             legacyCron: legacy,
             waiter: { command: waiterCommand(sessionId), description: WAITER_DESCRIPTION },
             cacheTtl: configuredCacheTtl(cwd),
-            unattended: isUnattended()
+            unattended: sessionUnattended()
         });
         if (ka.directive) {
             lines.push(ka.directive);

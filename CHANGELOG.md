@@ -16,7 +16,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   exit. Each time the waiter ended, a keepalive turn started the next one, so
   the run could go on for hours, with the keepalive reply as its last result.
   Keepalive now stays off where Claude Code marks the session unattended
-  (`CLAUDE_CODE_SESSION_ATTENDED=0`). Terminal and desktop app sessions keep it.
+  (`CLAUDE_CODE_SESSION_ATTENDED=0`). Terminal sessions keep it; the desktop app and VS Code are
+  expected to, but that was only emulated, not seen live. `doctor` shows the
+  value it sees.
 
 ## [0.11.0]
 
