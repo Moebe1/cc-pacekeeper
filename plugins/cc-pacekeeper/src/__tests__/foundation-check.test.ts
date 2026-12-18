@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { exampleDrop, foundationDiff, itemsOf, keepDropped, KEPT_MARKER, resolveDrops, safeFoundationDiff, safeKeepDropped } from '../foundation-check';
+import { describeLine, exampleDrop, foundationDiff, itemsOf, keepDropped, KEPT_MARKER, resolveDrops, safeFoundationDiff, safeKeepDropped } from '../foundation-check';
 
 const body = (constraints: string, decisions = '', rest = ''): string =>
     `## Goal\nG\n\n## Constraints\n${constraints}\n\n## Decisions\n${decisions}\n\n## Status\n- s\n${rest}`;
@@ -18,7 +18,7 @@ describe('foundationDiff', () => {
 
     test('a line with nothing like it is dropped, named with its section', () => {
         const d = foundationDiff(body('- Never push to main\n- No prod access'), body('- Never push to main'));
-        expect(d.dropped).toEqual([{ section: 'Constraints', was: 'No prod access', raw: '- No prod access' }]);
+        expect(d.dropped).toEqual([{ section: 'Constraints', was: 'No prod access', label: [], raw: '- No prod access' }]);
     });
 
     test('a changed value is changed, not dropped', () => {
@@ -202,9 +202,9 @@ describe('what counts as an item and as a stand-in', () => {
 
 describe('resolveDrops', () => {
     const missing = [
-        { section: 'Constraints', was: 'Uploads must finish under 30 seconds', raw: '- Uploads must finish under 30 seconds' },
-        { section: 'Constraints', was: 'Never retry on a 4xx response', raw: '- Never retry on a 4xx response' },
-        { section: 'Decisions', was: 'Retry uploads three times', raw: '- Retry uploads three times' }
+        { section: 'Constraints', was: 'Uploads must finish under 30 seconds', label: [] as string[], raw: '- Uploads must finish under 30 seconds' },
+        { section: 'Constraints', was: 'Never retry on a 4xx response', label: [] as string[], raw: '- Never retry on a 4xx response' },
+        { section: 'Decisions', was: 'Retry uploads three times', label: [] as string[], raw: '- Retry uploads three times' }
     ];
     const b = body('- Keep this rule');
 
@@ -263,8 +263,168 @@ describe('resolveDrops', () => {
     });
 });
 
+describe('labels travel with the line', () => {
+    const NEVER = 'Never do any of these:';
+    const nested = body(`- ${NEVER}\n  - edit the production config\n  - delete the audit log\n  - disable the alerts`);
+    const flat = body(`${NEVER}\n- edit the production config\n- delete the audit log`);
+    const prefix = (...labels: string[]) => `[under ${labels.map(l => JSON.stringify(l)).join(' › ')}]`;
+    const kept = (prev: string, next: string): string => keepDropped(next, foundationDiff(prev, next).dropped);
+
+    test('a missing child of a nested bullet label comes back with the label in front', () => {
+        const next = body(`- ${NEVER}\n  - delete the audit log\n  - disable the alerts`);
+        const d = foundationDiff(nested, next).dropped;
+        expect(d.map(x => describeLine(x))).toEqual([`${NEVER} → edit the production config`]);
+        expect(kept(nested, next)).toContain(`${KEPT_MARKER}\n- ${prefix(NEVER)} edit the production config\n\n- ${NEVER}`);
+    });
+
+    test('flat bullets under a plain label line carry the label too', () => {
+        const next = body(`${NEVER}\n- delete the audit log`);
+        const out = kept(flat, next);
+        expect(out).toContain(`- ${prefix(NEVER)} edit the production config`);
+        expect(itemsOf(out).find(i => i.text === 'edit the production config')!.label).toEqual([NEVER]);
+    });
+
+    test('a whole group missing: every child comes back with its label, the label line itself is not an item', () => {
+        const d = foundationDiff(nested, body('- unrelated rule here')).dropped;
+        expect(d).toHaveLength(3);
+        expect(d.every(x => x.label.join() === NEVER)).toBe(true);
+        expect(itemsOf(nested).map(i => i.text)).not.toContain(NEVER);
+    });
+
+    test('two levels of labels both come along, outermost first', () => {
+        const prev = body('- Rules:\n  - Production:\n    - never edit the live config\n  - Staging:\n    - never skip the smoke test');
+        const d = foundationDiff(prev, body('- Rules:\n  - Staging:\n    - never skip the smoke test')).dropped;
+        expect(d).toHaveLength(1);
+        expect(d[0]!.label).toEqual(['Rules:', 'Production:']);
+        expect(d[0]!.raw).toContain(`${prefix('Rules:', 'Production:')} never edit the live config`);
+    });
+
+    test('a ### sub-heading is a label', () => {
+        const prev = '## Goal\nG\n\n## Decisions\n### Rejected\n- one giant index\n- in-place upgrade\n';
+        const d = foundationDiff(prev, '## Goal\nG\n\n## Decisions\n### Rejected\n- in-place upgrade\n').dropped;
+        expect(d.map(x => describeLine(x))).toEqual(['Rejected → one giant index']);
+    });
+
+    test('a blank line ends a group: a later line does not inherit the label', () => {
+        const items = itemsOf(body(`${NEVER}\n- a rule one\n\n- a rule two`));
+        expect(items.map(i => i.label.join())).toEqual([NEVER, '']);
+    });
+
+    test('a bullet label governs only more deeply indented lines; a plain label also governs its own level', () => {
+        expect(itemsOf(body('- Rules:\n  - nested rule one\n- a sibling rule')).map(i => [i.text, i.label.join()])).toEqual([['nested rule one', 'Rules:'], ['a sibling rule', '']]);
+        expect(itemsOf(body('Rules:\n- flat rule one\n- flat rule two')).map(i => i.label.join())).toEqual(['Rules:', 'Rules:']);
+    });
+
+    test('a label that is only reworded does not make its lines changed or missing', () => {
+        const prev = body('Rejected, do not retry:\n- one giant index for all tenants\n- in-place upgrade of the cluster');
+        const next = body("Rejected (don't retry):\n- one giant index for all tenants\n- in-place upgrade of the cluster");
+        const d = foundationDiff(prev, next);
+        expect(d.dropped).toEqual([]);
+        expect(d.changed).toEqual([]);
+    });
+
+    test('the same text under a label with the opposite meaning is listed as changed, with both labels', () => {
+        const prev = body('Rejected, do not retry:\n- caching query results in redis');
+        const next = body('Chosen by the user:\n- caching query results in redis');
+        const d = foundationDiff(prev, next);
+        expect(d.dropped).toEqual([]);
+        expect(d.changed).toHaveLength(1);
+        expect(d.changed[0]!.wasLabel).toEqual(['Rejected, do not retry:']);
+        expect(d.changed[0]!.nowLabel).toEqual(['Chosen by the user:']);
+    });
+
+    test('a line that lost its group (no label any more) is listed as changed', () => {
+        const d = foundationDiff(body(`${NEVER}\n- edit the production config`), body('- edit the production config'));
+        expect(d.dropped).toEqual([]);
+        expect(d.changed).toHaveLength(1);
+    });
+
+    test('the prefix is read back: the label is the item\'s, the text excludes it, nothing stacks', () => {
+        const once = kept(flat, body('- other rule'));
+        const items = itemsOf(once);
+        expect(items.map(i => [i.label.join(), i.text])).toEqual([[NEVER, 'edit the production config'], [NEVER, 'delete the audit log'], ['', 'other rule']]);
+        // the next save drops them again: they come back once, with one prefix each
+        const again = kept(once, body('- other rule'));
+        expect(again.split('[under').length - 1).toBe(2);
+        expect(again).not.toContain('[under "Never do any of these:"] [under');
+    });
+
+    test('if Claude rewrites the kept line under the real label and drops the prefix, it is the same line', () => {
+        const once = kept(flat, body('- other rule'));
+        const rewritten = body(`- other rule\n\n${NEVER}\n- edit the production config\n- delete the audit log`);
+        const d = foundationDiff(once, rewritten);
+        expect(d.dropped).toEqual([]);
+        expect(d.changed).toEqual([]);
+    });
+
+    test('labels with quotes, brackets and › survive the round trip', () => {
+        const odd = 'Don\'t use "x" or [y] › z (really):';
+        const prev = body(`${odd}\n- never touch the thing`);
+        const once = kept(prev, body('- other rule'));
+        expect(itemsOf(once).find(i => i.text === 'never touch the thing')!.label).toEqual([odd]);
+    });
+
+    test('a very long label is cut at its end with a mark; one under 100 characters never is', () => {
+        const short = `${'a'.repeat(90)}:`;
+        const long = `${'word '.repeat(80)}ending:`;
+        const out = kept(body(`${short}\n- rule one here\n\n${long}\n- rule two here`), body('- other rule'));
+        const l1 = itemsOf(out).find(i => i.text === 'rule one here')!.label[0]!;
+        const l2 = itemsOf(out).find(i => i.text === 'rule two here')!.label[0]!;
+        expect(l1).toBe(short);
+        expect(l2.length).toBeLessThan(long.length);
+        expect(l2.length).toBeGreaterThanOrEqual(100);
+        expect(l2.endsWith('…')).toBe(true);
+        expect(l2.startsWith('word word')).toBe(true);
+    });
+
+    test('--drop matches the text, not the label', () => {
+        const d = foundationDiff(flat, body('- other rule')).dropped;
+        expect(resolveDrops(d, ['never do any'], body('- other rule')).letGo).toEqual([]);
+        expect(resolveDrops(d, ['edit the production'], body('- other rule')).letGo).toHaveLength(1);
+    });
+});
+
+describe('--drop and matching details', () => {
+    const mk = (was: string, label: string[] = [], section = 'Constraints') => ({ section, was, label, raw: `- ${was}` });
+
+    test('one stop word is too short; two words, or one distinctive word, are fine', () => {
+        const m = [mk('Never retry on a 4xx response'), mk('Never delete the audit log')];
+        for (const w of ['never', 'the', 'NEVER!']) {
+            const r = resolveDrops(m, [w], body('- x'));
+            expect(r.letGo).toEqual([]);
+            expect(r.notes[0]).toContain('too short');
+        }
+        expect(resolveDrops(m, ['never retry'], body('- x')).letGo).toHaveLength(1);
+        expect(resolveDrops(m, ['4xx'], body('- x')).letGo).toHaveLength(1);
+    });
+
+    test('the same text under the same label once in each section: one --drop lets all of them go', () => {
+        const m = [mk('Never edit the live config', ['Rules:'], 'Constraints'), mk('Never edit the live config', ['Rules:'], 'Decisions'), mk('Never edit the live config', ['Other:'], 'Decisions')];
+        expect(resolveDrops(m.slice(0, 2), ['edit the live config'], body('- x')).letGo).toHaveLength(2);
+        // a different label makes it a different line: ambiguous again
+        expect(resolveDrops(m, ['edit the live config'], body('- x')).letGo).toEqual([]);
+    });
+
+    test('lines with an equal "label:" always pair as an update, however little else is shared', () => {
+        const prev = body('- Refresh interval: 19s, because the benchmark showed 31835 docs/s, too slow.');
+        const next = body('- Refresh interval: 17s, "because Noor measured".');
+        const d = foundationDiff(prev, next);
+        expect(d.dropped).toEqual([]);
+        expect(d.changed).toHaveLength(1);
+    });
+
+    test('only a heading that is Constraints or Decisions counts', () => {
+        for (const h of ['Key decisions', 'Hard constraints', 'Decisions (settled)', 'Decisions made']) {
+            expect(itemsOf(`## ${h}\n- a real rule here\n`)).toHaveLength(1);
+        }
+        for (const h of ['Open questions (decisions needed)', 'Status (no decisions yet)', 'Next decisions to chase']) {
+            expect(itemsOf(`## ${h}\n- a real rule here\n`)).toHaveLength(0);
+        }
+    });
+});
+
 describe('keepDropped', () => {
-    const lines = (...raws: string[]) => raws.map(raw => ({ section: 'Constraints', was: raw, raw }));
+    const lines = (...raws: string[]) => raws.map(raw => ({ section: 'Constraints', was: raw, label: [] as string[], raw }));
 
     test('puts the kept lines at the start of the section under one marker, then a blank line, then Claude\'s lines', () => {
         const out = keepDropped(body('- Keep this\n- And this', '- Use postgres'), lines('- Lost rule one', '- Lost rule two\n  wrapped'));
@@ -272,7 +432,7 @@ describe('keepDropped', () => {
     });
 
     test('Decisions lines go to the start of the Decisions section', () => {
-        const out = keepDropped(body('- c', '- d'), [{ section: 'Decisions', was: 'x', raw: '- Lost decision' }]);
+        const out = keepDropped(body('- c', '- d'), [{ section: 'Decisions', was: 'x', label: [], raw: '- Lost decision' }]);
         expect(out).toBe(body('- c', `${KEPT_MARKER}\n- Lost decision\n\n- d`));
     });
 
@@ -316,7 +476,7 @@ describe('keepDropped', () => {
     });
 
     test('"Key decisions" gets the line; no second Decisions section is created', () => {
-        const out = keepDropped('## Goal\nG\n\n## Key decisions\n- mine\n', [{ section: 'Decisions', was: 'x', raw: '- Lost decision' }]);
+        const out = keepDropped('## Goal\nG\n\n## Key decisions\n- mine\n', [{ section: 'Decisions', was: 'x', label: [], raw: '- Lost decision' }]);
         expect(out.match(/^## /gm)).toHaveLength(2);
         expect(out).toContain(`## Key decisions\n${KEPT_MARKER}\n- Lost decision\n\n- mine`);
     });
@@ -329,7 +489,7 @@ describe('keepDropped', () => {
 
     test('an error returns the body unchanged', () => {
         const b = body('- a');
-        expect(safeKeepDropped(b, [{ section: 'Constraints', was: 'x', raw: null as unknown as string }])).toBe(b);
+        expect(safeKeepDropped(b, [{ section: 'Constraints', was: 'x', label: [], raw: null as unknown as string }])).toBe(b);
         expect(safeKeepDropped(null as unknown as string, lines('- x'))).toBeNull();
     });
 });

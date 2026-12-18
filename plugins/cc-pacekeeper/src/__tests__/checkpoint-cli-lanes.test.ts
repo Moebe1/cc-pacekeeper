@@ -644,9 +644,9 @@ describe('save: the foundation check keeps Constraints and Decisions lines a sav
         await save(base(RULES));
         const { out } = await save(base('- Never push to main\n- Timeout is 30s'));
         expect(out).toContain(`Kept 1 line(s) the previous checkpoint had and this save left out. They are in the saved file, word for word:
-  [Constraints] - No prod access
+  [Constraints] No prod access
 If they still apply, nothing more to do.
-If the user dropped one, save again with --drop and a few words from that line, for example:
+If the user dropped one, save again with --drop and a few words from that line, for example, to drop the first line above:
   --drop "No prod access"
 Every line you do not name stays.
 `);
@@ -657,7 +657,7 @@ Every line you do not name stays.
         const { out } = await save(base('- Never push to main\n- No prod access\n- Timeout is 60s'));
         expect(saved().body).not.toContain(MARKER);
         expect(out).toContain('Changed since the last save');
-        expect(out).toContain('Timeout is 30s → Timeout is 60s');
+        expect(out).toContain('[Constraints] Timeout is 30s ⇒ Timeout is 60s');
         expect(out).not.toContain('Kept ');
     });
 
@@ -667,7 +667,7 @@ Every line you do not name stays.
         await save(base(`${long}\n- Short rule`));
         const { out } = await save(base('- Short rule'));
         expect(saved().body).toContain(long);
-        expect(out).toContain(long);
+        expect(out).toContain(long.slice(2));
     });
 
     test('more than ten missing lines are all kept; the print stays bounded and points at the file', async () => {
@@ -847,6 +847,61 @@ Every line you do not name stays.
         // and a new omission is kept again
         await save(base('- Something else entirely'));
         expect(saved().body).toContain('- Never push to main');
+    });
+
+    describe('labels', () => {
+        const groups = (rej: string, chosen: string) =>
+            `Chosen by the user:\n${chosen}\n\nRejected, do not retry:\n${rej}\n\n- Never do any of these:\n  - edit the production config\n  - delete the audit log`;
+        const GROUPS = groups('- one giant index\n- in-place upgrade', '- Use postgres\n- Use k6');
+
+        test('a missing line comes back with its label, and the printed list, dropped_lines and the file all show it', async () => {
+            await save(base('- plain rule', GROUPS));
+            const { out } = await save(base('- plain rule', groups('- in-place upgrade', '- Use postgres\n- Use k6').replace('  - edit the production config\n', '')));
+            expect(saved().body).toContain(`${MARKER}\n- [under "Rejected, do not retry:"] one giant index`);
+            expect(saved().body).toContain('- [under "Never do any of these:"] edit the production config');
+            expect(out).toContain('[Decisions] Rejected, do not retry: → one giant index');
+            expect(out).toContain('[Decisions] Never do any of these: → edit the production config');
+            await save(base('- plain rule', 'none'), ['--drop', 'one giant index']);
+            expect(saved().frontmatter.dropped_lines).toEqual(['Rejected, do not retry: → one giant index']);
+        });
+
+        test('three saves in a row: the prefix is not stacked and nothing doubles', async () => {
+            await save(base('- plain rule', GROUPS));
+            const stripped = base('- plain rule', 'none');
+            for (let i = 0; i < 3; i++) {
+                await save(stripped);
+                expect(count(saved().body, '[under')).toBe(6);
+                expect(count(saved().body, 'one giant index')).toBe(1);
+                expect(count(saved().body, MARKER)).toBe(1);
+            }
+        });
+
+        test('a rule moved to the opposite label is listed as changed', async () => {
+            await save(base('- plain rule', 'Rejected, do not retry:\n- caching in redis'));
+            const { out } = await save(base('- plain rule', 'Chosen by the user:\n- caching in redis'));
+            expect(out).toContain('Rejected, do not retry: → caching in redis ⇒ Chosen by the user: → caching in redis');
+            expect(saved().body).not.toContain(MARKER);
+        });
+
+        test('a Decisions section with groups, rewritten from the 8,000-character view, comes back with every line under its label', async () => {
+            const grp = (name: string, n: number) => `${name}:\n${Array.from({ length: n }, (_, i) => `- ${name.split(/[ ,]/)[0]} item ${i}: use option ${i} for component ${i} because of constraint number ${i}`).join('\n')}`;
+            const decisions = ['Chosen by the user', 'Changed by me', 'Rejected, do not retry'].map(g => grp(g, 40)).join('\n\n');
+            await save(base(RULES, decisions, 'Ship the thing.', Array.from({ length: 150 }, (_, i) => `- done ${i} ${'q'.repeat(40)}`).join('\n')));
+            const view = budgetMarkdown(saved().body, 8_000).text;
+            expect(view).not.toContain('Rejected item 39');
+            await save(view);
+            for (const g of ['Chosen', 'Changed', 'Rejected']) {
+                for (let i = 0; i < 40; i++) {
+                    const line = saved().body.split('\n').find(l => l.includes(`${g} item ${i}:`))!;
+                    if (line === undefined) throw new Error(`missing ${g} item ${i}`);
+                    const label = g === 'Chosen' ? 'Chosen by the user' : g === 'Changed' ? 'Changed by me' : 'Rejected, do not retry';
+                    // either it is in its group (the label line is above it, no blank line between) or it carries the prefix
+                    const idx = saved().body.split('\n').indexOf(line);
+                    const above = saved().body.split('\n').slice(0, idx).reverse().find(l => l.endsWith(':') || l.startsWith('- [under') === false && false);
+                    expect(line.includes(`[under "${label}:"]`) || above === `${label}:`).toBe(true);
+                }
+            }
+        });
     });
 
     test('--goal-changed with the same goal does not turn the check off', async () => {

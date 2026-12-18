@@ -15,14 +15,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   headings such as "Key decisions") with the new body. Lines with nothing like
   them in the Constraints or Decisions of the new body (a rule moved between
   the two counts as present; words elsewhere do not) are put back word for word
-  at the start of their section under one marker line, followed by a blank
-  line; a missing section is created and `none` makes way for them. The save
+  at the start of their section under one marker line, each with the heading
+  that governed it added in front (`- [under "Never do any of these:"] edit the
+  production config`; nested headings and `###` sub-headings count), so a kept
+  line cannot lose its meaning; the same text under a heading that means
+  something else is listed as changed, and a reworded heading is not a change;
+  a missing section is created and `none` makes way for them. The save
   succeeds and prints the kept lines (up to about 3,000 characters, then the
   file path). Reworded or updated lines, a new value or a flipped negation are
   saved as written and listed. Kept lines are ordinary rules from then on; the
   marker is never compared or stacked. To let a line go, save again with
-  `--drop "<a few words from that line>"`, repeatable: the words, ignoring case
-  and punctuation, must appear in order in exactly one kept line; anything
+  `--drop "<a few words from that line>"`, repeatable: the words (at least two,
+  or one that is not a stop word), ignoring case and punctuation and matched
+  against the text without its heading, must appear in order in exactly one
+  kept line, or in the same line under the same heading in several sections; anything
   else drops nothing and names the lines it could mean. Dropped lines are
   printed in full and recorded as `dropped_lines` in the frontmatter (`list`
   shows `dropped(N)`). `--goal-changed` skips the check only when the goal

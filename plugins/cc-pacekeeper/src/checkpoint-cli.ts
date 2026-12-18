@@ -23,7 +23,7 @@ import { contextPercent, readContextTokens, resolveSessionWindow } from './ctx-t
 import { readUsageCacheFile } from './vendor/usage-fetch';
 import { projectRootFromTranscript, resolveProjectRoot, transcriptPathForSession, worktreeInfo } from './resolve-root';
 import { keepDroppedLines } from './plugin-options';
-import { exampleDrop, resolveDrops, safeFoundationDiff, safeKeepDropped } from './foundation-check';
+import { describeLine, exampleDrop, resolveDrops, safeFoundationDiff, safeKeepDropped } from './foundation-check';
 import { budgetMarkdown } from './checkpoint-view';
 import { archiveHandoff, listHandoffs, writeHandoff } from './agent-budget';
 import { formatDoctorReport, runDoctor } from './doctor';
@@ -259,20 +259,19 @@ export function verbSave(args: Args, cwd: string, cfg: ReturnType<typeof loadCon
                 ...(wakeAt ? { wake_at: wakeAt } : {}),
                 ...(wakePrompt ? { wake_prompt: wakePrompt } : {}),
                 ...(goalChanged ? { goal_changed: true } : {}),
-                ...(drops.letGo.length > 0 ? { dropped_lines: drops.letGo.map(l => l.was) } : {})
+                ...(drops.letGo.length > 0 ? { dropped_lines: drops.letGo.map(describeLine) } : {})
             },
             body
         });
         process.stdout.write(`Saved checkpoint: ${written}\n`);
         if (fdiff && fdiff.changed.length > 0) {
             process.stdout.write(['Changed since the last save (check each is right):',
-                ...listLines(fdiff.changed.map(c => `[${c.section}] ${cut(c.was, 70)} → ${cut(c.now, 70)}`), 5), ''].join('\n'));
+                ...listLines(fdiff.changed.map(c => `[${c.section}] ${cut(describeLine({ was: c.was, label: c.wasLabel }), 90)} ⇒ ${cut(describeLine({ was: c.now, label: c.nowLabel }), 90)}`), 5), ''].join('\n'));
         }
         for (const n of notes) process.stdout.write(`${n}\n`);
-        const show = (ls: { section: string; raw: string }[]): string[] =>
-            ls.map(l => l.raw.split('\n').map((x, k) => `  ${k === 0 ? `[${l.section}] ` : ''}${x}`).join('\n'));
+        const show = (ls: { section: string; was: string; label: string[] }[]): string[] => ls.map(l => `  [${l.section}] ${describeLine(l)}`);
         if (drops.letGo.length > 0) {
-            process.stdout.write([`Let go, as asked (${drops.letGo.length} line(s), not kept):`, ...show(drops.letGo.map(l => ({ section: l.section, raw: l.was }))), ''].join('\n'));
+            process.stdout.write([`Let go, as asked (${drops.letGo.length} line(s), not kept):`, ...show(drops.letGo), ''].join('\n'));
         }
         if (drops.keep.length > 0) {
             let used = 0;
@@ -286,7 +285,7 @@ export function verbSave(args: Args, cwd: string, cfg: ReturnType<typeof loadCon
                 `Kept ${drops.keep.length} line(s) the previous checkpoint had and this save left out. They are in the saved file, word for word:`,
                 ...shown,
                 'If they still apply, nothing more to do.',
-                'If the user dropped one, save again with --drop and a few words from that line, for example:',
+                'If the user dropped one, save again with --drop and a few words from that line, for example, to drop the first line above:',
                 `  --drop "${exampleDrop(drops.keep)}"`,
                 'Every line you do not name stays.',
                 ''

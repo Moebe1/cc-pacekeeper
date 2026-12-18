@@ -5,29 +5,44 @@
  * word for word, at the start of their section (`keepDropped`), unless the
  * save lets one go with `--drop "<words>"` (`resolveDrops`).
  *
- * An item is a bullet (with its wrapped lines) or a paragraph; group labels
- * ending in a colon, sub-headings and lines cut by the resume view are not
- * items. Matching is by content words (stopwords and plurals removed),
- * measured as the share of the OLD item's words found in a new item of
+ * An item is a bullet (with its wrapped lines) or a paragraph. A line ending
+ * in a colon, or a `###` sub-heading, is a LABEL, not an item: it governs the
+ * items under it, and a line put back comes with its labels in front
+ * (`- [under "Rejected, do not retry:"] one giant index`), so it can never
+ * read as the opposite. Lines cut by the resume view are not items. Matching is by content words (stopwords and plurals removed),
+ * measured (on the text without its labels) as the share of the OLD item's
+ * words found in a new item of
  * Constraints or Decisions (moving between them is free; words in other
  * sections do not count, they hid real losses):
  *   - identical ignoring case and punctuation: kept;
- *   - at least 0.5 (0.8 when both lines start with a different `label:`): the
- *     line changed (reworded, new value, flipped negation): listed, not re-added;
+ *   - at least 0.5 (0.8 when both lines start with a different `label:`; lines
+ *     with the same `label:` always pair): the line changed (reworded, new
+ *     value, flipped negation): listed, not re-added. The same text under a
+ *     label that means something else is listed as changed too;
  *   - else missing.
  * Pairing is one to one, best match first, so a surviving look-alike (or a
  * numbered neighbour) cannot hide a rule that disappeared.
  */
-export interface FoundationLine { section: string; was: string; raw: string }
+export interface FoundationLine {
+    section: string;
+    /** The line's text without its labels. */
+    was: string;
+    /** The labels that govern it, outermost first. */
+    label: string[];
+    /** The original lines with the labels in front, ready to be put back. */
+    raw: string;
+}
+/** `Never do any of these: → edit the production config`. */
+export const describeLine = (l: { was: string; label: string[] }): string => (l.label.length > 0 ? `${l.label.join(' › ')} → ${l.was}` : l.was);
 export interface FoundationDiff {
-    /** Old lines that a new line rewrites or updates: saved, but listed. */
-    changed: { section: string; was: string; now: string }[];
+    /** Old lines that a new line rewrites or updates (or moves to another label): saved, but listed. */
+    changed: { section: string; was: string; now: string; wasLabel: string[]; nowLabel: string[] }[];
     /** Old lines with nothing like them in the new body. */
     dropped: FoundationLine[];
 }
 
 /** Marks lines pacekeeper put back; it is never a rule, however it is copied or reworded. */
-export const KEPT_MARKER = '[pacekeeper kept these from an earlier save, up to the blank line; if a line below replaces one, the newer line wins]';
+export const KEPT_MARKER = '[pacekeeper kept these lines from an earlier save, each with the heading it was under; if a line below replaces one, the newer line wins]';
 const isMarker = (l: string): boolean => /^\s*(?:[-*+]\s+)?\[?\s*pacekeeper kept\b/i.test(l);
 
 const STOP = new Set(('a an the to of in on for and or but is are be was were it its this that with as at by from no not never always must ' +
@@ -63,10 +78,11 @@ const isBullet = (l: string): boolean => /^\s*(?:[-*+]|\d+[.)])\s+/.test(l);
 const isCut = (t: string): boolean => /…cut\]|\(\d+ (?:later|earlier) lines? not shown\)/.test(t);
 const isRule = (t: string): boolean => t !== '' && !/^(none|n\/a|-)\.?$/i.test(t) && !/^<[^>]*>$/.test(t) && !t.endsWith(':') && !isCut(t);
 
-/** `## Key decisions` is the Decisions section, `## Hard constraints` the Constraints one. */
+/** `## Key decisions` is the Decisions section, `## Hard constraints` the Constraints one; `## Open questions (decisions needed)` is neither. */
 const sectionOf = (heading: string): string | undefined => {
-    const m = /\b(constraint|decision)s?\b/i.exec(heading);
-    return m ? `${m[1]![0]!.toUpperCase()}${m[1]!.slice(1).toLowerCase()}s` : undefined;
+    const h = heading.replace(/\s*\([^)]*\)\s*$/, '');
+    const m = /\b(constraint|decision)s?\b/i.exec(h);
+    return m && !/\b(questions?|status|todo|next)\b/i.test(h) ? `${m[1]![0]!.toUpperCase()}${m[1]!.slice(1).toLowerCase()}s` : undefined;
 };
 const SECTIONS = ['Constraints', 'Decisions'];
 
@@ -80,54 +96,87 @@ function structure(lines: string[]): ('f' | 'h' | 't')[] {
     });
 }
 
-interface Item { section: string; text: string; raw: string }
+interface Item { section: string; text: string; raw: string; label: string[]; prefixed: boolean }
 
-/** Items under Constraints and Decisions. */
+const PREFIX = /^\[under ("(?:[^"\\]|\\.)*"(?: › "(?:[^"\\]|\\.)*")*)\]\s+/;
+const prefixOf = (label: string[]): string => `[under ${label.map(l => JSON.stringify(l.length > 160 ? `${l.slice(0, 159)}…` : l)).join(' › ')}]`;
+const sameLabel = (a: string[], b: string[]): boolean => {
+    if (a.length === 0 || b.length === 0) return a.length === b.length;
+    const wa = words(a.join(' ')), wb = words(b.join(' '));
+    return Math.max(share(wa, wb), share(wb, wa)) >= 0.5;
+};
+
+/** Items under Constraints and Decisions, each with the labels that govern it. */
 export function itemsOf(body: string): Item[] {
     const lines = body.replace(/\r\n?/g, '\n').split('\n');
     const kinds = structure(lines);
     const out: Item[] = [];
     let section = '';
     let want = false;
-    let cur: { text: string[]; raw: string[] } | null = null;
+    let cur: { text: string[]; raw: string[]; indent: number; label: string[]; prefixed: boolean } | null = null;
+    // Labels in force: a plain line governs items at its own indentation or deeper, a bullet label only deeper ones; `###` headings (negative indent) outlast blank lines.
+    let stack: { indent: number; plain: boolean; text: string }[] = [];
     const flush = (): void => {
-        if (cur) { const t = norm(cur.text.join(' ')); if (isRule(t)) out.push({ section, text: t, raw: cur.raw.join('\n') }); }
+        if (cur) { const t = norm(cur.text.join(' ')); if (isRule(t)) out.push({ section, text: t, raw: cur.raw.join('\n'), label: cur.label, prefixed: cur.prefixed }); }
         cur = null;
     };
     lines.forEach((l, i) => {
         if (kinds[i] === 'f') { flush(); return; }
         if (kinds[i] === 'h') {
             flush();
+            stack = [];
             const name = sectionOf(l.slice(3));
             want = name !== undefined;
             if (name !== undefined) section = name;
             return;
         }
         if (!want) return;
-        if (l.trim() === '' || isMarker(l) || /^#{3,}\s/.test(l)) { flush(); return; }
-        const b = /^\s*(?:[-*+]|\d+[.)])\s+(.*)$/.exec(l);
-        if (b) { flush(); cur = { text: [b[1]!], raw: [l] }; }
-        else if (cur) { cur.text.push(l.trim()); cur.raw.push(l); }
-        else cur = { text: [l.trim()], raw: [l] };
+        if (l.trim() === '') { flush(); stack = stack.filter(e => e.indent < 0); return; }
+        if (isMarker(l)) { flush(); return; }
+        const h = /^(#{3,})\s+(.*)$/.exec(l);
+        const b = /^(\s*)(?:[-*+]|\d+[.)])\s+(.*)$/.exec(l);
+        const indent = h ? h[1]!.length - 10 : (b ? b[1]!.length : /^\s*/.exec(l)![0].length);
+        const text = h ? h[2]!.trim() : (b ? b[2]! : l.trim());
+        if (!h && !b && cur && !(text.endsWith(':') && indent <= cur.indent)) { cur.text.push(text); cur.raw.push(l); return; }
+        flush();
+        if (h || text.endsWith(':')) {
+            while (stack.length > 0 && stack[stack.length - 1]!.indent >= indent) stack.pop();
+            stack.push({ indent, plain: h !== null || b === null, text });
+            return;
+        }
+        while (stack.length > 0 && !(stack[stack.length - 1]!.plain ? indent >= stack[stack.length - 1]!.indent : indent > stack[stack.length - 1]!.indent)) stack.pop();
+        const pm = PREFIX.exec(text);
+        cur = pm
+            ? { text: [text.slice(pm[0].length)], raw: [l], indent, label: [...pm[1]!.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(x => JSON.parse(`"${x[1]}"`) as string), prefixed: true }
+            : { text: [text], raw: [l], indent, label: stack.map(e => e.text), prefixed: false };
     });
     flush();
     return out;
 }
 
+/** The item's original lines with its labels in front (unless they already are). */
+function withLabels(it: Item): string {
+    if (it.label.length === 0 || it.prefixed) return it.raw;
+    const [first, ...rest] = it.raw.split('\n');
+    const m = /^(\s*(?:[-*+]|\d+[.)])\s+|\s*)(.*)$/.exec(first!)!;
+    return [`${m[1]}${prefixOf(it.label)} ${m[2]}`, ...rest].join('\n');
+}
+
 /** One new item stands in for one old item, best match first (identical text first). */
 export function pairItems(prev: Item[], next: Item[]): Map<number, { j: number; s: number }> {
     const nextW = next.map(n => words(n.text));
-    const pairs: { i: number; j: number; s: number }[] = [];
+    const pairs: { i: number; j: number; s: number; rank: number }[] = [];
     prev.forEach((p, i) => {
         const pw = words(p.text);
         const pl = label(p.text);
         nextW.forEach((nw, j) => {
             const nl = label(next[j]!.text);
-            const s = keyOf(next[j]!.text) === keyOf(p.text) ? 2 : share(pw, nw);
-            if (s >= (pl !== null && nl !== null && pl !== nl ? 0.8 : 0.5)) pairs.push({ i, j, s });
+            const same = keyOf(next[j]!.text) === keyOf(p.text);
+            const s = same ? 2 : pl !== null && pl === nl ? Math.max(0.6, share(pw, nw)) : share(pw, nw);
+            if (s >= (pl !== null && nl !== null && pl !== nl ? 0.8 : 0.5)) pairs.push({ i, j, s, rank: s + (sameLabel(p.label, next[j]!.label) ? 0.01 : 0) });
         });
     });
-    pairs.sort((a, b) => b.s - a.s || a.i - b.i);
+    pairs.sort((a, b) => b.rank - a.rank || a.i - b.i);
     const matched = new Map<number, { j: number; s: number }>();
     const taken = new Set<number>();
     for (const { i, j, s } of pairs) {
@@ -145,8 +194,8 @@ export function foundationDiff(prevBody: string, nextBody: string): FoundationDi
     const matched = pairItems(prev, next);
     prev.forEach((p, i) => {
         const m = matched.get(i);
-        if (!m) diff.dropped.push({ section: p.section, was: p.text, raw: p.raw });
-        else if (m.s < 2) diff.changed.push({ section: p.section, was: p.text, now: next[m.j]!.text });
+        if (!m) diff.dropped.push({ section: p.section, was: p.text, label: p.label, raw: withLabels(p) });
+        else if (m.s < 2 || !sameLabel(p.label, next[m.j]!.label)) diff.changed.push({ section: p.section, was: p.text, now: next[m.j]!.text, wasLabel: p.label, nowLabel: next[m.j]!.label });
     });
     return diff;
 }
@@ -169,13 +218,16 @@ export function resolveDrops(missing: FoundationLine[], drops: string[], body: s
     const list = (ls: { text: string }[]): string => ls.slice(0, 5).map(l => `\n    ${cut(l.text, 100)}`).join('') + (ls.length > 5 ? `\n    ... and ${ls.length - 5} more` : '');
     for (const d of drops) {
         const key = keyOf(d);
+        const toks = tokens(d);
+        if (toks.length < 2 && (toks.length === 0 || STOP.has(toks[0]!))) { notes.push(`--drop "${d}" is too short to name one line, so nothing was dropped; use at least two words, or one distinctive word.`); continue; }
         const hits = missing.filter(m => hasRun(keyOf(m.was), key));
-        if (hits.length === 1) { letGo.add(hits[0]!); continue; }
-        if (hits.length > 1) { notes.push(`--drop "${d}" matches ${hits.length} lines, so none was dropped; use more of the words. It could mean:${list(hits.map(h => ({ text: h.was })))}`); continue; }
+        // the same text under the same label (say once in each section) is one rule
+        if (hits.length >= 1 && hits.every(h => keyOf(h.was) === keyOf(hits[0]!.was) && sameLabel(h.label, hits[0]!.label))) { hits.forEach(h => letGo.add(h)); continue; }
+        if (hits.length > 1) { notes.push(`--drop "${d}" matches ${hits.length} lines, so none was dropped; use more of the words. It could mean:${list(hits.map(h => ({ text: describeLine(h) })))}`); continue; }
         const inBody = itemsOf(body).find(it => hasRun(keyOf(it.text), key));
         notes.push(inBody
             ? `--drop "${d}" matches a line that is still in the body, so nothing was dropped; remove it from the body itself: ${cut(inBody.text, 100)}`
-            : `--drop "${d}" matches none of the kept lines, so nothing was dropped.${key && missing.length > 0 ? ` The kept lines are:${list(missing.map(m => ({ text: m.was })))}` : ''}`);
+            : `--drop "${d}" matches none of the kept lines, so nothing was dropped.${key && missing.length > 0 ? ` The kept lines are:${list(missing.map(m => ({ text: describeLine(m) })))}` : ''}`);
     }
     return { keep: missing.filter(m => !letGo.has(m)), letGo: [...letGo], notes };
 }
