@@ -305,22 +305,68 @@ describe('labels travel with the line', () => {
         expect(d.map(x => describeLine(x))).toEqual(['Rejected → one giant index']);
     });
 
-    test('a blank line ends a group: a later line does not inherit the label', () => {
-        const items = itemsOf(body(`${NEVER}\n- a rule one\n\n- a rule two`));
-        expect(items.map(i => i.label.join())).toEqual([NEVER, '']);
+    test('an empty line does not end a group while the next content line is a list item', () => {
+        const items = itemsOf(body(`${NEVER}\n\n- a rule one\n\n- a rule two\n\n1. a rule three`));
+        expect(items.map(i => i.label.join())).toEqual([NEVER, NEVER, NEVER]);
     });
 
-    test('a bullet label governs only more deeply indented lines; a plain label also governs its own level', () => {
-        expect(itemsOf(body('- Rules:\n  - nested rule one\n- a sibling rule')).map(i => [i.text, i.label.join()])).toEqual([['nested rule one', 'Rules:'], ['a sibling rule', '']]);
-        expect(itemsOf(body('Rules:\n- flat rule one\n- flat rule two')).map(i => i.label.join())).toEqual(['Rules:', 'Rules:']);
+    test('a new label, a sub-heading or a plain paragraph ends the group it follows', () => {
+        // a new label
+        expect(itemsOf(body('Rejected:\n- a rule one\n\nChosen:\n- a rule two')).map(i => i.label.join())).toEqual(['Rejected:', 'Chosen:']);
+        // a sub-heading
+        expect(itemsOf('## Decisions\nRejected:\n- a rule one\n### Chosen\n- a rule two\n').map(i => i.label.join())).toEqual(['Rejected:', 'Chosen']);
+        // a plain paragraph ends a heading that only introduced a list (no colon), but not an explicit one
+        expect(itemsOf(body('Rejected approaches\n- a rule one\n\nA free standing rule about uploads\n')).map(i => [i.text, i.label.join()]))
+            .toEqual([['Rejected approaches', ''], ['a rule one', 'Rejected approaches'], ['A free standing rule about uploads', '']]);
     });
 
-    test('a label that is only reworded does not make its lines changed or missing', () => {
+    test('emphasis: **Rejected:**, **Rejected**:, **Rejected**, _Rejected:_ are labels, and are not items when they end in a colon', () => {
+        for (const [line, label, item] of [['**Rejected, do not retry:**', 'Rejected, do not retry:', false], ['**Rejected, do not retry**:', 'Rejected, do not retry:', false], ['_Rejected:_', 'Rejected:', false], ['`Rejected:`', 'Rejected:', false], ['**Rejected**', 'Rejected', true]] as const) {
+            const items = itemsOf(body(`${line}\n- a rule one\n- a rule two`));
+            const rules = items.filter(i => i.text.startsWith('a rule'));
+            expect(rules.map(i => i.label.join())).toEqual([label, label]);
+            expect(items.some(i => i.label.length === 0 && i.text === label)).toBe(item);
+        }
+    });
+
+    test('a plain line that introduces a list governs it, with or without a colon; one that could be a rule is also an item', () => {
+        const items = itemsOf(body('Never touch these systems\n\n- billing\n- the audit log'));
+        expect(items.map(i => [i.text, i.label.join()])).toEqual([['Never touch these systems', ''], ['billing', 'Never touch these systems'], ['the audit log', 'Never touch these systems']]);
+        expect(foundationDiff(body('Rejected approaches\n- one giant index'), body('- unrelated rule here')).dropped.map(d => describeLine(d)))
+            .toEqual(['Rejected approaches', 'Rejected approaches → one giant index']);
+    });
+
+    test('a bullet that ends in a colon governs the bullets after it at the same indentation, and deeper ones', () => {
+        expect(itemsOf(body('- Never do any of these:\n- edit the production config\n- delete the audit log\n  - and its backups')).map(i => i.label.join()))
+            .toEqual([NEVER, NEVER, NEVER]);
+        expect(itemsOf(body('- Rejected:\n- a rule one\n- Chosen:\n- a rule two')).map(i => i.label.join())).toEqual(['Rejected:', 'Chosen:']);
+    });
+
+    test('headings are compared by their exact words: opposite meanings are never the same', () => {
+        const prev = body('Approved by the user:\n- a rule one here');
+        const d = foundationDiff(prev, body('Not approved by the user:\n- a rule one here'));
+        expect(d.dropped).toEqual([]);
+        expect(d.changed).toHaveLength(1);
+        // case, punctuation and emphasis do not count
+        expect(foundationDiff(prev, body('**approved BY the user**\n- a rule one here')).changed).toEqual([]);
+    });
+
+    test('the same text in two groups pairs with its own group, so nothing is listed as moved', () => {
+        const b = body('Rejected:\n- caching in redis\n- a rule two\n\nChosen by the user:\n- caching in redis\n- a rule three');
+        const d = foundationDiff(b, b);
+        expect(d.changed).toEqual([]);
+        expect(d.dropped).toEqual([]);
+        // even when the groups swap places
+        const swapped = body('Chosen by the user:\n- caching in redis\n- a rule three\n\nRejected:\n- caching in redis\n- a rule two');
+        expect(foundationDiff(b, swapped).changed).toEqual([]);
+    });
+
+    test('a reworded heading may be listed as changed but never makes its lines missing or doubles them', () => {
         const prev = body('Rejected, do not retry:\n- one giant index for all tenants\n- in-place upgrade of the cluster');
         const next = body("Rejected (don't retry):\n- one giant index for all tenants\n- in-place upgrade of the cluster");
         const d = foundationDiff(prev, next);
         expect(d.dropped).toEqual([]);
-        expect(d.changed).toEqual([]);
+        expect(keepDropped(next, d.dropped)).toBe(next);
     });
 
     test('the same text under a label with the opposite meaning is listed as changed, with both labels', () => {

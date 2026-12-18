@@ -100,11 +100,13 @@ interface Item { section: string; text: string; raw: string; label: string[]; pr
 
 const PREFIX = /^\[under ("(?:[^"\\]|\\.)*"(?: › "(?:[^"\\]|\\.)*")*)\]\s+/;
 const prefixOf = (label: string[]): string => `[under ${label.map(l => JSON.stringify(l.length > 160 ? `${l.slice(0, 159)}…` : l)).join(' › ')}]`;
-const sameLabel = (a: string[], b: string[]): boolean => {
-    if (a.length === 0 || b.length === 0) return a.length === b.length;
-    const wa = words(a.join(' ')), wb = words(b.join(' '));
-    return Math.max(share(wa, wb), share(wb, wa)) >= 0.5;
-};
+/** Headings are compared by their exact words (case, punctuation and emphasis ignored): "Approved by the user" and "Not approved by the user" differ. */
+const sameLabel = (a: string[], b: string[]): boolean => keyOf(a.join(' ')) === keyOf(b.join(' '));
+
+const BULLET = /^(\s*)(?:[-*+]|\d+[.)])\s+(.*)$/;
+const EMPH = /^(\*\*|__|\*|_|`)(.+?)\1(:?)$/;
+/** The text without a bold, italic or code wrapper around the whole of it (`**Rejected:**`, `**Rejected**:`, `_Rejected:_`). */
+const unwrap = (t: string): string => { const m = EMPH.exec(t); return m ? `${m[2]}${m[3] && !m[2]!.endsWith(':') ? ':' : ''}` : t; };
 
 /** Items under Constraints and Decisions, each with the labels that govern it. */
 export function itemsOf(body: string): Item[] {
@@ -113,11 +115,26 @@ export function itemsOf(body: string): Item[] {
     const out: Item[] = [];
     let section = '';
     let want = false;
-    let cur: { text: string[]; raw: string[]; indent: number; label: string[]; prefixed: boolean } | null = null;
-    // Labels in force: a plain line governs items at its own indentation or deeper, a bullet label only deeper ones; `###` headings (negative indent) outlast blank lines.
-    let stack: { indent: number; plain: boolean; text: string }[] = [];
+    let cur: { text: string[]; raw: string[]; indent: number; label: string[]; prefixed: boolean; para: boolean; last: number } | null = null;
+    // Labels in force. One that ends in a colon, is a bullet, a `###` heading or a line in bold or italic is explicit; a plain line that merely
+    // introduces a list is weak and ends at the next plain paragraph. A label governs items at its own indentation and deeper. When the
+    // structure is unclear the nearest plausible heading is attached: one too many is harmless, a missing one can reverse a rule.
+    let stack: { indent: number; text: string; weak: boolean }[] = [];
+    const push = (indent: number, text: string, weak: boolean): void => {
+        while (stack.length > 0 && stack[stack.length - 1]!.indent >= indent) stack.pop();
+        stack.push({ indent, text, weak });
+    };
+    const listFollows = (i: number): boolean => {
+        for (let j = i + 1; j < lines.length; j++) if (lines[j]!.trim() !== '') return kinds[j] === 't' && BULLET.test(lines[j]!);
+        return false;
+    };
     const flush = (): void => {
-        if (cur) { const t = norm(cur.text.join(' ')); if (isRule(t)) out.push({ section, text: t, raw: cur.raw.join('\n'), label: cur.label, prefixed: cur.prefixed }); }
+        if (!cur) return;
+        const t = norm(cur.text.join(' '));
+        const c = unwrap(t);
+        const explicit = c !== t || c.endsWith(':');
+        if (isRule(c)) out.push({ section, text: c, raw: cur.raw.join('\n'), label: cur.label, prefixed: cur.prefixed });
+        if (cur.para && (explicit || listFollows(cur.last))) push(cur.indent, c, !explicit);
         cur = null;
     };
     lines.forEach((l, i) => {
@@ -131,24 +148,22 @@ export function itemsOf(body: string): Item[] {
             return;
         }
         if (!want) return;
-        if (l.trim() === '') { flush(); stack = stack.filter(e => e.indent < 0); return; }
+        if (l.trim() === '') { flush(); return; }
         if (isMarker(l)) { flush(); return; }
         const h = /^(#{3,})\s+(.*)$/.exec(l);
-        const b = /^(\s*)(?:[-*+]|\d+[.)])\s+(.*)$/.exec(l);
-        const indent = h ? h[1]!.length - 10 : (b ? b[1]!.length : /^\s*/.exec(l)![0].length);
-        const text = h ? h[2]!.trim() : (b ? b[2]! : l.trim());
-        if (!h && !b && cur && !(text.endsWith(':') && indent <= cur.indent)) { cur.text.push(text); cur.raw.push(l); return; }
+        if (h) { flush(); push(h[1]!.length - 10, h[2]!.trim(), false); return; }
+        const b = BULLET.exec(l);
+        const indent = (b ? b[1]! : /^\s*/.exec(l)![0]).length;
+        const text = b ? b[2]! : l.trim();
+        if (!b && cur && !(unwrap(text).endsWith(':') && indent <= cur.indent)) { cur.text.push(text); cur.raw.push(l); cur.last = i; return; }
         flush();
-        if (h || text.endsWith(':')) {
-            while (stack.length > 0 && stack[stack.length - 1]!.indent >= indent) stack.pop();
-            stack.push({ indent, plain: h !== null || b === null, text });
-            return;
-        }
-        while (stack.length > 0 && !(stack[stack.length - 1]!.plain ? indent >= stack[stack.length - 1]!.indent : indent > stack[stack.length - 1]!.indent)) stack.pop();
+        if (b && unwrap(text).endsWith(':')) { push(indent, unwrap(text), false); return; }
+        if (!b) stack = stack.filter(e => !e.weak);
+        while (stack.length > 0 && stack[stack.length - 1]!.indent > indent) stack.pop();
         const pm = PREFIX.exec(text);
         cur = pm
-            ? { text: [text.slice(pm[0].length)], raw: [l], indent, label: [...pm[1]!.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(x => JSON.parse(`"${x[1]}"`) as string), prefixed: true }
-            : { text: [text], raw: [l], indent, label: stack.map(e => e.text), prefixed: false };
+            ? { text: [text.slice(pm[0].length)], raw: [l], indent, label: [...pm[1]!.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(x => JSON.parse(`"${x[1]}"`) as string), prefixed: true, para: !b, last: i }
+            : { text: [text], raw: [l], indent, label: stack.map(e => e.text), prefixed: false, para: !b, last: i };
     });
     flush();
     return out;

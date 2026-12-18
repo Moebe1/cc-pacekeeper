@@ -17,9 +17,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the two counts as present; words elsewhere do not) are put back word for word
   at the start of their section under one marker line, each with the heading
   that governed it added in front (`- [under "Never do any of these:"] edit the
-  production config`; nested headings and `###` sub-headings count), so a kept
-  line cannot lose its meaning; the same text under a heading that means
-  something else is listed as changed, and a reworded heading is not a change;
+  production config`), so a kept line cannot lose its meaning. A heading is a
+  line ending in a colon, a line in bold or italic, a `###` sub-heading, a
+  bullet ending in a colon (nested ones add up), or any plain line that
+  introduces a list, with or without blank lines between its items; where the
+  layout is unclear the nearest plausible heading is attached. Headings are
+  compared by their exact words (case, punctuation and emphasis ignored): the
+  same text under a different heading is listed as changed, which can also
+  happen for a merely reworded heading, but a reworded heading never makes its
+  lines count as missing or doubles them;
   a missing section is created and `none` makes way for them. The save
   succeeds and prints the kept lines (up to about 3,000 characters, then the
   file path). Reworded or updated lines, a new value or a flipped negation are
