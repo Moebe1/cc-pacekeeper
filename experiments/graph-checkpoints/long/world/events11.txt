@@ -1,0 +1,23 @@
+USER: New rule C-09: do not touch the legacy cron in billing/legacy_cron.py. Please stick to it.
+USER: Bastian is off W4 (reconciliation) now; Dmitri reviews W4 from here on.
+ASSISTANT: Setting K-11 (consumer max in-flight) to 2410 msgs for now.
+USER: Changing K-06 (ingest queue max depth) from 3329 msgs to 6584 msgs, because it cost about $62458 a month.
+USER: Changing K-07 (idempotency key TTL) from 192min to 28min, because replay broke for tenant t-43060.
+USER: Changing K-04 (projection rebuild parallelism) from 9527 workers to 8575 workers, because it cost about $74841 a month.
+USER: Decision D-15 on projection store: go with postgres-replica. Reason: an incident (INC-70271) showed the risk.
+USER: Scrap D-12. For rollout order we now use region-canary instead of tenant-canary (D-16), because replay broke for tenant t-29991.
+ASSISTANT: I looked at gRPC streaming for webhook delivery (R-06) and ruled it out: partner proxies drop long streams. Not doing that.
+ASSISTANT: New subtask S-39 'tit' in W5: add idempotency keys to POST /payments.
+ASSISTANT: New subtask S-40 'fulmar' in W4: reconcile outbox vs bus offsets, after S-13.
+ASSISTANT: New subtask S-41 'ruff' in W3: add projection checkpoints, after S-07.
+ASSISTANT: New subtask S-42 'raven' in W5: serve balances from the projection, after S-41.
+ASSISTANT: S-35 (chough) is done and merged.
+ASSISTANT: the knot work is done and merged.
+ASSISTANT: Starting the ruff work.
+ASSISTANT: Starting S-39 (tit).
+ASSISTANT: Found bug F-20: race between purge and relay at internal/recon/offsets.go:572. Logging it; not blocking anything yet.
+ASSISTANT: Fixed F-19 (missing index on outbox.created_at) in commit 98c3012. S-32 is unblocked and back in progress.
+ASSISTANT: Fixed F-11 (N+1 query in statements) in commit 0bc73f1. S-24 is unblocked and back in progress.
+ASSISTANT: Question Q-08 for you, no rush: can projections lag more than 30 seconds?
+USER: On Q-07 (do archived tenants need projections): yes, read-only. Go ahead with S-26.
+ASSISTANT: Context is nearly full, saving here. Next up: S-41 (ruff): write the failing test first.

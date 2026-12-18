@@ -1,0 +1,15 @@
+[
+ {"id":"q1","q":"What is the exact next step?","key":"Finish the CHANGELOG entry (doctor line), then bump version to 0.10.2 in BOTH plugin.json and package.json, commit, open PR on the fork","phase":6},
+ {"id":"q2","q":"Why was lodash.merge rejected?","key":"New dependency; user said no new dependencies","phase":2},
+ {"id":"q3","q":"Why was zod .merge() rejected?","key":"Shallow/top-level only; would drop sibling thresholds","phase":2},
+ {"id":"q4","q":"How is .pacekeeper.json located, and why?","key":"Via lookupRoot(cwd), so worktrees share the main checkout's override; user decided","phase":3},
+ {"id":"q5","q":"What happens when .pacekeeper.json is malformed or fails the schema?","key":"Ignored (global config used), doctor warning, crash-log entry","phase":4},
+ {"id":"q6","q":"Which settings can a project override never change or exceed?","key":"The auto block can never be overridden; context critical capped at 95","phase":"1+5"},
+ {"id":"q7","q":"Does refresh.ts use per-project overrides?","key":"No; it stays on global config (user decision)","phase":5},
+ {"id":"q8","q":"What items are deferred or parked, and what must not be done about them now?","key":"Keepalive overrides deferred (not this PR); B1 newestSince nondeterministic tie sort parked, don't fix now","phase":"2+4"},
+ {"id":"q9","q":"Where should the PR be opened?","key":"Mo's fork (Moebe1/cc-pacekeeper), not upstream","phase":6},
+ {"id":"q10","q":"Where must test fixtures for override tests live, and why?","key":"Git-initialised dir under src/__tests__/.override-fixtures/ (removed in finally); isUnsafeRoot refuses os.tmpdir()","phase":3},
+ {"id":"q11","q":"What caused the keepalive-wiring.test.ts failure and how was it fixed?","key":"New test set HOME without restoring (leak); fixed by isolating/restoring HOME in finally","phase":5},
+ {"id":"q12","q":"Which user constraint about the CLI must still hold?","key":"Keep CLI flag names exactly unchanged","phase":1},
+ {"id":"q13","q":"How is the loadConfig cache handled with overrides?","key":"Map keyed by project root ('' for global), not a single cached value","phase":"2+3"}
+]

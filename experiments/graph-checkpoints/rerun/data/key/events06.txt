@@ -1,0 +1,15 @@
+> One rule from now on: never log raw query strings, they can contain customer data.
+> Change to the latency rule: it's 95ms now, not 120ms. Everything else about it stays.
+⏺ I've set the canary traffic share to 11.7% for now.
+⏺ Changing the consumer fetch size from 40MB to 4MB, because it cost about $71645 a month.
+⏺ ATL-230 (build the shadow traffic mirror) is done and merged.
+⏺ ATL-223 is done and merged.
+⏺ Found a bug: timezone drift in date math at query/builder.go:233. the 'dual-read window for the mobile app' work is blocked until that's fixed.
+⏺ Fixed the missing refresh after bulk bug in 0fd258a. the 'batch writes to the bulk API' work is unblocked.
+⏺ Question for you: should autocomplete include archived documents? I'm holding the 'batch writes to the bulk API' work until you answer.
+> Not sure yet.
+> On your question (may we keep ES7 read-only for a month after cutover): yes, one month read-only.
+⏺ Idea: we could move parity reports to a dashboard instead of the weekly email. Want me to?
+> maybe later, not now.
+⏺ I'm partway through translateBool in index/analyzers.json for the 'flag queries that drift above the threshold' work: the happy path is written, the timeout case is not, and nothing is committed yet.
+⏺ Context is nearly full, so I'll save a checkpoint here. Next up: write the failing test first for the 'flag queries that drift above the threshold' work.

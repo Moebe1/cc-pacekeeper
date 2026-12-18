@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pacekeeper resume flow</title>
+<meta name="claude:search" content="A step by step flowchart of what the cc-pacekeeper Claude Code plugin does across one long planning session and three save, clear and resume cycles, with code line references. It shows where information is lost and where load grows, then a 16-cycle test comparing markdown and object graph checkpoints on size, recall and save time, and proposed fixes. Reads like an engineering explainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#4a5258,#a9b6bd);--red:#e3120b;--slate:light-dark(#2e6f8e,#7fb6d1);--panel:light-dark(#e3ecf0,#1b2930);--rule:light-dark(#c9d3d8,#2c3d46);--md:light-dark(#9aa7ae,#6d7d86);--warn:light-dark(#fbe4e2,#3a1c1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.86em;background:var(--panel);padding:1px 4px;border-radius:3px}
+html{scroll-padding-top:20px}
+main{max-width:1240px;margin:0 auto;padding:0 18px 60px}
+header{border-top:6px solid var(--red);padding:22px 0 8px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:3px 10px;margin-bottom:14px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,6vw,48px);max-width:22ch}
+h2{font-size:clamp(24px,4vw,32px);margin:44px 0 12px;padding-top:16px;border-top:1px solid var(--rule)}
+h3{font-size:17px;margin:0 0 6px}
+.lede{font-size:17px;max-width:68ch;color:var(--mute);margin:14px 0 0}
+nav{display:flex;gap:16px;overflow-x:auto;padding:12px 0;font-size:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--slate);flex:none;text-decoration:none;font-weight:600}
+.flow{display:grid;gap:0;margin-top:22px}
+.sess{background:var(--panel);padding:16px 16px 12px;border-left:6px solid var(--slate)}
+.sess.plan{border-left-color:var(--ink)}
+.sess h3{font-family:"Source Serif 4",Georgia,serif;font-size:21px}
+.sess .sub{color:var(--mute);font-size:14px;margin-bottom:8px}
+.step{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--rule);font-size:15px}
+.step b{font-size:13px;color:var(--slate);text-transform:none}
+.step.loss{background:var(--warn);margin:0 -16px;padding:7px 16px}
+.step.loss b{color:var(--red)}
+.ref{color:var(--mute);font-size:13px}
+.hop{display:flex;align-items:center;gap:10px;padding:10px 0 10px 22px;font-weight:600;font-size:14px}
+.hop::before{content:"";width:2px;height:28px;background:var(--red)}
+.carry{background:var(--bg);border:1px solid var(--rule);padding:6px 10px;font-size:14px;margin-top:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin:8px 0 18px}
+.big div{border-top:3px solid var(--slate);padding-top:8px}
+.big div.r{border-top-color:var(--red)}
+.big strong{font-family:"Source Serif 4",Georgia,serif;font-size:38px;line-height:1;display:block}
+.big span{font-size:14px;color:var(--mute)}
+.bars{display:grid;gap:4px;font-size:13px;position:relative}
+.bar{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.track{position:relative;height:22px}
+.b{position:absolute;left:0;height:10px;border-radius:2px}
+.b.m{top:0;background:var(--md)}.b.g{top:11px;background:var(--slate)}
+.lim{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--red)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:6px 0 10px;color:var(--mute)}
+.key i{display:inline-block;width:12px;height:10px;margin-right:5px;vertical-align:middle}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.tag{font-size:12px;font-weight:600;padding:1px 6px;border-radius:3px;white-space:nowrap}
+.tag.s{background:var(--slate);color:#fff}.tag.g{background:var(--rule);color:var(--ink)}
+ul.c{padding-left:0;list-style:none;margin:0}
+ul.c li{padding:9px 0;border-bottom:1px solid var(--rule)}
+ol li{margin-bottom:8px}
+.note{font-size:13px;color:var(--mute)}
+@media(min-width:900px){.flow{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.hop{display:none}.sess{border-left:0;border-top:6px solid var(--slate)}.sess.plan{border-top-color:var(--ink)}.step{grid-template-columns:minmax(0,1fr)}.step.loss{margin:0 -16px}nav{position:sticky;top:0;background:var(--bg);z-index:2}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body><main>
+<header>
+<span class="tab">cc-pacekeeper · resume flow</span>
+<h1>Every resume hands the next session a bigger summary, rewritten from memory</h1>
+<p class="lede">Your scenario: plan in one session until context passes 90%, save, clear, resume, build, and repeat twice more. Code references are to <code>plugins/cc-pacekeeper</code> at commit 6d9cf3c (your fork's main after the upstream merge).</p>
+</header>
+<nav class="scroll"><a href="#flow">Flow</a><a href="#test">16-cycle test</a><a href="#why">Why it slows</a><a href="#fix">Fix</a><a href="#limits">Limits</a></nav>
+
+<section id="flow"><div class="flow" id="flowbox"></div></section>
+
+<section id="test">
+<h2>Markdown keeps the facts, but it keeps getting bigger and slower to write</h2>
+<p>I generated a 16-session task (49 subtasks, 23 decisions, many reversed, 14 settings, bugs, blockers, codenames, 306 events, about 122K characters of noisy transcript per session). Each session, a fresh model read the last checkpoint plus that session's transcript and wrote the next checkpoint. One arm used today's markdown template, the other the graph prototype (small edit operations, rendered back to text). Fresh readers then answered 53 to 57 questions with exact answers.</p>
+<div class="big">
+<div class="r"><strong>61K</strong><span>markdown checkpoint at cycle 16, and its Next section starts at character 41,287</span></div>
+<div><strong>12.9K</strong><span>graph render at cycle 16; each save sent only 1-4K of edits</span></div>
+<div class="r"><strong>2×</strong><span>markdown save time, 51s at cycle 7 to 101s at cycle 16; graph stayed 17-26s</span></div>
+<div><strong>0</strong><span>stale answers in either arm at any quiz</span></div>
+</div>
+<div class="key"><span><i style="background:var(--md)"></i>markdown chars</span><span><i style="background:var(--slate)"></i>graph render chars</span><span><i style="border-left:2px dashed var(--red);width:0;height:12px"></i>30K: Claude Code shows command output inline only up to this</span></div>
+<div class="bars" id="bars"></div>
+<h3 style="margin-top:22px">Recall on a fresh reader</h3>
+<table class="stack"><thead><tr><th>After cycle</th><th>Markdown</th><th>Graph</th><th>What was missed</th></tr></thead><tbody id="qa"></tbody></table>
+<p class="note">Cycle 4 graph used an older render that hid finished dependencies. I fixed the render after cycle 5. The graph data had been right all along.</p>
+</section>
+
+<section id="why">
+<h2>Why sessions 3 and 4 get slower and drop things</h2>
+<p>Marked <span class="tag s">Shown</span> where code or the test proves it, <span class="tag g">Guess</span> where it is my reading and not measured.</p>
+<ul class="c" id="why-list"></ul>
+</section>
+
+<section id="fix">
+<h2>What would make it robust: keep a ledger, not a rewrite</h2>
+<ol id="fix-list"></ol>
+<p>The graph prototype in draft PR #3 already does steps 1 to 4 (<code>experiments/graph-checkpoints/long/graph2.ts</code>, <code>cli2.ts</code>). Steps 5 to 8 are small changes to the plugin itself.</p>
+</section>
+
+<section id="limits">
+<h2>What this test does not prove</h2>
+<ul class="c" id="lim-list"></ul>
+</section>
+</main>
+<script>{
+const S=[
+{c:'plan',h:'Session 1 · planning',sub:'Heavy model, runs past 90%',st:[
+['Start','No checkpoint yet. A ~615-char setup question can appear every session until answered.','tick.ts:152'],
+['Every turn','A ~100-char status line on each prompt, and again every 5 min of tool calls.','tick.ts:299-333'],
+['60%, 75%','Nothing for context. Only the number in the status line changes.','tick.ts:696-697, 741-742'],
+['90%','Once: "save now, do not ask… then continue on small steps until compaction runs. Do not start a new session."','tick.ts:1031-1041'],
+['Save','The model writes the whole body from memory: Goal, Status (a list of completed steps), In flight, Next, Open questions, References. No slot for decisions, settings, constraints or what was ruled out.','checkpoint-cli.ts:80-98'],
+['Loss','Work done after the save, until you clear, is not in the checkpoint. The 90% message tells the model to keep going.','tick.ts:1033-1034',1]
+],carry:'Checkpoint 1: whatever the model chose to write at 90%+ context.'},
+{h:'Session 2 · build 1',sub:'After /clear',st:[
+['Start','Only a ~280-char pointer: path, first Goal line, "Run resume to orient from it, or carry on."','tick.ts:813-827'],
+['Risk','If the model carries on without resuming, it starts blind and the checkpoint stays active.','tick.ts:827',1],
+['Resume','Prints the full body, no cap in the plugin. Claude Code shows about 30K chars inline; past that the model gets a 2K preview and a file path.','checkpoint-cli.ts:289-297'],
+['Trust','Nothing compares git HEAD, files or tests with the checkpoint. The skill says "proceed from Next".','SKILL.md:60'],
+['Save','At 90% the model rewrites the body from a context holding body 1 plus new work. Only Goal is checked.','checkpoint-cli.ts:184-200'],
+['Loss','Anything left out of body 2 is gone. The plugin never reads body 1 again to bring it back.','checkpoint.ts:225-267',1]
+],carry:'Checkpoint 2: a summary of a summary, plus new work.'},
+{h:'Session 3 · build 2',sub:'Same steps, more state',st:[
+['Resume','Bigger body. Status keeps every completed step, so it grows each hop.','checkpoint-cli.ts:84-85'],
+['Load','Weekly usage climbs on a heavy model. At any critical meter (weekly 85%) every subagent tool call is told to pause and hand off.','tick.ts:349-354'],
+['Load','At 5h 85%: "continue only on small steps… defer heavy work or new subagent dispatches".','tick.ts:1067'],
+['Save','Longer rewrite at the end of a full context. Facts that only lived in prose fade first.','test: deps of done work',1]
+],carry:'Checkpoint 3: longer, and only as good as two rewrites.'},
+{h:'Session 4 · build 3',sub:'Where you notice it',st:[
+['Resume','Same pointer and full print. If the body passes 30K, Next is not in the preview.','docs: Bash output limits',1],
+['Work','The model re-reads files to rebuild what the summary no longer says, which costs time and context.','guess'],
+['Save','Each save takes longer to write because the whole body is regenerated.','test: 51s to 101s'],
+['Disk','Archive keeps one file per hop; nothing reads the old bodies except for the Goal check.','checkpoint.ts:368-386']
+],carry:'Checkpoint 4: ready for the next hop, with no record of what changed.'}];
+document.getElementById('flowbox').innerHTML=S.map((s,i)=>(i?'<div class="hop">/clear, then resume</div>':'')+`<div class="sess ${s.c||''}"><h3>${s.h}</h3><div class="sub">${s.sub}</div>${s.st.map(x=>`<div class="step${x[3]?' loss':''}"><b>${x[0]}</b><div>${x[1]} <span class="ref">${x[2]}</span></div></div>`).join('')}<div class="carry"><b>Carries forward:</b> ${s.carry}</div></div>`).join('');
+const md=[4833,7709,11026,14258,19417,23718,27428,26738,30754,34572,39815,41944,46148,49171,53456,61356],gr=[1644,2529,3658,4595,5492,6052,6687,7697,8572,9326,10077,11033,11698,11941,12418,12901],mx=62000;
+document.getElementById('bars').innerHTML=md.map((v,i)=>`<div class="bar"><span>c${i+1}</span><div class="track"><div class="b m" style="width:${v/mx*100}%" title="${v}"></div><div class="b g" style="width:${gr[i]/mx*100}%" title="${gr[i]}"></div><div class="lim" style="left:${30000/mx*100}%"></div></div></div>`).join('');
+const Q=[['4','52/53','51/53','Markdown: 1 dependency wrong. Graph: 2 dependencies, from the old render.'],['8','56/57','57/57','Markdown: dependency of a finished subtask missing.'],['12','55/57','57/57','Markdown: dependencies of 2 finished subtasks dropped.'],['16','56/57','57/57','Markdown: dependency of a finished subtask missing.']];
+document.getElementById('qa').innerHTML=Q.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const W=[['s','The body is rewritten in full on every save, so it only grows. In the test it gained about 3.5K chars per hop, and Status was 38.7K of the 61K. Writing it took twice as long by cycle 16.'],
+['s','The 90% message is written for compaction, not for your clear workflow. It tells the model to keep working after the save, and that work never reaches the checkpoint.'],
+['s','After /clear the new session gets a pointer, not the body, and the pointer says "or carry on".'],
+['s','Nothing carries a fact forward except the model choosing to rewrite it. Only Goal is protected. In the test, markdown dropped which subtasks a finished subtask depended on, every time; the graph kept them because they were fields, not prose.'],
+['s','Past 30K chars, Claude Code shows the resume output as a 2K preview plus a file path. By cycle 16, Next sat at character 41K, well outside the preview.'],
+['s','On a heavy model, weekly usage reaches 85% over several long sessions. From then on every subagent is told to pause at its next tool call, and the 5h auto-save says to defer heavy work. Both look like a slower model.'],
+['g','On a 1M-context model at 90%, the body is written from a far larger context than in my test, so it likely grows faster per hop and you reach these limits by session 3 or 4, not 9.'],
+['g','Each resumed session spends time re-reading files to rebuild context the summary no longer holds.']];
+document.getElementById('why-list').innerHTML=W.map(w=>`<li><span class="tag ${w[0]}">${w[0]=='s'?'Shown':'Guess'}</span> ${w[1]}</li>`).join('');
+const F=['Save edits, not a rewrite: the model sends add, set, supersede and link operations against stable ids (S-12, D-05), and the CLI merges them. An open item cannot vanish; closing it takes an operation.','Keep history in code: superseded decisions and old setting values stay as "was …" lines, so nothing has to be remembered twice.','Render for the next session with Next and live work first, finished work one line each, full history behind a <code>show &lt;id&gt;</code> lookup.','Validate on save: refuse an operation that names a missing id or leaves a blocked item without a blocker.','Keep the render under a budget (about 25K) so it always fits inline.','Change the 90% message for the clear workflow: save, then clear and resume, and say that anything done after the save must be saved again.','After /clear, inject the rendered state directly (bounded) instead of a pointer, so there is no "carry on" path.','On resume, compare git HEAD and changed files with the saved state, and fill the unused files_touched field from git.'];
+document.getElementById('fix-list').innerHTML=F.map(f=>`<li>${f}</li>`).join('');
+const L=['One run per arm. Differences of one or two questions could be noise; the size and save-time trends are steady across all 16 cycles.','The writers were fresh models reading one session transcript, not a model at 90% of a 1M context. The real end-of-context rewrite is likely worse than what I measured.','The task was synthetic. The markdown writer noticed the fake code and started adding its own commentary, which inflated its size.','I did not run the plugin itself end to end or the repo test suite, since that needs installing its packages.'];
+document.getElementById('lim-list').innerHTML=L.map(l=>`<li>${l}</li>`).join('');
+}</script></body></html>

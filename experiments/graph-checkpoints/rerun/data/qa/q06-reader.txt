@@ -1,0 +1,85 @@
+q01: What is the overall goal of this work, including any conditions on how it must be done?
+q02: Who owns the ingestion pipeline area?
+q03: Who owns the index mapping and reindex area?
+q04: Who owns the query layer area?
+q05: Who owns the result parity checks area?
+q06: Who owns the regional rollout area?
+q07: Who owns the dashboards and alerts area?
+q08: What is the current rule about freeze?
+q09: What is the current rule about branch?
+q10: What is the current rule about latency?
+q11: What did the session establish about pings?
+q12: What did the session establish about parity data?
+q13: What did the session establish about pr size?
+q14: What did the session establish about staging creds?
+q15: What is the current value of the consumer fetch size?
+q16: Why was the consumer fetch size set to its current value?
+q17: What is the current value of the query cache size?
+q18: Why was the query cache size set to its current value?
+q19: What was decided for the parity metric?
+q20: What reason was given for the parity metric decision?
+q21: What was decided for the query timeout?
+q22: What reason was given for the query timeout decision?
+q23: Was an in-place upgrade of the ES7 cluster considered? What happened to that option and why?
+q24: For the task 'dedupe events by document version': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q25: For the task 'map the legacy keyword fields': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q26: For the task 'add the synonym file loader': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q27: For the bug 'duplicate events after consumer rebalance': where is it, what is its status, and which commit fixed it if any?
+q28: Has the question 'can load tests run against staging during work hours' been answered? If so, what was the answer?
+q29: Was the idea to switch the bulk batch size to adaptive sizing accepted?
+q30: What turned out to be the cause of the flaky test?
+q31: What did the session establish about commit style?
+q32: What did the session establish about integration tests?
+q33: What is the current value of the mirror sample rate?
+q34: Why was the mirror sample rate set to its current value?
+q35: What is the current value of the heap size per node?
+q36: What was decided for the document id scheme?
+q37: What reason was given for the document id scheme decision?
+q38: What was decided for the synonym storage?
+q39: What reason was given for the synonym storage decision?
+q40: Was caching query results in Redis considered? What happened to that option and why?
+q41: For the task 'write the rollback runbook': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q42: For the task 'diff top-10 results per query': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q43: For the task 'dual-read window for the mobile app': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q44: For the bug 'unbounded retry on 429': where is it, what is its status, and which commit fixed it if any?
+q45: For the bug 'nil pointer on empty highlight': where is it, what is its status, and which commit fixed it if any?
+q46: Has the question 'should deleted documents disappear within a minute' been answered? If so, what was the answer?
+q47: Was the idea to drop the geo filter since few tenants use it accepted?
+q48: What turned out to be the cause of the 429 errors?
+q49: What did the session establish about lint?
+q50: What did the session establish about cluster name?
+q51: What is the current value of the refresh interval?
+q52: Why was the refresh interval set to its current value?
+q53: Was one giant index for all tenants considered? What happened to that option and why?
+q54: For the task 'load test the new cluster': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q55: For the task 'consume change events from the documents table': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q56: For the task 'add the query timeout guard': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q57: For the task 'backpressure when the cluster is red': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q58: For the bug 'analyzer name mismatch on template upload': where is it, what is its status, and which commit fixed it if any?
+q59: Has the question 'do we need per-tenant synonym files' been answered? If so, what was the answer?
+q60: What turned out to be the cause of the parity drift?
+q61: Is there a standing rule about legacy cron? If so, what is it?
+q62: What was decided for the feature flag tool?
+q63: What reason was given for the feature flag tool decision?
+q64: For the task 'flag queries that drift above the threshold': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q65: For the task 'build the shadow traffic mirror': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q66: For the task 'write the new index template': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q67: For the task 'batch writes to the bulk API': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q68: For the bug 'off-by-one in the scroll cursor': where is it, what is its status, and which commit fixed it if any?
+q69: Has the question 'may we keep ES7 read-only for a month after cutover' been answered? If so, what was the answer?
+q70: Was the idea to add a second replica in every region accepted?
+q71: What is the current value of the retry ceiling?
+q72: What was decided for the load test tool?
+q73: What reason was given for the load test tool decision?
+q74: For the task 'cut over eu-west-1': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q75: For the bug 'missing refresh after bulk': where is it, what is its status, and which commit fixed it if any?
+q76: Has the question 'can the parity mirror sample enterprise tenants' been answered? If so, what was the answer?
+q77: Was the idea to rename the ingest service to atlas-stream accepted?
+q78: What turned out to be the cause of the ingest lag?
+q79: Is there a standing rule about pii? If so, what is it?
+q80: What is the current value of the canary traffic share?
+q81: For the bug 'timezone drift in date math': where is it, what is its status, and which commit fixed it if any?
+q82: Has the question 'should autocomplete include archived documents' been answered? If so, what was the answer?
+q83: Was the idea to move parity reports to a dashboard instead of the weekly email accepted?
+q84: What is the very next step, and for which task?
+q85: What partly-finished work is in flight: which file and function, what is done and what is left?

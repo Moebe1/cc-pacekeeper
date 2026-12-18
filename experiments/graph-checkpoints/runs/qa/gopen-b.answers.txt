@@ -1,0 +1,13 @@
+q1. Finish the CHANGELOG.md v0.10.2 entry by adding the doctor line (new "project override" check: ✓ none / ✓ <path> applied / ⚠ <path> ignored) (N6 step 1).
+q2. It is a new dependency, which C2 rules out.
+q3. It merges top-level only: overriding thresholds.context would replace the whole thresholds object and drop five_hour/weekly.
+q4. Via lookupRoot(cwd), the worktree-aware root (tick.ts passes lookupRootFor(cwd)), not process.cwd(); the user wants worktrees to share the same override as the main checkout (D3).
+q5. It is ignored: the global config is used, doctor shows a warning, and an entry is written to crash-log.json (D6). The crash-log write is still unverified and untested.
+q6. Never the auto block (auto.enabled, auto.five_hour_pct, auto.wake_delay_min) (C1); keepalive is out of scope in this PR (C4); context critical can never exceed 95 (C5, clamped per D8).
+q7. No. src/refresh.ts:22 keeps calling loadConfig() with no root, so it uses only the global config (D7).
+q8. S7 keepalive overrides are deferred: not in this PR (C4). B1 newestSince() same-second sort nondeterminism is parked: do not fix in this PR, fix in a separate PR some day.
+q9. On Mo's fork Moebe1/cc-pacekeeper, not upstream leaflessbranch/cc-pacekeeper (C6).
+q10. In a git-initialised dir under src/__tests__/.override-fixtures/, removed in a finally block, because isUnsafeRoot refuses dirs under os.tmpdir() as transient (D5, R3).
+q11. NOT IN CHECKPOINT
+q12. Keep all existing CLI flag names exactly as they are, since people have scripts that depend on them (C3).
+q13. The memo cache is a Map keyed by root, with '' for the global-only config (D4), replacing the single module-level cache.

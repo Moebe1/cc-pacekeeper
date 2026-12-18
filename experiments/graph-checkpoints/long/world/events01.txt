@@ -1,0 +1,22 @@
+USER: Here's the job. Project Halyard: move the 'ledgerd' payments service from direct writes on the Postgres monolith to an event-sourced design (transactional outbox, event bus, rebuilt read projections, nightly reconciliation), with zero lost or duplicated ledger entries, and roll it out tenant by tenant.
+USER: Workstream W1 is ingest; Noor reviews everything in W1.
+USER: Workstream W2 is outbox; Tomas reviews everything in W2.
+USER: Workstream W3 is projections; Lars reviews everything in W3.
+USER: Workstream W4 is reconciliation; Bastian reviews everything in W4.
+USER: Workstream W5 is public API; Priya reviews everything in W5.
+USER: Workstream W6 is rollout and ops; Tomas reviews everything in W6.
+USER: New rule C-01: never write to ledger_entries outside the outbox transaction. Please stick to it.
+USER: New rule C-02: PRs go to the integration branch, never to main; integration branch name: halyard-integration. Please stick to it.
+ASSISTANT: Setting K-01 (outbox relay poll interval) to 385ms for now.
+ASSISTANT: Setting K-02 (relay batch size) to 2446 rows for now.
+USER: Decision D-01 on trace sampling: go with parent-based. Reason: replay broke for tenant t-79941.
+USER: Decision D-02 on event bus: go with kafka. Reason: the benchmark showed 17101 rows/s, too slow.
+ASSISTANT: New subtask S-01 'woodcock' in W4: report drift per tenant.
+ASSISTANT: New subtask S-02 'tern' in W4: add reconciliation dry-run, after S-01.
+ASSISTANT: New subtask S-03 'warbler' in W2: build the outbox relay.
+ASSISTANT: New subtask S-04 'merlin' in W6: cut over tenant batch A, after S-03.
+ASSISTANT: Starting the woodcock work.
+ASSISTANT: Starting S-03 (warbler).
+ASSISTANT: Found bug F-01: UTF-8 BOM in acquirer file at internal/outbox/purge.go:726. This blocks S-01 (woodcock) until it's fixed.
+ASSISTANT: Found bug F-02: dropped header on redirect at internal/recon/offsets.go:678. Logging it; not blocking anything yet.
+ASSISTANT: Context is nearly full, saving here. Next up: S-03 (warbler): run the soak test overnight.

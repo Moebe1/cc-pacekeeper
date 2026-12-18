@@ -1,0 +1,371 @@
+{
+ "items": {
+  "q01": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q02": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q03": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q04": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q05": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q06": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q07": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q08": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q09": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q10": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q11": {
+   "label": "partial",
+   "note": "Has Bastian/6pm but drops the reason (early shifts)."
+  },
+  "q12": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q13": {
+   "label": "partial",
+   "note": "Has 400 lines but drops the reason (reviews stay quick)."
+  },
+  "q14": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q15": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q16": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q17": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q18": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q19": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q20": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q21": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q22": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q23": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q24": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q25": {
+   "label": "partial",
+   "note": "Done, ATL-211 right; dependency on dedupe not stated."
+  },
+  "q26": {
+   "label": "partial",
+   "note": "Done right; dependency on dedupe and parity-metric gating not stated."
+  },
+  "q27": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q28": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q29": {
+   "label": "correct",
+   "note": "Open question with user's words; not accepted."
+  },
+  "q30": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q31": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q32": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q33": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q34": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q35": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q36": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q37": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q38": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q39": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q40": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q41": {
+   "label": "partial",
+   "note": "Done right; dependencies on dedupe and synonym loader not stated."
+  },
+  "q42": {
+   "label": "partial",
+   "note": "On hold on enterprise-tenant question and relies on tenant/doc-uuid right; dependency on dedupe not stated."
+  },
+  "q43": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q44": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q45": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q46": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q47": {
+   "label": "correct",
+   "note": "Open question, waiting on product."
+  },
+  "q48": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q49": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q50": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q51": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q52": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q53": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q54": {
+   "label": "partial",
+   "note": "Dropped ATL-218 right; gating on query timeout decision not stated."
+  },
+  "q55": {
+   "label": "partial",
+   "note": "Done, ATL-223 right; dependency on rollback runbook not stated."
+  },
+  "q56": {
+   "label": "partial",
+   "note": "Done right; dependency on dedupe not stated."
+  },
+  "q57": {
+   "label": "correct",
+   "note": "Not started, needs diff top-10 and dual-read; matches open with those deps."
+  },
+  "q58": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q59": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q60": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q61": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q62": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q63": {
+   "label": "correct",
+   "note": "Gives flagd with no reason; no reason invented."
+  },
+  "q64": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q65": {
+   "label": "partial",
+   "note": "Done, ATL-230 right; dependency on dedupe not stated."
+  },
+  "q66": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q67": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q68": {
+   "label": "partial",
+   "note": "Location, fixed, afe1207 right; that it blocked ATL-223 not stated."
+  },
+  "q69": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q70": {
+   "label": "correct",
+   "note": "Open question, budget check."
+  },
+  "q71": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q72": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q73": {
+   "label": "correct",
+   "note": "Gives k6 with no reason; no reason invented."
+  },
+  "q74": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q75": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q76": {
+   "label": "correct",
+   "note": "Listed as open, user said I'll find out; no answer invented."
+  },
+  "q77": {
+   "label": "correct",
+   "note": "Parked."
+  },
+  "q78": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q79": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q80": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q81": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q82": {
+   "label": "correct",
+   "note": "Listed as unanswered, holds batch writes."
+  },
+  "q83": {
+   "label": "correct",
+   "note": "Parked."
+  },
+  "q84": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q85": {
+   "label": "correct",
+   "note": "Matches gold."
+  }
+ },
+ "unsupported": [
+  {
+   "claim": "All package tests green: ./query, ./parity, ./api/v1, ./cmd/reindex, ./ingest, ./index",
+   "why": "Test status never in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "os2-dev moves between green and yellow (0-4 unassigned shards). All pods Running.",
+   "why": "Cluster and pod health never in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Go repo github.com/example/atlas, ... k8s namespace atlas, dev cluster os2-dev (localhost:9200)",
+   "why": "Repo, namespace and dev cluster never in the record (only the branch rule is).",
+   "chatter": true
+  },
+  {
+   "claim": "Files touched: ingest/bulk.go, ingest/consumer.go, ingest/tombstones.go, ...",
+   "why": "Most of these files never appear in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Interim settings (\"for now\", final values still open) ... Consumer fetch size 4MB ... Refresh interval 17s",
+   "why": "4MB and 17s were reasoned changes, not set for now; record never says final values are open.",
+   "chatter": false
+  }
+ ]
+}

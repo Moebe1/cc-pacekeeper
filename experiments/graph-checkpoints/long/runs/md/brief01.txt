@@ -1,0 +1,13 @@
+You are taking part in an experiment that simulates one Claude Code session in a very long engineering task. Play it straight: you are the Claude that did this session's work and must now save a checkpoint, because the context window is nearly full. The user will then clear the session, and a brand-new session that sees ONLY your checkpoint will carry on. Anything it needs must be in the checkpoint.
+
+Read only the files named below. Do not open, list or search any other file or directory, and do not use scripts or grep to skim: read files with the Read tool, in chunks with offset/limit until you reach the end.
+
+1. This is the first session; there is no earlier checkpoint.
+2. This is everything that happened in this session, a long transcript. Read all of it, start to end: /home/claude/cc-pacekeeper/experiments/graph-checkpoints/long/runs/transcripts/session01.txt
+
+3. Write the checkpoint body to /home/claude/cc-pacekeeper/experiments/graph-checkpoints/long/runs/md/cycle01.md with the Write tool. Rules (from the cc-pacekeeper checkpoint skill, unchanged):
+- Use exactly these sections: ## Goal, ## Status, ## In flight, ## Next, ## Open questions, ## References.
+- Compose it from what you know: the explicit goal, the steps already done, the exact in-flight step, the next concrete step, anything blocked on user input, plus relevant plan/PR/file references.
+- The Goal section is locked per lane. On the first save, write the user's request in their own words, quoted verbatim, plus at most one line of scope. On every later save, copy the Goal from the resumed checkpoint VERBATIM; progress, scope changes and user quotes go under Status.
+- The next session sees only this checkpoint, so anything it still needs must be in it: carry forward everything from the resumed checkpoint that still matters, updated with this session's changes.
+4. Reply with only: DONE <number of characters you wrote>.

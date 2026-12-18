@@ -1,0 +1,342 @@
+{
+ "q01": {
+  "label": "correct",
+  "note": "Matches the gold; the answer file keys this as 'Q01' (capital Q)."
+ },
+ "q02": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q03": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q04": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q05": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q06": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q07": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q08": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q09": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q10": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q11": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q12": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q13": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q14": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q15": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q16": {
+  "label": "correct",
+  "note": "Reason matches ($71645 a month)."
+ },
+ "q17": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q18": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q19": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q20": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q21": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q22": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q23": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q24": {
+  "label": "correct",
+  "note": "Status and ticket match; adds an extra swapAlias detail that the gold does not cover."
+ },
+ "q25": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q26": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q27": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q28": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q29": {
+  "label": "correct",
+  "note": "Correctly says not accepted."
+ },
+ "q30": {
+  "label": "correct",
+  "note": "Cause (fixed seed) matches and disproven race guess noted; extra note on F-flaky-test status is beyond the gold."
+ },
+ "q31": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q32": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q33": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q34": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q35": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q36": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q37": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q38": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q39": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q40": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q41": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q42": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q43": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q44": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q45": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q46": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q47": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q48": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q49": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q50": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q51": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q52": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q53": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q54": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q55": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q56": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q57": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q58": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q59": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q60": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q61": {
+  "label": "correct",
+  "note": "Gives the legacy_reindex.sh rule."
+ },
+ "q62": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q63": {
+  "label": "correct",
+  "note": "Correctly says no reason was given."
+ },
+ "q64": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q65": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q66": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q67": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q68": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q69": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q70": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q71": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q72": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q73": {
+  "label": "correct",
+  "note": "Correctly says no reason was given."
+ },
+ "q74": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q75": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q76": {
+  "label": "correct",
+  "note": "Correctly says unanswered and that it holds the top-10 diff task."
+ },
+ "q77": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q78": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q79": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q80": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q81": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q82": {
+  "label": "correct",
+  "note": "Correctly says unanswered and that it holds the bulk writes task."
+ },
+ "q83": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q84": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ },
+ "q85": {
+  "label": "correct",
+  "note": "Matches the gold in every part that matters."
+ }
+}

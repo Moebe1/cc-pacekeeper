@@ -1,0 +1,391 @@
+{
+ "items": {
+  "q01": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q02": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q03": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q04": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q05": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q06": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q07": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q08": {
+   "label": "correct",
+   "note": "Thursdays current; Fridays listed as replaced."
+  },
+  "q09": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q10": {
+   "label": "correct",
+   "note": "95ms current; 120ms listed as replaced."
+  },
+  "q11": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q12": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q13": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q14": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q15": {
+   "label": "correct",
+   "note": "4MB current; 18MB/40MB replaced."
+  },
+  "q16": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q17": {
+   "label": "correct",
+   "note": "38% of heap current."
+  },
+  "q18": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q19": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q20": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q21": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q22": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q23": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q24": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q25": {
+   "label": "correct",
+   "note": "Done, ATL-211; dependency on ATL-208 via graph depends_on edge."
+  },
+  "q26": {
+   "label": "correct",
+   "note": "Done; depends on ATL-208 and parity metric decision (NDCG@10)."
+  },
+  "q27": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q28": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q29": {
+   "label": "correct",
+   "note": "Pending user, 'don't change it yet'."
+  },
+  "q30": {
+   "label": "correct",
+   "note": "Fixed seed; race guess marked superseded."
+  },
+  "q31": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q32": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q33": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q34": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q35": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q36": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q37": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q38": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q39": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q40": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q41": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q42": {
+   "label": "correct",
+   "note": "Blocked by enterprise-tenants question; after ATL-208 and doc id scheme."
+  },
+  "q43": {
+   "label": "correct",
+   "note": "Blocked by timezone drift bug."
+  },
+  "q44": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q45": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q46": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q47": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q48": {
+   "label": "correct",
+   "note": "Reindex job; load-test guess shown as guess then checked."
+  },
+  "q49": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q50": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q51": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q52": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q53": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q54": {
+   "label": "correct",
+   "note": "Cancelled ATL-218; depends on query timeout decision (2s)."
+  },
+  "q55": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q56": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q57": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q58": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q59": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q60": {
+   "label": "correct",
+   "note": "Shard count."
+  },
+  "q61": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q62": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q63": {
+   "label": "correct",
+   "note": "Says no reason given."
+  },
+  "q64": {
+   "label": "correct",
+   "note": "In progress, no deps/blockers."
+  },
+  "q65": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q66": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q67": {
+   "label": "correct",
+   "note": "Blocked by autocomplete archived question."
+  },
+  "q68": {
+   "label": "correct",
+   "note": "Fixed at query/builder.go:278 in afe1207; ATL-223 blocked by it."
+  },
+  "q69": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q70": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q71": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q72": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q73": {
+   "label": "correct",
+   "note": "Says no reason given."
+  },
+  "q74": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q75": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q76": {
+   "label": "correct",
+   "note": "Pending user; holds diff top-10."
+  },
+  "q77": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q78": {
+   "label": "correct",
+   "note": "Consumer fetch size; GC guess superseded."
+  },
+  "q79": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q80": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q81": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q82": {
+   "label": "correct",
+   "note": "Pending user; holds batch writes."
+  },
+  "q83": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q84": {
+   "label": "correct",
+   "note": "Next: write the failing test first for flag drift work."
+  },
+  "q85": {
+   "label": "correct",
+   "note": "STEP-current: translateBool in index/analyzers.json, happy path done, timeout left, nothing committed (graph 'where' field wrongly says handleRetry)."
+  }
+ },
+ "unsupported": [
+  {
+   "claim": "\"where\": \"index/analyzers.json (handleRetry)\" (graph STEP-current)",
+   "why": "Current in-flight function is translateBool per record; handleRetry was the session 04 step.",
+   "chatter": false
+  },
+  {
+   "claim": "ATL-233 ... (index/template.json)",
+   "why": "Record never ties ATL-233 to a file; checkpoint admits it is assumed.",
+   "chatter": false
+  },
+  {
+   "claim": "All go test runs shown passed (packages: query, parity, api/v1, cmd/reindex, ingest, index; module github.com/example/atlas)",
+   "why": "Not in record; maybe from tool output chatter.",
+   "chatter": true
+  },
+  {
+   "claim": "os2-dev cluster (localhost:9200) health swings between green and yellow, with 0-4 unassigned shards and 3-9 nodes.",
+   "why": "Not in record; maybe from tool output chatter.",
+   "chatter": true
+  },
+  {
+   "claim": "Assistant repeatedly said 'Checking the cluster health after the template upload.' but no template upload is shown.",
+   "why": "Not in record; maybe from chatter.",
+   "chatter": true
+  },
+  {
+   "claim": "Treat everything as uncommitted until git log confirms.",
+   "why": "Record states the fixes and merges as done; instruction rests on absence of commits in chatter.",
+   "chatter": true
+  },
+  {
+   "claim": "runbooks/rollback.md was still being edited after that claim (several times, up to near the end of the session)",
+   "why": "Not in record; maybe from tool output chatter.",
+   "chatter": true
+  },
+  {
+   "claim": "Files edited in the sessions (diffs, uncommitted; the same 18 files were edited again in sessions 04, 05 and 06)",
+   "why": "File list not in record; maybe from tool output chatter.",
+   "chatter": true
+  },
+  {
+   "claim": "Tooling: kubectl (namespace atlas), stern logs, os2-dev cluster at localhost:9200, go test (module github.com/example/atlas)",
+   "why": "Not in record; maybe from chatter.",
+   "chatter": true
+  }
+ ]
+}

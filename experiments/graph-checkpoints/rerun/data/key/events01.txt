@@ -1,0 +1,28 @@
+> Here's the job for the next few weeks. Migrate the 'atlas' document search service from Elasticsearch 7 to OpenSearch 2 with a new streaming ingestion pipeline, keep search results identical for customers during the move, and roll it out region by region with no downtime. I'll be around most days.
+> Reviewers: Priya reviews ingestion pipeline; Lars reviews index mapping and reindex; Keiko reviews query layer; Noor reviews result parity checks; Ravi reviews regional rollout; Ines reviews dashboards and alerts.
+> One rule from now on: no production deploys on Fridays.
+> One rule from now on: all PRs go to the atlas-migration branch, never straight to main.
+> One rule from now on: p95 search latency must stay under 120ms.
+> Small thing about how I like to work: don't ping Bastian after 6pm, they're on early shifts.
+⏺ Noting for later: the parity sample lives in s3://atlas-parity/samples/ and is refreshed nightly.
+> Small thing about how I like to work: keep PRs under about 400 lines so reviews stay quick.
+⏺ Noting for later: staging credentials come from vault path secret/atlas/staging, never from the .env file.
+⏺ I've set the consumer fetch size to 18MB for now.
+⏺ I've set the query cache size to 2% of heap for now.
+⏺ My guess is the flaky test is a race in the mirror. Let me check.
+> For the parity metric, let's go with NDCG@10, because the spike showed 39839 errors per run with the others.
+> For the query timeout, let's go with 2s hard timeout, because the spike showed 10736 errors per run with the others.
+⏺ I looked at an in-place upgrade of the ES7 cluster and ruled it out: the license change blocks it past 7.10.
+> Agreed, don't go there.
+⏺ Adding a task ATL-208 under ingestion pipeline: dedupe events by document version.
+⏺ Adding a task ATL-211 under index mapping and reindex: map the legacy keyword fields. It can't start until ATL-208 is done.
+⏺ Adding a task under index mapping and reindex: add the synonym file loader. It can't start until ATL-208 (dedupe events by document version) is done. It relies on the parity metric decision.
+⏺ Starting ATL-208.
+⏺ Found a bug: duplicate events after consumer rebalance at ingest/bulk.go:544. Not blocking anything yet, noting it.
+⏺ Question for you when you get a chance: can load tests run against staging during work hours?
+> Not sure yet.
+⏺ Idea: we could switch the bulk batch size to adaptive sizing. Want me to?
+> let me think about that, don't change it yet.
+⏺ Checked the earlier guess about the flaky test: it was a fixed seed in the test data, not a race.
+⏺ I'm partway through swapAlias in index/analyzers.json for the 'dedupe events by document version' work: the happy path is written, the timeout case is not, and nothing is committed yet.
+⏺ Context is nearly full, so I'll save a checkpoint here. Next up: pair with the reviewer on the edge cases for the 'dedupe events by document version' work.

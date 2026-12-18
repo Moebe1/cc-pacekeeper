@@ -1,0 +1,20 @@
+USER: New rule C-05: max new third-party dependencies per workstream: 2. Please stick to it.
+ASSISTANT: Setting K-05 (reconciliation window) to 43h for now.
+ASSISTANT: Setting K-06 (ingest queue max depth) to 1174 msgs for now.
+ASSISTANT: Changing K-02 (relay batch size) from 2365 rows to 1585 rows, because replay broke for tenant t-31687.
+USER: Changing K-04 (projection rebuild parallelism) from 787 workers to 9527 workers, because Amara measured 83172 errors per hour.
+USER: Decision D-05 on secrets source: go with vault. Reason: p99 hit 65577ms in the soak test.
+USER: Decision D-06 on projection rebuild strategy: go with blue-green. Reason: the benchmark showed 15685 rows/s, too slow.
+ASSISTANT: I looked at big-bang cutover over a weekend (R-01) and ruled it out: rollback would take longer than the window. Not doing that.
+ASSISTANT: New subtask S-08 'redshank' in W4: auto-open incidents on drift.
+ASSISTANT: New subtask S-09 'plover' in W3: snapshot hot accounts, after S-08.
+ASSISTANT: New subtask S-10 'jackdaw' in W2: add relay leader election, after S-09.
+ASSISTANT: New subtask S-11 'stilt' in W1: backpressure the ingest worker, after S-10, S-04.
+ASSISTANT: S-01 (woodcock) is done and merged.
+ASSISTANT: Starting the martin work.
+ASSISTANT: Starting S-08 (redshank).
+ASSISTANT: Found bug F-04: float rounding on refunds at internal/recon/nightly.go:771. This blocks S-08 (redshank) until it's fixed.
+ASSISTANT: Found bug F-05: cursor reset on deploy at internal/ingest/webhook.go:481. This blocks S-07 (martin) until it's fixed.
+ASSISTANT: Found bug F-06: unbounded retry on 409 at internal/bus/consumer.go:561. Logging it; not blocking anything yet.
+ASSISTANT: Fixed F-03 (nil map on first callback) in commit 24810fe. S-04 is unblocked and back in progress.
+ASSISTANT: Context is nearly full, saving here. Next up: S-04 (merlin): pair with the reviewer on the edge cases.

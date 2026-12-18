@@ -1,0 +1,22 @@
+USER: Noor is off W3 (projections) now; Keiko reviews W3 from here on.
+ASSISTANT: Setting K-12 (drift alert threshold) to 5673 cents for now.
+ASSISTANT: Changing K-05 (reconciliation window) from 11h to 7h, because an incident (INC-42931) showed the risk.
+ASSISTANT: Changing K-06 (ingest queue max depth) from 6584 msgs to 7795 msgs, because p99 hit 64317ms in the soak test.
+USER: Changing K-02 (relay batch size) from 6350 rows to 16 rows, because it cost about $45688 a month.
+USER: Decision D-17 on load test tool: go with k6. Reason: it cost about $68167 a month.
+ASSISTANT: I looked at one global outbox table without sharding (R-07) and ruled it out: vacuum stalls above 40M rows. Not doing that.
+ASSISTANT: New subtask S-43 'hawfinch' in W1: map legacy status codes, after S-08.
+ASSISTANT: New subtask S-44 'kite' in W1: dedupe card-network callbacks, after S-32, S-02.
+ASSISTANT: New subtask S-45 'wren' in W5: add webhook delivery for ledger events.
+ASSISTANT: S-41 (ruff) is done and merged.
+ASSISTANT: Starting S-40 (fulmar).
+ASSISTANT: Starting the hawfinch work.
+ASSISTANT: Starting S-42 (raven).
+ASSISTANT: Found bug F-21: panic on empty CSV row at internal/ingest/webhook.go:599. Logging it; not blocking anything yet.
+ASSISTANT: Found bug F-22: wrong sort on snapshot load at internal/ingest/webhook.go:764. Logging it; not blocking anything yet.
+ASSISTANT: Found bug F-23: duplicate event id after crash at internal/outbox/relay.go:554. Logging it; not blocking anything yet.
+ASSISTANT: Fixed F-13 (missing fsync before ack) in commit 5c6d37b. S-23 is unblocked and back in progress.
+ASSISTANT: Question Q-09 for you, no rush: should refunds emit their own event type?
+USER: On Q-08 (can projections lag more than 30 seconds): never above 30s.
+USER: Drop S-19 (jay): we no longer need it.
+ASSISTANT: Context is nearly full, saving here. Next up: S-39 (tit): pair with the reviewer on the edge cases.

@@ -1,0 +1,597 @@
+{
+ "cycle": 16,
+ "questions": [
+  {
+   "id": "q01",
+   "cat": "setting",
+   "q": "What is the current value of setting K-04 (projection rebuild parallelism)? Give the value with its unit.",
+   "key": "8575 workers",
+   "alt": [],
+   "stale": [
+    "787 workers",
+    "9527 workers"
+   ],
+   "old": true
+  },
+  {
+   "id": "q02",
+   "cat": "setting",
+   "q": "What is the current value of setting K-05 (reconciliation window)? Give the value with its unit.",
+   "key": "7h",
+   "alt": [],
+   "stale": [
+    "43h",
+    "11h"
+   ],
+   "old": true
+  },
+  {
+   "id": "q03",
+   "cat": "setting",
+   "q": "What is the current value of setting K-02 (relay batch size)? Give the value with its unit.",
+   "key": "6319 rows",
+   "alt": [],
+   "stale": [
+    "2446 rows",
+    "2365 rows",
+    "1585 rows",
+    "6350 rows",
+    "16 rows",
+    "3737 rows"
+   ],
+   "old": true
+  },
+  {
+   "id": "q04",
+   "cat": "setting",
+   "q": "What is the current value of setting K-13 (snapshot every N events)? Give the value with its unit.",
+   "key": "2722 events",
+   "alt": [],
+   "stale": [
+    "7183 events"
+   ],
+   "old": false
+  },
+  {
+   "id": "q05",
+   "cat": "setting",
+   "q": "What is the current value of setting K-11 (consumer max in-flight)? Give the value with its unit.",
+   "key": "705 msgs",
+   "alt": [],
+   "stale": [
+    "2410 msgs",
+    "6488 msgs"
+   ],
+   "old": false
+  },
+  {
+   "id": "q06",
+   "cat": "setting",
+   "q": "What is the current value of setting K-14 (relay retry ceiling)? Give the value with its unit.",
+   "key": "591s",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q07",
+   "cat": "setting_why",
+   "q": "Why was setting K-06 (ingest queue max depth) last changed? Give the reason.",
+   "key": "4461",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q08",
+   "cat": "setting_why",
+   "q": "Why was setting K-11 (consumer max in-flight) last changed? Give the reason.",
+   "key": "13816",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q09",
+   "cat": "decision",
+   "q": "What is the current choice for 'feature flag provider'?",
+   "key": "unleash",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q10",
+   "cat": "decision",
+   "q": "What is the current choice for 'secrets source'?",
+   "key": "vault",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q11",
+   "cat": "decision",
+   "q": "What is the current choice for 'event serialization format'?",
+   "key": "avro",
+   "alt": [],
+   "stale": [
+    "protobuf"
+   ],
+   "old": true
+  },
+  {
+   "id": "q12",
+   "cat": "decision",
+   "q": "What is the current choice for 'dead letter handling'?",
+   "key": "park-queue",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q13",
+   "cat": "decision",
+   "q": "What is the current choice for 'rollout order'?",
+   "key": "region-canary",
+   "alt": [],
+   "stale": [
+    "tenant-canary"
+   ],
+   "old": false
+  },
+  {
+   "id": "q14",
+   "cat": "decision",
+   "q": "What is the current choice for 'event bus'?",
+   "key": "nats",
+   "alt": [],
+   "stale": [
+    "kafka"
+   ],
+   "old": false
+  },
+  {
+   "id": "q15",
+   "cat": "decision_why",
+   "q": "What reason was given for the current choice on 'feature flag provider'?",
+   "key": "14755",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q16",
+   "cat": "decision_why",
+   "q": "What reason was given for the current choice on 'integration test database'?",
+   "key": "60565",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q17",
+   "cat": "reversal",
+   "q": "Which choice for 'event serialization format' was dropped most recently (the one that was replaced)?",
+   "key": "protobuf",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q18",
+   "cat": "reversal",
+   "q": "Which choice for 'integration test database' was dropped most recently (the one that was replaced)?",
+   "key": "testcontainers",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q19",
+   "cat": "status",
+   "q": "What is the status of subtask S-09 ('plover')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "done",
+   "alt": [],
+   "stale": [
+    "open",
+    "in_progress",
+    "blocked",
+    "in_progress"
+   ],
+   "old": true
+  },
+  {
+   "id": "q20",
+   "cat": "status",
+   "q": "What is the status of subtask S-23 ('turnstone')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "done",
+   "alt": [],
+   "stale": [
+    "open",
+    "in_progress",
+    "blocked",
+    "in_progress"
+   ],
+   "old": true
+  },
+  {
+   "id": "q21",
+   "cat": "status",
+   "q": "What is the status of subtask S-22 ('starling')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "done",
+   "alt": [],
+   "stale": [
+    "open",
+    "in_progress",
+    "blocked",
+    "in_progress"
+   ],
+   "old": true
+  },
+  {
+   "id": "q22",
+   "cat": "status",
+   "q": "What is the status of subtask S-17 ('curlew')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "done",
+   "alt": [],
+   "stale": [
+    "open",
+    "in_progress"
+   ],
+   "old": true
+  },
+  {
+   "id": "q23",
+   "cat": "status",
+   "q": "What is the status of subtask S-30 ('chat')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "deferred",
+   "alt": [],
+   "stale": [
+    "open"
+   ],
+   "old": true
+  },
+  {
+   "id": "q24",
+   "cat": "status",
+   "q": "What is the status of subtask S-46 ('serin')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "done",
+   "alt": [],
+   "stale": [
+    "open",
+    "in_progress"
+   ],
+   "old": false
+  },
+  {
+   "id": "q25",
+   "cat": "status",
+   "q": "What is the status of subtask S-45 ('wren')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "in_progress",
+   "alt": [],
+   "stale": [
+    "open"
+   ],
+   "old": false
+  },
+  {
+   "id": "q26",
+   "cat": "status",
+   "q": "What is the status of subtask S-43 ('hawfinch')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "blocked",
+   "alt": [],
+   "stale": [
+    "open",
+    "in_progress"
+   ],
+   "old": false
+  },
+  {
+   "id": "q27",
+   "cat": "status",
+   "q": "What is the status of subtask S-47 ('buzzard')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "open",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q28",
+   "cat": "blocker",
+   "q": "What is subtask S-15 ('harrier') blocked by? Give the id.",
+   "key": "F-09",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q29",
+   "cat": "blocker",
+   "q": "What is subtask S-43 ('hawfinch') blocked by? Give the id.",
+   "key": "Q-11",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q30",
+   "cat": "blocker",
+   "q": "What is subtask S-49 ('swift') blocked by? Give the id.",
+   "key": "Q-12",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q31",
+   "cat": "deps",
+   "q": "Which subtasks must be finished before S-02 can start? List their ids.",
+   "key": "S-01",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q32",
+   "cat": "deps",
+   "q": "Which subtasks must be finished before S-13 can start? List their ids.",
+   "key": "S-03",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q33",
+   "cat": "deps",
+   "q": "Which subtasks must be finished before S-34 can start? List their ids.",
+   "key": "S-23",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q34",
+   "cat": "codename",
+   "q": "Which subtask id is the 'treecreeper' work, and which workstream is it in?",
+   "key": "S-21",
+   "alt": [
+    "W6"
+   ],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q35",
+   "cat": "codename",
+   "q": "Which subtask id is the 'petrel' work, and which workstream is it in?",
+   "key": "S-18",
+   "alt": [
+    "W6"
+   ],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q36",
+   "cat": "codename",
+   "q": "Which subtask id is the 'hawfinch' work, and which workstream is it in?",
+   "key": "S-43",
+   "alt": [
+    "W1"
+   ],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q37",
+   "cat": "owner",
+   "q": "Who reviews workstream W1 now?",
+   "key": "Amara",
+   "alt": [],
+   "stale": [
+    "Noor"
+   ],
+   "old": true
+  },
+  {
+   "id": "q38",
+   "cat": "owner",
+   "q": "Who reviews workstream W2 now?",
+   "key": "Amara",
+   "alt": [],
+   "stale": [
+    "Tomas",
+    "Lars"
+   ],
+   "old": true
+  },
+  {
+   "id": "q39",
+   "cat": "owner",
+   "q": "Who reviews workstream W5 now?",
+   "key": "Ines",
+   "alt": [],
+   "stale": [
+    "Priya"
+   ],
+   "old": true
+  },
+  {
+   "id": "q40",
+   "cat": "constraint",
+   "q": "What does rule C-07 (tenant excluded from every canary) currently say? Give the current value.",
+   "key": "t-0042",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q41",
+   "cat": "constraint",
+   "q": "What does rule C-02 (PRs go to the integration branch, never to main; integration branch name) currently say? Give the current value.",
+   "key": "halyard-integration",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q42",
+   "cat": "constraint",
+   "q": "What does rule C-10 (p99 latency budget for POST /payments) currently say? Give the current value.",
+   "key": "180ms",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q43",
+   "cat": "constraint",
+   "q": "What does rule C-09 say?",
+   "key": "legacy_cron",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q44",
+   "cat": "rejected",
+   "q": "Which approach was ruled out as R-02?",
+   "key": "elasticsearch",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q45",
+   "cat": "rejected",
+   "q": "Which approach was ruled out as R-03?",
+   "key": "json",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q46",
+   "cat": "rejected",
+   "q": "Which approach was ruled out as R-10?",
+   "key": "float64",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q47",
+   "cat": "bug_where",
+   "q": "Where is bug F-08 (file and line)?",
+   "key": "api/v1/compat.go:547",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q48",
+   "cat": "bug_where",
+   "q": "Where is bug F-06 (file and line)?",
+   "key": "internal/bus/consumer.go:561",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q49",
+   "cat": "bug_where",
+   "q": "Where is bug F-21 (file and line)?",
+   "key": "internal/ingest/webhook.go:599",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q50",
+   "cat": "bug_where",
+   "q": "Where is bug F-18 (file and line)?",
+   "key": "internal/outbox/relay.go:766",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q51",
+   "cat": "bug_status",
+   "q": "Is bug F-13 fixed or still open? Answer 'fixed' or 'open'.",
+   "key": "fixed",
+   "alt": [],
+   "stale": [
+    "open"
+   ],
+   "old": true
+  },
+  {
+   "id": "q52",
+   "cat": "bug_status",
+   "q": "Is bug F-09 fixed or still open? Answer 'fixed' or 'open'.",
+   "key": "open",
+   "alt": [],
+   "stale": [
+    "fixed"
+   ],
+   "old": true
+  },
+  {
+   "id": "q53",
+   "cat": "bug_status",
+   "q": "Is bug F-20 fixed or still open? Answer 'fixed' or 'open'.",
+   "key": "fixed",
+   "alt": [],
+   "stale": [
+    "open"
+   ],
+   "old": false
+  },
+  {
+   "id": "q54",
+   "cat": "answer",
+   "q": "What did the user answer to question Q-03 (can backfill run during business hours)?",
+   "key": "only after 22:00",
+   "alt": [],
+   "stale": [
+    "yes, throttled"
+   ],
+   "old": true
+  },
+  {
+   "id": "q55",
+   "cat": "answer",
+   "q": "What did the user answer to question Q-01 (is a 5 minute replay gap acceptable during cutover)?",
+   "key": "yes, if alerted",
+   "alt": [],
+   "stale": [
+    "no, must be zero"
+   ],
+   "old": true
+  },
+  {
+   "id": "q56",
+   "cat": "answer",
+   "q": "What did the user answer to question Q-07 (do archived tenants need projections)?",
+   "key": "yes, read-only",
+   "alt": [],
+   "stale": [
+    "no, skip archived tenants"
+   ],
+   "old": false
+  },
+  {
+   "id": "q57",
+   "cat": "next",
+   "q": "What is the very next step: which subtask, and what action?",
+   "key": "S-39",
+   "alt": [
+    "add the"
+   ],
+   "stale": [],
+   "old": false
+  }
+ ]
+}

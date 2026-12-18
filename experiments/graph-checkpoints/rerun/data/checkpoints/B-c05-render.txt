@@ -1,0 +1,106 @@
+=== Checkpoint orientation ===
+File: snap/B-c05/.claude-checkpoints-graph/live.json
+Lane: graph
+Cycle: 5
+
+## Goal (locked)
+Here's the job for the next few weeks. Migrate the 'atlas' document search service from Elasticsearch 7 to OpenSearch 2 with a new streaming ingestion pipeline, keep search results identical for customers during the move, and roll it out region by region with no downtime. I'll be around most days.
+
+## Next
+Finish the alias swap script for the 'flag queries that drift above the threshold' work (T-parity-drift-flag). Step in flight for that work: loadSynonyms in deploy/opensearch/values.yaml, happy path written, error branch not written, nothing committed yet. PRs go to atlas-migration (never main), after make lint and make test [ATL-208, T-dual-read-mobile, T-rollback-runbook, T-query-timeout-guard, T-parity-drift-flag]
+
+## Constraints (current rules)
+- R-fridays: No production deploys on Thursdays (user changed the freeze day from Fridays to Thursdays; everything else about the rule stays) = Thursdays (was Fridays)
+- R-branch: All PRs go to the atlas-migration branch, never straight to main = atlas-migration
+- R-latency: p95 search latency must stay under 120ms = 120ms
+- R-bulk-batch: Do not change the bulk batch size yet: Claude proposed adaptive sizing; user said they will think about it (not accepted) = unchanged
+- R-legacy-script: Do not touch scripts/legacy_reindex.sh; another team owns it (user rule, 'from now on') = scripts/legacy_reindex.sh
+
+## Settings (current values)
+- S-fetch-size consumer fetch size = 40MB (was 18MB); why: user changed it from 18MB to 40MB because Noor's benchmark showed 96241 docs/s, too slow
+- S-query-cache query cache size = 38% of heap (was 8% of heap, then 2% of heap); why: Noor's benchmark showed 2505 docs/s, too slow (changed by Claude from 8% of heap)
+- S-mirror-sample mirror sample rate = 1 in 652 (was 1 in 83); why: Claude changed it from 1 in 83 to 1 in 652 because Noor's benchmark showed 34763 docs/s, too slow
+- S-heap heap size per node = 31GB; why: set by Claude 'for now'; no reason stated
+- S-refresh-interval refresh interval = 17s (was 19s); why: user changed it from 19s to 17s because Noor's benchmark showed 31835 docs/s, too slow
+- S-retry-ceiling retry ceiling = 204s; why: set by Claude 'for now'; no reason stated
+
+## Workstreams and reviewers
+- W-ingest ingestion pipeline: reviewer Priya
+- W-index index mapping and reindex: reviewer Lars
+- W-query query layer: reviewer Keiko
+- W-parity result parity checks: reviewer Noor
+- W-rollout regional rollout: reviewer Ravi
+- W-dash dashboards and alerts: reviewer Ines
+
+## Live work
+- IN_PROGRESS T-dual-read-mobile dual-read window for the mobile app (regional rollout; no ticket id given). Unblocked: user answered per-tenant synonym files are needed and said go ahead. Earlier left off at: translateBool in ingest/bulk.go, happy path written, timeout case not written, nothing committed (not resumed yet this session). T-backpressure-red and ATL-233 wait on this [W-rollout]
+- IN_PROGRESS ATL-223 ATL-223: consume change events from the documents table (ingestion pipeline); its prerequisite 'write the rollback runbook' is done; it was started, was blocked by the scroll-cursor off-by-one, and is unblocked now that the bug is fixed (afe1207) [W-ingest]; after T-rollback-runbook (done)
+- IN_PROGRESS T-parity-drift-flag flag queries that drift above the threshold (result parity checks; no ticket id given); no prerequisites stated; started this session. In flight: loadSynonyms in deploy/opensearch/values.yaml, happy path written, error branch not written, nothing committed yet. Next: finish the alias swap script for this work. ATL-242 waits on it [W-parity]
+- IN_PROGRESS ATL-230 ATL-230: build the shadow traffic mirror (result parity checks); could not start until ATL-208 was done (it is done); started [W-parity]; after ATL-208 (done)
+- BLOCKED T-parity-diff-top10 diff top-10 results per query (result parity checks; no ticket id given); waited on ATL-208 (done); relies on the document id scheme decision; was started, now on hold until the user answers whether the parity mirror can sample enterprise tenants (Q-enterprise-sampling). T-backpressure-red and ATL-242 wait on this [W-parity]; BLOCKED BY Q-enterprise-sampling (Can the parity mirror sample enterprise tenants? (asked by Claude; Claude is holding the 'diff top-10 results per query' work until it is answered)); after ATL-208 (done), D-doc-id
+- BLOCKED T-bulk-batch-writes batch writes to the bulk API (ingestion pipeline; no ticket id given); no prerequisites stated; started this session, now blocked until the missing refresh after bulk (F-missing-refresh, parity/mirror.go:453) is fixed [W-ingest]; BLOCKED BY F-missing-refresh (missing refresh after bulk; blocks 'batch writes to the bulk API' (T-bulk-batch-writes))
+- OPEN T-backpressure-red backpressure when the cluster is red (ingestion pipeline; no ticket id given); depends on 'diff top-10 results per query' (T-parity-diff-top10) and 'dual-read window for the mobile app' (T-dual-read-mobile), neither done yet, so it waits on them [W-ingest]; after T-parity-diff-top10, T-dual-read-mobile
+- OPEN ATL-233 ATL-233: write the new index template (index mapping and reindex); can't start until 'backpressure when the cluster is red' (T-backpressure-red) and 'dual-read window for the mobile app' (T-dual-read-mobile) are done; neither is done, so it waits on them [W-index]; after T-backpressure-red, T-dual-read-mobile
+- OPEN ATL-242 ATL-242: cut over eu-west-1 (regional rollout); can't start until 'flag queries that drift above the threshold' (T-parity-drift-flag) and 'diff top-10 results per query' (T-parity-diff-top10) are done; neither is done, so it waits on them [W-rollout]; after T-parity-drift-flag, T-parity-diff-top10
+
+## Parked or dropped
+- CANCELLED ATL-218 ATL-218: load test the new cluster (dashboards and alerts); relied on the query timeout decision (D-query-timeout). Cancelled: user said to drop it, no longer needed; after D-query-timeout
+
+## Current decisions
+- D-parity-metric Parity metric: NDCG@10 = NDCG@10; why: the spike showed 39839 errors per run with the others
+- D-query-timeout Query timeout: 2s hard timeout = 2s hard timeout; why: the spike showed 10736 errors per run with the others
+- D-doc-id document id scheme = tenant/doc-uuid; why: the spike showed 55899 errors per run with the others
+- D-synonym-storage synonym storage = files on nodes; why: the spike showed 31130 errors per run with the others
+- D-feature-flag feature flag tool = flagd; why: no reason stated (user: 'go with flagd')
+- D-load-test-tool load test tool = k6; why: no reason stated (user: 'go with k6')
+
+## Rejected approaches (do not retry)
+- X-inplace-upgrade In-place upgrade of the ES7 cluster; why: the license change blocks it past 7.10 (user agreed: don't go there)
+- X-redis-cache caching query results in Redis (user agreed: don't go there); why: it breaks read-after-write for edited documents
+- X-one-index one giant index for all tenants (user agreed: don't go there); why: a single noisy tenant would hit everyone's latency
+
+## Open questions to the user
+- Q-es7-readonly May we keep ES7 read-only for a month after cutover? (asked by Claude)
+- Q-enterprise-sampling Can the parity mirror sample enterprise tenants? (asked by Claude; Claude is holding the 'diff top-10 results per query' work until it is answered)
+
+## Answered questions
+- Q-load-tests Can load tests run against staging during work hours? -> only after 8pm
+- Q-delete-latency Should deleted documents disappear within a minute? -> yes, under 60 seconds
+- Q-per-tenant-synonyms Do we need per-tenant synonym files? (Claude is holding the 'dual-read window for the mobile app' work until it is answered) -> yes, per tenant (user: "yes, per tenant. Go ahead.")
+
+## Open bugs
+- F-flaky-test flaky test caused by a fixed seed in the test data (earlier race-in-mirror guess was checked and ruled out)
+- F-missing-refresh missing refresh after bulk; blocks 'batch writes to the bulk API' (T-bulk-batch-writes) at parity/mirror.go:453
+
+## Fixed bugs
+- F-dup-rebalance duplicate events after consumer rebalance at ingest/bulk.go:544, fixed in d602537
+- F-429-retry unbounded retry on 429 at ops/dashboards/ingest.json:533, fixed in 2a391e4
+- F-nil-highlight nil pointer on empty highlight at ops/dashboards/ingest.json:520, fixed in 4bc2f81
+- F-analyzer-mismatch analyzer name mismatch on template upload at ops/alerts.yaml:784, fixed in 248ec9f
+- F-scroll-off-by-one off-by-one in the scroll cursor; fixed in afe1207, which unblocked ATL-223 at query/builder.go:278, fixed in afe1207
+
+## Done
+- ATL-208 ATL-208: dedupe events by document version (ingestion pipeline). Done and merged (no commit given). The swapAlias step in index/analyzers.json is finished. [W-ingest]
+- ATL-211 ATL-211: map the legacy keyword fields (index mapping and reindex); waited on ATL-208 (done). Done and merged (no commit given) [W-index]; after ATL-208
+- T-synonym-loader add the synonym file loader (index mapping and reindex; no ticket id given). Done and merged (no commit given); had started after ATL-208 was done; relied on the parity metric decision [W-index]; after ATL-208, D-parity-metric
+- T-rollback-runbook write the rollback runbook (regional rollout; no ticket id given); depended on ATL-208 and the synonym file loader (both done). Done and merged (no commit given). ATL-223 no longer waits on it [W-rollout]; after ATL-208, T-synonym-loader
+- T-query-timeout-guard add the query timeout guard (query layer; no ticket id given); depended on ATL-208 (done). Done and merged (no commit given) [W-query]; after ATL-208
+
+## Notes
+- P-bastian Preference: don't ping Bastian after 6pm (they're on early shifts)
+- P-pr-size Preference: keep PRs under about 400 lines so reviews stay quick
+- E-parity-sample Env: parity sample lives in s3://atlas-parity/samples/ and is refreshed nightly
+- E-staging-creds Env: staging credentials come from vault path secret/atlas/staging, never from the .env file
+- E-dev Env: dev OpenSearch cluster os2-dev at localhost:9200; k8s namespace atlas; Go module github.com/example/atlas; working branch atlas-migration
+- P-commit-prefix Commit messages start with the area in brackets, like [ingest] (user preference)
+- E-integration-tests Integration tests need OPENSEARCH_URL pointing at the kind cluster and run with: go test -tags integration ./...
+- N-429-cause The 429 errors came from the reindex job (checked: the load test was off). Claude's earlier guess that the load test caused them was disproven.
+- N-geo-filter Claude proposed dropping the geo filter since few tenants use it. Not accepted: the user needs to ask product before deciding (pending).
+- P-lint-test Preference (user's words): run make lint and make test before every push
+- E-staging-cluster Env: the new staging cluster is called os2-stg-4228
+- N-parity-drift Parity drift: Claude first guessed it came from the new analyzer (unconfirmed guess). Checked later: the guess was disproven, the analyzer is identical; the drift came from the shard count changing scores.
+- N-second-replica Claude proposed adding a second replica in every region. Not accepted: the user will check the budget first (pending).
+- N-ingest-lag Ingest lag: Claude first guessed it came from GC pauses (unconfirmed guess). Checked later: the guess was disproven, GC is fine; the ingest lag was actually the consumer fetch size.
+- N-rename-ingest Claude proposed renaming the ingest service to atlas-stream. Not accepted: user said 'not sure, park it' (parked).
+
+=== End checkpoint ===

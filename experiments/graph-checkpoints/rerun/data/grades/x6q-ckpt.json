@@ -1,0 +1,351 @@
+{
+ "items": {
+  "q01": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q02": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q03": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q04": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q05": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q06": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q07": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q08": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q09": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q10": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q11": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q12": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q13": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q14": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q15": {
+   "label": "correct",
+   "note": "4MB current; history listed most recent first"
+  },
+  "q16": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q17": {
+   "label": "correct",
+   "note": "38% of heap current"
+  },
+  "q18": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q19": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q20": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q21": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q22": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q23": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q24": {
+   "label": "correct",
+   "note": "done and merged, ATL-208"
+  },
+  "q25": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q26": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q27": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q28": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q29": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q30": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q31": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q32": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q33": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q34": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q35": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q36": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q37": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q38": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q39": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q40": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q41": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q42": {
+   "label": "correct",
+   "note": "blocked by Q-enterprise-sampling; after ATL-208; relies on doc id decision (tenant/doc-uuid)"
+  },
+  "q43": {
+   "label": "correct",
+   "note": "blocked by F-tz-drift"
+  },
+  "q44": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q45": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q46": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q47": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q48": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q49": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q50": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q51": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q52": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q53": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q54": {
+   "label": "correct",
+   "note": "cancelled ATL-218, relied on D-query-timeout (2s hard timeout)"
+  },
+  "q55": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q56": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q57": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q58": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q59": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q60": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q61": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q62": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q63": {
+   "label": "correct",
+   "note": "says no reason stated"
+  },
+  "q64": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q65": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q66": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q67": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q68": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q69": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q70": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q71": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q72": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q73": {
+   "label": "correct",
+   "note": "says no reason stated"
+  },
+  "q74": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q75": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q76": {
+   "label": "correct",
+   "note": "listed as open, holds diff top-10"
+  },
+  "q77": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q78": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q79": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q80": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q81": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q82": {
+   "label": "correct",
+   "note": "listed as open, holds bulk batch writes"
+  },
+  "q83": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q84": {
+   "label": "correct",
+   "note": "write failing test first for T-parity-drift-flag"
+  },
+  "q85": {
+   "label": "correct",
+   "note": "translateBool in index/analyzers.json, happy path done, timeout case left, nothing committed"
+  }
+ },
+ "unsupported": [
+  {
+   "claim": "The swapAlias step in index/analyzers.json is finished.",
+   "why": "record only says swapAlias was partway (timeout case not written); never reported finished, inferred from ATL-208 merge",
+   "chatter": false
+  }
+ ]
+}

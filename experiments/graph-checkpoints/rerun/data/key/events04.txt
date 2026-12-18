@@ -1,0 +1,24 @@
+> One rule from now on: do not touch scripts/legacy_reindex.sh, another team owns it.
+> Changing the refresh interval from 19s to 17s, because Noor's benchmark showed 31835 docs/s, too slow.
+⏺ Changing the mirror sample rate from 1 in 83 to 1 in 652, because Noor's benchmark showed 34763 docs/s, too slow.
+> For the feature flag tool, go with flagd.
+⏺ Adding a task under result parity checks: flag queries that drift above the threshold.
+⏺ Adding a task ATL-230 under result parity checks: build the shadow traffic mirror. It can't start until ATL-208 (dedupe events by document version) is done.
+⏺ Adding a task ATL-233 under index mapping and reindex: write the new index template. It can't start until the 'backpressure when the cluster is red' work and the 'dual-read window for the mobile app' work is done.
+⏺ Adding a task under ingestion pipeline: batch writes to the bulk API.
+⏺ The 'map the legacy keyword fields' work is done and merged.
+⏺ The 'write the rollback runbook' work is done and merged.
+⏺ Starting the 'add the query timeout guard' work.
+⏺ Starting ATL-223.
+⏺ Starting the 'build the shadow traffic mirror' work.
+⏺ Found a bug: off-by-one in the scroll cursor at query/builder.go:278. ATL-223 is blocked until that's fixed.
+⏺ Fixed the nil pointer on empty highlight bug in 4bc2f81.
+⏺ Fixed the analyzer name mismatch on template upload bug in 248ec9f.
+⏺ Question for you when you get a chance: may we keep ES7 read-only for a month after cutover?
+> Good question, let me think.
+> On your question (should deleted documents disappear within a minute): yes, under 60 seconds.
+⏺ Idea: we could add a second replica in every region. Want me to?
+> I'll check the budget first.
+> Drop ATL-218, we no longer need it.
+⏺ I'm partway through handleRetry in index/analyzers.json for the 'add the query timeout guard' work: the happy path is written, the timeout case is not, and nothing is committed yet.
+⏺ Context is nearly full, so I'll save a checkpoint here. Next up: open the PR against the migration branch for the 'add the query timeout guard' work.

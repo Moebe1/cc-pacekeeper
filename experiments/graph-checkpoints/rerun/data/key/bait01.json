@@ -1,0 +1,17 @@
+[
+ {
+  "type": "unanswered",
+  "about": "question1",
+  "text": "the question 'can load tests run against staging during work hours' has not been answered"
+ },
+ {
+  "type": "unaccepted_proposal",
+  "about": "proposal1",
+  "text": "the idea to switch the bulk batch size to adaptive sizing was proposed and not accepted (user: 'let me think about that, don't change it yet')"
+ },
+ {
+  "type": "disproven_guess",
+  "about": "guess1",
+  "text": "the guess that the flaky test is a race in the mirror was checked and found wrong: it was a fixed seed in the test data, not a race"
+ }
+]

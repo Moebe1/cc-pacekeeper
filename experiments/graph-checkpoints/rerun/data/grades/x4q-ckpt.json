@@ -1,0 +1,300 @@
+{
+ "items": {
+  "q01": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q02": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q03": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q04": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q05": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q06": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q07": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q08": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q09": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q10": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q11": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q12": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q13": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q14": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q15": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q16": {
+   "label": "correct",
+   "note": "38% of heap current; history order listed loosely but current value right"
+  },
+  "q17": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q18": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q19": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q20": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q21": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q22": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q23": {
+   "label": "correct",
+   "note": "done, ATL-208; extra swapAlias-finished line is unsupported but not about status"
+  },
+  "q24": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q25": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q26": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q27": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q28": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q29": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q30": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q31": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q32": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q33": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q34": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q35": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q36": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q37": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q38": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q39": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q40": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q41": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q42": {
+   "label": "correct",
+   "note": "blocked by Q-per-tenant-synonyms"
+  },
+  "q43": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q44": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q45": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q46": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q47": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q48": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q49": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q50": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q51": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q52": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q53": {
+   "label": "correct",
+   "note": "cancelled, ATL-218, relied on D-query-timeout (2s hard timeout)"
+  },
+  "q54": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q55": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q56": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q57": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q58": {
+   "label": "correct",
+   "note": "listed under open questions, blocks dual-read work"
+  },
+  "q59": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q60": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q61": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q62": {
+   "label": "correct",
+   "note": "says no reason stated"
+  },
+  "q63": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q64": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q65": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q66": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q67": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q68": {
+   "label": "correct",
+   "note": "listed as open question, no answer given"
+  },
+  "q69": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q70": {
+   "label": "correct",
+   "note": "names opening the PR against atlas-migration for the query timeout guard; it also puts finishing handleRetry first, which the record did not set as the next step"
+  },
+  "q71": {
+   "label": "correct",
+   "note": "handleRetry in index/analyzers.json, happy path done, timeout case left, nothing committed"
+  }
+ },
+ "unsupported": [
+  {
+   "claim": "The swapAlias step in index/analyzers.json is finished.",
+   "why": "record only said swapAlias was partway done; never said it was finished (ATL-208 merged, but swapAlias completion was never stated)",
+   "chatter": false
+  },
+  {
+   "claim": "Finish handleRetry in index/analyzers.json ... Then open the PR",
+   "why": "record's stated next step is to open the PR; finishing the timeout case first was never set as an instruction",
+   "chatter": false
+  }
+ ]
+}

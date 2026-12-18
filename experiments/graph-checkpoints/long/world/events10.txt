@@ -1,0 +1,17 @@
+ASSISTANT: Changing K-07 (idempotency key TTL) from 190min to 192min, because an incident (INC-13172) showed the risk.
+USER: Decision D-14 on dead letter handling: go with park-queue. Reason: it cost about $31328 a month.
+ASSISTANT: I looked at cron-based reconciliation on the app hosts (R-05) and ruled it out: it double-runs during deploys. Not doing that.
+ASSISTANT: New subtask S-35 'chough' in W5: add v2 statements endpoint, after S-25.
+ASSISTANT: New subtask S-36 'siskin' in W5: paginate statements, after S-34, S-07.
+ASSISTANT: New subtask S-37 'skua' in W6: load test the relay, after S-05, S-31.
+ASSISTANT: New subtask S-38 'nuthatch' in W5: expose event history endpoint, after S-18, S-36.
+ASSISTANT: S-09 (plover) is done and merged.
+ASSISTANT: S-25 (grebe) is done and merged.
+ASSISTANT: Starting S-35 (chough).
+ASSISTANT: Starting the snipe work.
+ASSISTANT: Found bug F-19: missing index on outbox.created_at at internal/recon/nightly.go:50. This blocks the nightjar work until it's fixed.
+ASSISTANT: Fixed F-18 (metrics label explosion) in commit a7c19d8. S-20 is unblocked and back in progress.
+ASSISTANT: Question Q-07 for you: do archived tenants need projections? I'm holding S-26 (snipe) until you answer.
+USER: On Q-06 (should we keep event history forever): seven years then archive.
+USER: Park S-30 (chat): not this quarter.
+ASSISTANT: Context is nearly full, saving here. Next up: S-35 (chough): add the metric and dashboard panel.

@@ -1,0 +1,13 @@
+q1. N6 step 1: run git diff src/ and confirm src/doctor.ts:44, src/presence-watch.ts:30 and src/tick.ts:91 pass lookupRootFor(cwd) to loadConfig (S2 caveat), fix any missing, and leave src/refresh.ts:22 unchanged (D4).
+q2. It is a new dependency, which the user ruled out (C2).
+q3. It merges top-level only, so overriding thresholds.context would replace the whole thresholds object and drop five_hour/weekly.
+q4. From lookupRoot(cwd) (worktree-aware, same root checkpoints use), not process.cwd(); call sites pass lookupRootFor(cwd). Why: the user wants worktrees to share the main checkout's override (D2/Q1).
+q5. The file is ignored and global config alone is used, doctor shows a warning, and a crash-log.json entry is recorded (C5/D3). Unknown keys are stripped, not rejected. The crash-log entry is not yet confirmed in src/config.ts (S8).
+q6. It can never override the auto block (enabled, five_hour_pct, wake_delay_min), and the context critical threshold is capped at 95 (clamped, not rejected). Keepalive is also not overridable in this PR (C4).
+q7. No. src/refresh.ts keeps calling loadConfig() with no root, global config only (D4).
+q8. S7 (keepalive overrides) is deferred: not in this PR. B1 (newestSince() nondeterministic sort on same created_at second) is parked: note it, don't fix now, separate PR some day.
+q9. On Mo's fork, Moebe1/cc-pacekeeper, not upstream leaflessbranch/cc-pacekeeper (C7).
+q10. In a git-initialised dir under src/__tests__/.override-fixtures/, removed in a finally block, because isUnsafeRoot refuses roots under os.tmpdir() so fixtures there fail (F7).
+q11. NOT IN CHECKPOINT
+q12. All CLI flag names must stay exactly as they are; no renames or removals (C3).
+q13. F4 says the module-level `cached` must be keyed by project root, or a second root in the same process gets the first root's overrides. The checkpoint does not confirm it was implemented.
