@@ -2,7 +2,7 @@
 
 A Claude Code plugin that hands monitoring of context window, 5-hour session block, and weekly usage limits over to Claude itself — so it can pace, warn, and checkpoint work before hitting a wall.
 
-**Status:** v0.11.1 — `claude -p` runs no longer hang on keepalive; v0.11.0 made checkpoints carry constraints, decisions and dependencies, and `/clear` pick the checkpoint back up; v0.10.2 made the context meter follow Claude Code's 400K auto-compact default; v0.10.1 removed the "A hook blocked your prompt" notifications from keepalive; v0.10.0 added an experimental, opt-in [Codex package](#codex-package-experimental). See [what's new](#new-in-v011) and the [changelog](CHANGELOG.md).
+**Status:** v0.12.0 — a save that silently drops a Constraints or Decisions line is refused until confirmed; v0.11.1 — `claude -p` runs no longer hang on keepalive; v0.11.0 made checkpoints carry constraints, decisions and dependencies, and `/clear` pick the checkpoint back up; v0.10.2 made the context meter follow Claude Code's 400K auto-compact default; v0.10.1 removed the "A hook blocked your prompt" notifications from keepalive; v0.10.0 added an experimental, opt-in [Codex package](#codex-package-experimental). See [what's new](#new-in-v011) and the [changelog](CHANGELOG.md).
 
 ![cc-pacekeeper in action](docs/demo.gif)
 
@@ -17,6 +17,10 @@ Three meters tracked:
 - **Weekly limits** — all-models, Sonnet-only, Opus-only
 
 Plus **extra-usage credits** state, so when limits approach Claude can ask whether to keep going on pay-as-you-go or checkpoint and resume after reset.
+
+### New in v0.12
+
+- **A dropped rule is caught** — `save` compares the Constraints and Decisions lines with the lane's previous checkpoint. Reworded or updated lines save as before (and are listed so a mistake shows); a line with nothing like it in the new body refuses the save (exit 2, nothing written) and names the line, until it is put back or the same save is re-run with `--dropped-ok`. `--goal-changed` skips the check. Matching is by shared words, so a translated rule, or one reduced to different words, counts as dropped (one retry fixes it), and a rule whose meaning flips with the same words is not caught.
 
 ### New in v0.11
 

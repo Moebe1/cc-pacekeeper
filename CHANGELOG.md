@@ -6,6 +6,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.12.0]
+
+### Added
+
+- **Dropped-line check on `save`.** After the goal lock, `save` compares the
+  lane's last checkpoint's Constraints and Decisions lines with the new body.
+  Lines that are the same, reworded or updated (a new value) save as before and
+  are listed briefly after "Saved checkpoint". A line with nothing like it
+  anywhere in the new body (moving between Constraints and Decisions, or
+  carrying it over nearly whole elsewhere, is not a drop) refuses the save:
+  exit 2, nothing written, the previous checkpoint stays active, the first ten
+  lines named. Put them back, or re-run the same save with `--dropped-ok`.
+  `--goal-changed` skips the check; if the goal lock refuses too, both are
+  reported at once. A lane whose last checkpoint has no such sections is
+  unaffected. Matching is by shared words, so a translated rule counts as
+  dropped, and a rule whose meaning flips with the same words is not caught.
+
 ## [0.11.1]
 
 ### Fixed

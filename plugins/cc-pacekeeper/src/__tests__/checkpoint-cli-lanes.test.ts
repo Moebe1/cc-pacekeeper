@@ -575,3 +575,117 @@ describe('resume: the File line names where the file is now', () => {
         expect(fs.existsSync(original)).toBe(false);
     });
 });
+
+describe('save: the foundation check (dropped Constraints and Decisions lines)', () => {
+    const base = (constraints: string, decisions = '- Use postgres', goal = 'Ship the thing.') =>
+        `## Goal\n${goal}\n\n## Constraints\n${constraints}\n\n## Decisions\n${decisions}\n\n## Status\n- step\n`;
+    const RULES = '- Never push to main\n- No prod access\n- Timeout is 30s';
+
+    async function save(body: string, extra: string[] = []): Promise<{ out: string; code: number | undefined }> {
+        process.exitCode = 0;
+        const chunks: string[] = [];
+        const original = process.stdout.write.bind(process.stdout);
+        process.stdout.write = ((c: string) => { chunks.push(String(c)); return true; }) as typeof process.stdout.write;
+        try {
+            const f = path.join(CWD, `body-${Math.random().toString(36).slice(2)}.md`);
+            fs.writeFileSync(f, body);
+            await verbSave(parseArgs(['save', '--name', 'lane', '--body-file', f, ...extra]), CWD, cfg);
+        } finally {
+            process.stdout.write = original;
+        }
+        const code = process.exitCode === 0 ? undefined : process.exitCode as number;
+        process.exitCode = 0;
+        return { out: chunks.join(''), code };
+    }
+    const active = () => listActive(CWD, CHECKPOINT_DIR);
+
+    test('no previous checkpoint: nothing changes', async () => {
+        const { code } = await save(base(RULES));
+        expect(code).toBeUndefined();
+        expect(active()).toHaveLength(1);
+    });
+
+    test('a previous checkpoint without these sections: nothing changes', async () => {
+        await save('## Goal\nShip the thing.\n\n## Status\n- a\n');
+        const { code } = await save(base('- Never push to main'));
+        expect(code).toBeUndefined();
+    });
+
+    test('same text, reworded or updated: saved, changes listed briefly', async () => {
+        await save(base(RULES));
+        const { out, code } = await save(base('- Never push to main\n- No prod access\n- Timeout is 60s'));
+        expect(code).toBeUndefined();
+        expect(out).toContain('Saved checkpoint:');
+        expect(out).toContain('Changed since the last save');
+        expect(out).toContain('[Constraints] Timeout is 30s → Timeout is 60s');
+        expect(active()).toHaveLength(1);
+    });
+
+    test('an unchanged save lists nothing', async () => {
+        await save(base(RULES));
+        const { out } = await save(base(RULES));
+        expect(out).not.toContain('Changed since');
+    });
+
+    test('a dropped line refuses with exit 2, writes nothing and keeps the old checkpoint active', async () => {
+        await save(base(RULES));
+        const before = active()[0]!.path;
+        const { out, code } = await save(base('- Never push to main\n- Timeout is 30s'));
+        expect(code).toBe(2);
+        expect(out).toContain('nothing saved');
+        expect(out).toContain('[Constraints] No prod access');
+        expect(out).toContain('--dropped-ok');
+        expect(out).not.toContain('Saved checkpoint:');
+        expect(active().map(c => c.path)).toEqual([before]);
+        expect(listArchive(CWD, CHECKPOINT_DIR)).toHaveLength(0);
+    });
+
+    test('the same save with --dropped-ok goes through, once', async () => {
+        await save(base(RULES));
+        const body = base('- Never push to main\n- Timeout is 30s');
+        expect((await save(body)).code).toBe(2);
+        const { out, code } = await save(body, ['--dropped-ok']);
+        expect(code).toBeUndefined();
+        expect(out).toContain('Saved checkpoint:');
+        expect(out).toContain('1 dropped line');
+        // and the next plain save compares with the new checkpoint: no refusal
+        expect((await save(body)).code).toBeUndefined();
+    });
+
+    test('--goal-changed means new work and skips the check', async () => {
+        await save(base(RULES));
+        const { code } = await save(base('- Something else', '- Other', 'A new goal.'), ['--goal-changed']);
+        expect(code).toBeUndefined();
+    });
+
+    test('both the goal lock and the check refuse: both are reported at once', async () => {
+        await save(base(RULES));
+        const { out, code } = await save(base('- Never push to main', '- Use postgres', 'A different goal.'));
+        expect(code).toBe(2);
+        expect(out).toContain('Goal differs');
+        expect(out).toContain('[Constraints] No prod access');
+        expect(out).toContain('--goal-changed --dropped-ok');
+        expect(active()).toHaveLength(1);
+    });
+
+    test('many dropped lines: the first ten and a count', async () => {
+        const many = Array.from({ length: 25 }, (_, i) => `- Rule ${i} forbids thing${i} entirely`).join('\n');
+        await save(base(many));
+        const { out, code } = await save(base('- Never push to main'));
+        expect(code).toBe(2);
+        expect(out.match(/\[Constraints\] Rule/g)).toHaveLength(10);
+        expect(out).toContain('and 15 more');
+    });
+
+    test('a very long dropped line is cut', async () => {
+        await save(base(`- ${'word '.repeat(200)}`));
+        const { out } = await save(base('- Never push to main'));
+        expect(Math.max(...out.split('\n').map(l => l.length))).toBeLessThan(260);
+    });
+
+    test('a rule moved between Constraints and Decisions saves normally', async () => {
+        await save(base(RULES, '- Use postgres'));
+        const { code } = await save(base('- No prod access\n- Timeout is 30s\n- Use postgres', '- Never push to main'));
+        expect(code).toBeUndefined();
+    });
+});

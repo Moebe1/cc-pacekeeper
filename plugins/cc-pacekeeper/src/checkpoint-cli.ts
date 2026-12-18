@@ -22,6 +22,7 @@ import {
 import { contextPercent, readContextTokens, resolveSessionWindow } from './ctx-tokens';
 import { readUsageCacheFile } from './vendor/usage-fetch';
 import { projectRootFromTranscript, resolveProjectRoot, transcriptPathForSession, worktreeInfo } from './resolve-root';
+import { safeFoundationDiff } from './foundation-check';
 import { budgetMarkdown } from './checkpoint-view';
 import { archiveHandoff, listHandoffs, writeHandoff } from './agent-budget';
 import { formatDoctorReport, runDoctor } from './doctor';
@@ -69,6 +70,15 @@ function shortGoal(body: string): string {
     if (!m) return '(no goal section)';
     const first = (m[2] ?? '').trim().split('\n')[0] ?? '';
     return first || '(empty goal)';
+}
+
+function cut(s: string, max: number): string {
+    return s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
+}
+
+/** Up to `max` bullet lines, then a count of the rest. */
+function listLines(items: string[], max: number): string[] {
+    return [...items.slice(0, max).map(i => `  - ${i}`), ...(items.length > max ? [`  ... and ${items.length - max} more`] : [])];
 }
 
 function indent(text: string): string {
@@ -192,8 +202,9 @@ export function verbSave(args: Args, cwd: string, cfg: ReturnType<typeof loadCon
         const newGoal = goalSection(body);
         const anchorGoal = anchor ? goalSection(anchor.body) : null;
         const goalChanged = anchorGoal !== null && newGoal !== null && normalizeGoal(anchorGoal) !== normalizeGoal(newGoal);
+        const refusals: string[] = [];
         if (goalChanged && args.flags['goal-changed'] === undefined) {
-            process.stdout.write([
+            refusals.push([
                 `Goal differs from lane "${lane}"'s current goal — nothing saved.`,
                 `Lane goal (${path.basename(anchor!.path)}, ${anchor!.frontmatter.status}):`,
                 indent(anchorGoal!),
@@ -202,6 +213,23 @@ export function verbSave(args: Args, cwd: string, cfg: ReturnType<typeof loadCon
                 'If the user changed the goal this session, re-run with --goal-changed. Otherwise copy the lane goal verbatim into ## Goal and put what changed under ## Status.',
                 ''
             ].join('\n'));
+        }
+
+        // Foundation check: Constraints and Decisions lines the lane's last
+        // checkpoint had must still be there (reworded is fine). --goal-changed
+        // means new work and skips it; an error in the check never blocks a save.
+        const fdiff = anchor && args.flags['goal-changed'] === undefined ? safeFoundationDiff(anchor.body, body) : null;
+        const droppedOk = args.flags['dropped-ok'] !== undefined;
+        if (fdiff && fdiff.dropped.length > 0 && !droppedOk) {
+            refusals.push([
+                `Constraints/Decisions lines from lane "${lane}"'s last checkpoint are missing from this save${refusals.length > 0 ? '' : ' — nothing saved'}:`,
+                ...listLines(fdiff.dropped.map(d => `[${d.section}] ${cut(d.was, 160)}`), 10),
+                `Put them back. If the user dropped them or they no longer apply, re-run the same save with ${refusals.length > 0 ? '--goal-changed --dropped-ok' : '--dropped-ok'}.`,
+                ''
+            ].join('\n'));
+        }
+        if (refusals.length > 0) {
+            process.stdout.write(refusals.join('\n'));
             process.exitCode = 2;
             return;
         }
@@ -226,6 +254,13 @@ export function verbSave(args: Args, cwd: string, cfg: ReturnType<typeof loadCon
             body
         });
         process.stdout.write(`Saved checkpoint: ${written}\n`);
+        if (fdiff && fdiff.changed.length > 0) {
+            process.stdout.write(['Changed since the last save (check each is right):',
+                ...listLines(fdiff.changed.map(c => `[${c.section}] ${cut(c.was, 70)} → ${cut(c.now, 70)}`), 5), ''].join('\n'));
+        }
+        if (fdiff && droppedOk && fdiff.dropped.length > 0) {
+            process.stdout.write(`${fdiff.dropped.length} dropped line(s) confirmed with --dropped-ok.\n`);
+        }
         if (supersededPaths.length > 0) {
             process.stdout.write(`Superseded ${supersededPaths.length} earlier active checkpoint(s) → archive/\n`);
         }
@@ -544,12 +579,14 @@ function verbHelp(): void {
         '',
         'Verbs:',
         '  save [--body <text> | --body-file <path>] [--trigger <kind>] [--name <slug>]',
-        '       [--session-id <id>] [--transcript-path <path>] [--cwd <path>] [--goal-changed]',
+        '       [--session-id <id>] [--transcript-path <path>] [--cwd <path>] [--goal-changed] [--dropped-ok]',
         '       [--wake-at <iso>] [--wake-prompt <text>]',
         '       Write a new active checkpoint in the given lane (default: current',
         '       branch, sanitized). Only prior actives in the SAME lane are',
         '       superseded. Body may also be piped on stdin. If no body is',
-        '       provided, emits a template and exits 2. --wake-at/--wake-prompt',
+        '       provided, emits a template and exits 2. A save that drops a Constraints or',
+        '       Decisions line the lane\'s last checkpoint had is refused (exit 2) until the line',
+        '       is put back or the same save is re-run with --dropped-ok. --wake-at/--wake-prompt',
         '       record when + with what prompt the auto-loop scheduled a wake.',
         '',
         '  resume [name|N] [--session-id <id>] [--worktree]',
