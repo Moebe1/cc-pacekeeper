@@ -32,7 +32,7 @@ describe('applyOps', () => {
         const g = build(START);
         const r = applyOps(g, [
             { op: 'set', id: 'NOPE', set: { status: 'done' } },
-            { op: 'set', id: 'T2', set: { status: 'finished' } },
+            { op: 'set', id: 'T2', set: { status: 'sorta-done' } },
             { op: 'link', from: 'T2', to: 'T9', type: 'depends_on' },
             { op: 'frobnicate' },
             'not an object'
@@ -42,8 +42,10 @@ describe('applyOps', () => {
         expect(g.nodes.find(n => n.id === 'T2')!.status).toBe('in_progress');
     });
 
-    test('ops must be an array', () => {
-        expect(applyOps(emptyGraph(), { op: 'add' }, 1).errors).toEqual(['ops must be a JSON array of edit objects']);
+    test('ops must be an array (a single edit object counts as one)', () => {
+        expect(applyOps(emptyGraph(), 'nope', 1).errors[0]).toStartWith('ops must be a JSON array of edits');
+        const one = applyOps(emptyGraph(), { op: 'add', node: { id: 'GOAL', type: 'goal', text: 'x' } }, 1);
+        expect(one.errors).toEqual([]);
     });
 
     test('the goal is locked unless the user changed it, and then only its text moves', () => {
@@ -227,5 +229,177 @@ describe('budgetMarkdown', () => {
         const body = md(500);
         const joined = pageMarkdown(body, 3000).join('\n');
         for (let i = 0; i < 500; i++) expect(joined).toContain(`- step ${i} done`);
+    });
+});
+
+describe('applyOps reads near-miss edits the way they were meant', () => {
+    test('flat add and set, spelling variants of statuses, types and links', () => {
+        const g = build(START);
+        const r = applyOps(g, [
+            { op: 'add', id: 'B1', type: 'bug', text: 'Upload drops the last part', where: 'src/export/upload.ts:88' },
+            { op: 'set', id: 'T2', status: 'Blocked', blocked_by: 'B1' },
+            { op: 'add', node: { id: 'T3', type: 'subtask', text: 'Retry on 503', status: 'todo', depends_on: ['T2'] } },
+            { op: 'update', id: 'Q1', set: { status: 'resolved', answer: 'finance-exports' } },
+            { op: 'link', from: 'Q1', to: 'T3', type: 'Depends-On' },
+            { op: 'set', id: 'T1', set: { state: 'completed', reason: 'tests pass', value: 3 } }
+        ], 2);
+        expect(r.errors).toEqual([]);
+        const by = (id: string) => r.graph.nodes.find(n => n.id === id)!;
+        expect(by('B1').type).toBe('finding');
+        expect(by('B1').where).toBe('src/export/upload.ts:88');
+        expect(by('T2').status).toBe('blocked');
+        expect(by('T3').type).toBe('task');
+        expect(by('T3').status).toBe('open');
+        expect(by('Q1').status).toBe('answered');
+        expect(by('T1').why).toBe('tests pass');
+        expect(by('T1').value).toBe('3');
+        expect(r.graph.edges).toContainEqual({ from: 'T2', to: 'B1', type: 'blocked_by' });
+        expect(r.graph.edges).toContainEqual({ from: 'T3', to: 'T2', type: 'depends_on' });
+        expect(r.graph.edges).toContainEqual({ from: 'Q1', to: 'T3', type: 'depends_on' });
+    });
+
+    test('"blocks" is stored as the reverse blocked_by link', () => {
+        const g = build(START);
+        const r = applyOps(g, [
+            { op: 'set', id: 'T2', set: { status: 'blocked' } },
+            { op: 'link', from: 'Q1', to: 'T2', type: 'blocks' }
+        ], 2);
+        expect(r.errors).toEqual([]);
+        expect(r.warnings).toEqual([]);
+        expect(r.graph.edges).toContainEqual({ from: 'T2', to: 'Q1', type: 'blocked_by' });
+    });
+
+    test('a link may name an item added later in the same save', () => {
+        const g = build(START);
+        const r = applyOps(g, [
+            { op: 'link', from: 'T4', to: 'T2', type: 'depends_on' },
+            { op: 'next', text: 'Start T4', task: 'T4' },
+            { op: 'add', node: { id: 'T4', type: 'task', text: 'Write the import side' } }
+        ], 2);
+        expect(r.errors).toEqual([]);
+        expect(r.graph.edges).toContainEqual({ from: 'T4', to: 'T2', type: 'depends_on' });
+        expect(r.graph.edges).toContainEqual({ from: 'NEXT', to: 'T4', type: 'relates' });
+    });
+
+    test('a set on a new id with a type and text is an add; without them it is an error with a hint', () => {
+        const g = build(START);
+        const ok = applyOps(g, [{ op: 'set', id: 'R1', set: { type: 'reference', text: 'Finance spec', where: 'docs/finance.md' } }], 2);
+        expect(ok.errors).toEqual([]);
+        expect(ok.graph.nodes.find(n => n.id === 'R1')!.type).toBe('reference');
+        const bad = applyOps(g, [{ op: 'set', id: 'T', set: { status: 'done' } }], 2);
+        expect(bad.errors[0]).toContain('did you mean');
+        expect(bad.errors[0]).toContain('"op":"add"');
+    });
+
+    test('re-sending the same goal is harmless; ids with spaces are read the same in every op', () => {
+        const g = build(START);
+        const r = applyOps(g, [
+            { op: 'add', node: { id: 'GOAL', type: 'goal', text: 'Ship the billing export  for the finance team' } },
+            { op: 'add', node: { id: 'fix upload', type: 'task', text: 'Fix the upload' } },
+            { op: 'set', id: 'fix upload', set: { status: 'in progress' } }
+        ], 2);
+        expect(r.errors).toEqual([]);
+        expect(r.graph.nodes.find(n => n.id === 'fix-upload')!.status).toBe('in_progress');
+    });
+
+    test('unknown fields are reported, not silently dropped', () => {
+        const g = build(START);
+        const r = applyOps(g, [{ op: 'set', id: 'T2', set: { priority: 'high' } }], 2);
+        expect(r.errors).toEqual([]);
+        expect(r.warnings[0]).toContain('"priority"');
+    });
+});
+
+describe('applyOps clears fields a status change makes stale', () => {
+    test('why and unverified move to history on a status change unless restated', () => {
+        const g = build([
+            ...START,
+            { op: 'set', id: 'Q1', set: { why: 'user said not sure yet' } },
+            { op: 'set', id: 'T2', set: { unverified: 'tests not run', why: 'needed for the export' } }
+        ]);
+        const r = applyOps(g, [
+            { op: 'set', id: 'Q1', set: { status: 'answered', answer: 'finance-exports' } },
+            { op: 'set', id: 'T2', set: { status: 'blocked', why: 'needed for the export' } }
+        ], 2);
+        expect(r.errors).toEqual([]);
+        const q = r.graph.nodes.find(n => n.id === 'Q1')!;
+        expect(q.why).toBeUndefined();
+        expect(q.history).toContainEqual({ cycle: 2, field: 'why', from: 'user said not sure yet' });
+        const t = r.graph.nodes.find(n => n.id === 'T2')!;
+        expect(t.why).toBe('needed for the export');
+        expect(t.unverified).toBeUndefined();
+        expect(r.notes[0]).toContain('Q1 why');
+        expect(r.notes[0]).toContain('T2 unverified');
+        expect(showNode(r.graph, 'Q1')).toContain('changed why, it was: user said not sure yet');
+    });
+
+    test('a decision keeps its reason when superseded, and a same-status set clears nothing', () => {
+        const g = build([...START, { op: 'add', node: { id: 'D1', type: 'decision', text: 'Format', value: 'CSV', why: 'finance asked' } }]);
+        const r = applyOps(g, [
+            { op: 'supersede', old: 'D1', node: { id: 'D2', text: 'Format', value: 'Parquet' } },
+            { op: 'set', id: 'T2', set: { status: 'in_progress', where: 'src/export/multipart.ts' } }
+        ], 2);
+        expect(r.errors).toEqual([]);
+        expect(r.graph.nodes.find(n => n.id === 'D1')!.why).toBe('finance asked');
+        expect(r.notes).toEqual([]);
+    });
+
+    test('an unblocked task keeps what blocked it, and the view says so', () => {
+        const g = build([...START,
+            { op: 'add', node: { id: 'F1', type: 'finding', text: 'Off-by-one in the cursor', where: 'q.go:278' } },
+            { op: 'set', id: 'T2', set: { status: 'blocked' } },
+            { op: 'link', from: 'T2', to: 'F1', type: 'blocked_by' }]);
+        const r = applyOps(g, [
+            { op: 'set', id: 'F1', set: { status: 'fixed', value: 'afe1207' } },
+            { op: 'set', id: 'T2', set: { status: 'done' } }
+        ], 2);
+        expect(r.errors).toEqual([]);
+        expect(r.graph.edges.some(e => e.type === 'blocked_by')).toBe(false);
+        const view = renderView(r.graph).text;
+        expect(view).toMatch(/T2 Add the S3 upload.*after T1 \(done\); was blocked by F1/);
+        expect(view).toMatch(/F1 Off-by-one in the cursor \(q\.go:278\), fixed in afe1207; blocked T2 until then/);
+    });
+});
+
+describe('renderView keeps open-work links and shortens closed history first', () => {
+    const big = (): Graph => {
+        const ops: unknown[] = [...START,
+            { op: 'add', node: { id: 'Q2', type: 'question', text: 'Can the mirror sample enterprise tenants?' } },
+            { op: 'add', node: { id: 'T5', type: 'task', text: 'Diff top-10 results per query', status: 'blocked' } },
+            { op: 'link', from: 'T5', to: 'Q2', type: 'blocked_by' },
+            { op: 'add', node: { id: 'T6', type: 'task', text: 'Backpressure when the cluster is red', depends_on: 'T5' } }];
+        for (let i = 0; i < 120; i++) {
+            ops.push({ op: 'add', node: { id: `D${i}`, type: 'task', text: `Finished step ${i} `.repeat(6), status: 'done', unverified: 'commit not shown; check git log '.repeat(3), depends_on: 'T1' } });
+        }
+        for (let i = 0; i < 20; i++) ops.push({ op: 'add', node: { id: `S${i}`, type: 'setting', text: `Setting ${i}`, value: `v${i}` } });
+        return build(ops);
+    };
+
+    test('a question shows the work it blocks, and live tasks show what needs them', () => {
+        const view = renderView(big()).text;
+        expect(view).toMatch(/- Q2 Can the mirror sample enterprise tenants\?; BLOCKS T5 \(Diff top-10 results per query\)/);
+        expect(view).toMatch(/BLOCKED T5 .*BLOCKED BY Q2 .*needed by T6/);
+    });
+
+    test('over budget, Done is shortened (keeping its dependencies) before settings are touched', () => {
+        const g = big();
+        const full = renderView(g).text;
+        const r = renderView(g, Math.floor(full.length * 0.6));
+        expect(r.shortened).toBe(true);
+        expect(r.text.length).toBeLessThanOrEqual(Math.floor(full.length * 0.6));
+        expect(r.notShown).toContain('Done (shortened)');
+        expect(r.text).toContain('## Settings\n- S0 Setting 0 = v0');
+        expect(r.text).toMatch(/- D0 Finished step 0.*\[UNVERIFIED\]; after T1 \(done\)/);
+        expect(r.text).toContain('BLOCKS T5');
+    });
+
+    test('very tight: Done drops to ids, then out, while live work and its links stay', () => {
+        const g = big();
+        const r = renderView(g, 4000);
+        expect(r.text).toContain('BLOCKED BY Q2');
+        expect(r.text).toContain('needed by T6');
+        expect(r.text).toContain('BLOCKS T5');
+        expect(r.notShown.some(s => s.startsWith('Done'))).toBe(true);
+        expect(r.notShown.indexOf(r.notShown.find(s => s.startsWith('Done'))!)).toBeGreaterThanOrEqual(0);
     });
 });

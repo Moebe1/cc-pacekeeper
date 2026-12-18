@@ -21,6 +21,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   refuses the whole save, with numbered reasons, and saves nothing. The goal
   lock applies as before. The first graph save in a markdown lane starts from
   its Goal and says which sections were not carried over.
+  Edits are read leniently where the meaning is plain, so fewer saves are
+  refused: a flat `{"op":"set","id":"T4","status":"done"}`, statuses and link
+  names in other spellings (`in-progress`, `completed`, `depends-on`), common
+  type names (`bug`, `file`, `rule`, `subtask`), numbers as values, links
+  written inside the item (`"depends_on": ["T2"]`, `"blocks": "T7"`), a link to
+  an item added later in the same save, a `blocks` link (stored as the reverse
+  `blocked_by`), the same goal sent again, one edit per line, and a trailing
+  comma. Errors that remain name the problem and show the right shape, and an
+  unknown id gets a "did you mean". Fields that are not recognised are reported
+  instead of being dropped silently.
+  A status change on a task, question, finding or workstream moves its old
+  `why` and `unverified` to history unless the edit sends them again, and the
+  save says which; a task that stops being blocked keeps what blocked it in
+  history, and the view says "was blocked by" on it and "blocked ... until
+  then" on the blocker.
 - **`show`.** `pacekeeper-checkpoint show` prints the lane's current checkpoint
   without archiving it, also after `resume`: bare for the resume view,
   `show <id>` for one item with its links and history, `show --all [--page N]`
@@ -51,6 +66,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   in order, with long Status/Done/Progress/Log sections cut to their newest
   lines. The file keeps everything and `show` reads it. This is about the view
   arriving whole and quickly, not about what the checkpoint records.
+  A graph checkpoint's view always shows the links of open work in full: what
+  each live task waits on, is blocked by and is needed by, and which work each
+  open question or finding blocks. When the rest does not fit, closed history
+  is shortened first (replaced values, done work, fixed findings, answered
+  questions: short lines, then ids only), done work keeps its dependencies when
+  shortened, and sections are left out only once every section is at its
+  shortest, again closed history first.
+- **Checkpoint prompt:** this session's own tool results and command output
+  (a commit in git output, a file read or edited, a test run) count as
+  established and are not marked unverified; only what no tool result showed
+  is. A new "keep every field true" rule asks for a changed item's reason,
+  location and unverified note to be updated in the same edit.
 - **Context meter follows Claude Code's 400K auto default.** Since Claude Code
   2.1.334, sessions on current native-1M models (Fable, Sonnet 5 and later,
   Haiku 5.5, Opus 4.7 and later) compact near 400K by default (about 367K),

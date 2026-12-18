@@ -103,7 +103,7 @@ function buildSavePrompt(cwd: string): void {
         '<rules and limits the user set, in their words; or "none">',
         '',
         '## Status',
-        '<where we are in the plan; bullet list of completed steps; mark anything not checked this session UNVERIFIED: and say how to check it>',
+        '<where we are in the plan; bullet list of completed steps; mark UNVERIFIED: (and how to check it) only what no tool result this session showed>',
         '',
         '## In flight',
         '<the exact step interrupted, with enough detail for fresh-session resume; for each open step, what it depends on or is blocked by>',
@@ -304,13 +304,30 @@ function readOpsArg(args: Args): OpsArg {
     } else {
         return { error: '--ops needs a JSON array and --ops-file needs a path' };
     }
+    const parsed = parseOpsText(raw);
+    if ('error' in parsed) return parsed;
+    const v = parsed.value;
+    if (Array.isArray(v)) return { ops: v };
+    if (v && typeof v === 'object' && Array.isArray((v as { ops?: unknown }).ops)) return { ops: (v as { ops: unknown[] }).ops };
+    if (v && typeof v === 'object' && typeof (v as { op?: unknown }).op === 'string') return { ops: [v] };
+    return { error: 'The ops must be a JSON array of edits (or {"ops": [...]}), e.g. [{"op":"set","id":"T4","set":{"status":"done"}}]' };
+}
+
+/**
+ * Parse the ops text. Strict JSON first; if that fails, two common near-misses
+ * whose meaning is plain: one edit per line (JSON Lines), and a trailing
+ * comma before `]` or `}`. Anything else is reported with the parser's error.
+ */
+export function parseOpsText(raw: string): { value: unknown } | { error: string } {
     try {
-        const v = JSON.parse(raw) as unknown;
-        if (Array.isArray(v)) return { ops: v };
-        if (v && typeof v === 'object' && Array.isArray((v as { ops?: unknown }).ops)) return { ops: (v as { ops: unknown[] }).ops };
-        return { error: 'The ops must be a JSON array of edits (or {"ops": [...]})' };
+        return { value: JSON.parse(raw) as unknown };
     } catch (e) {
-        return { error: `The ops are not valid JSON: ${e instanceof Error ? e.message : String(e)}` };
+        const lines = raw.split(/\r?\n/).map(l => l.trim().replace(/,$/, '')).filter(l => l !== '');
+        if (lines.length > 1 && lines.every(l => l.startsWith('{'))) {
+            try { return { value: lines.map(l => JSON.parse(l) as unknown) }; } catch { /* fall through */ }
+        }
+        try { return { value: JSON.parse(raw.replace(/,(\s*[\]}])/g, '$1')) as unknown }; } catch { /* fall through */ }
+        return { error: `The ops are not valid JSON: ${e instanceof Error ? e.message : String(e)}. Write them as one JSON array, e.g. [{"op":"set","id":"T4","set":{"status":"done"}}]` };
     }
 }
 
@@ -345,6 +362,7 @@ export function buildGraphSave(ops: unknown, anchor: Checkpoint | null, goalChan
     const body = embedGraph(view, res.graph);
     if (res.errors.length === 0) {
         notes.push(`Graph save ${res.graph.cycle}: ${res.graph.nodes.length} items, ${res.graph.edges.length} links; full view ${view.length} characters.`);
+        notes.push(...res.notes);
     }
     return { body, errors: res.errors, warnings: res.warnings, notes, goalChanged: oldGoal !== undefined && newGoal !== undefined && oldGoal !== newGoal };
 }

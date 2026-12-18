@@ -79,34 +79,158 @@ export function emptyGraph(): Graph {
 
 const isStatus = (s: unknown): s is Status => typeof s === 'string' && (STATUSES as readonly string[]).includes(s);
 const isEdgeType = (s: unknown): s is EdgeType => typeof s === 'string' && (EDGE_TYPES as readonly string[]).includes(s);
+
+// ─── Lenient reading of model-written ops ───────────────────────────────────
+// Writers often use a near-miss spelling ("in-progress", "completed", "bug",
+// "blocks") or a flat shape ({"op":"set","id":"T1","status":"done"}). Each
+// refused save costs a retry, so near-misses whose meaning is plain are read
+// as the canonical form. Anything ambiguous is still an error.
+
+/** `In-Progress`, `in progress`, `inProgress` → `in_progress`. */
+function normKey(s: string): string {
+    return s.trim().replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase().replace(/[\s-]+/g, '_');
+}
+
+const TYPE_ALIASES: Record<string, NodeType> = {
+    subtask: 'task', step: 'task', todo: 'task',
+    bug: 'finding', error: 'finding', problem: 'finding', result: 'finding',
+    file: 'reference', doc: 'reference', url: 'reference', link: 'reference', ref: 'reference',
+    rule: 'constraint', requirement: 'constraint', preference: 'constraint',
+    config: 'setting', value: 'setting', parameter: 'setting', param: 'setting',
+    choice: 'decision', rejected_approach: 'rejected', ruled_out: 'rejected', stream: 'workstream'
+};
 function normType(t: unknown): NodeType | null {
-    if (t === 'subtask') return 'task';
-    return typeof t === 'string' && (NODE_TYPES as readonly string[]).includes(t) ? t as NodeType : null;
+    if (typeof t !== 'string') return null;
+    const k = normKey(t);
+    if ((NODE_TYPES as readonly string[]).includes(k)) return k as NodeType;
+    return TYPE_ALIASES[k] ?? null;
 }
-const isId = (s: unknown): s is string => typeof s === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/.test(s);
 
-/** Copy only known string fields: ops are model-written JSON. */
-function pickFields(raw: unknown): { fields: Fields; bad: string | null } {
-    const fields: Fields = {};
-    if (raw === undefined || raw === null) return { fields, bad: null };
-    if (typeof raw !== 'object' || Array.isArray(raw)) return { fields, bad: 'fields must be an object' };
+const STATUS_ALIASES: Record<string, Status> = {
+    todo: 'open', to_do: 'open', pending: 'open', planned: 'open', not_started: 'open', new: 'open',
+    wip: 'in_progress', inprogress: 'in_progress', active: 'in_progress', started: 'in_progress',
+    ongoing: 'in_progress', doing: 'in_progress', in_flight: 'in_progress',
+    complete: 'done', completed: 'done', finished: 'done', merged: 'done',
+    canceled: 'cancelled', dropped: 'cancelled', abandoned: 'cancelled',
+    parked: 'deferred', postponed: 'deferred', on_hold: 'deferred',
+    replaced: 'superseded', answer: 'answered'
+};
+/** A status in any common spelling. `resolved` depends on the item: a
+ *  question is answered, a finding fixed, anything else done. */
+function normStatus(s: string, type: NodeType | undefined): Status | null {
+    const k = normKey(s);
+    if (isStatus(k)) return k;
+    if (k === 'resolved') return type === 'question' ? 'answered' : type === 'finding' ? 'fixed' : 'done';
+    return STATUS_ALIASES[k] ?? null;
+}
+
+type EdgeName = EdgeType | 'blocks';
+const EDGE_ALIASES: Record<string, EdgeName> = {
+    depends: 'depends_on', depends_upon: 'depends_on', requires: 'depends_on', needs: 'depends_on', after: 'depends_on',
+    blocked: 'blocked_by', waits_on: 'blocked_by', waiting_on: 'blocked_by',
+    blocks: 'blocks', blocking: 'blocks',
+    partof: 'part_of', belongs_to: 'part_of',
+    touch: 'touches', affects: 'touches',
+    relates_to: 'relates', related: 'relates', related_to: 'relates',
+    replaces: 'supersedes'
+};
+/** An edge name in any common spelling. `blocks` is the reverse of
+ *  `blocked_by` and is stored as that. */
+function normEdge(t: unknown): EdgeName | null {
+    if (typeof t !== 'string') return null;
+    const k = normKey(t);
+    if (isEdgeType(k)) return k;
+    return EDGE_ALIASES[k] ?? null;
+}
+
+/** Ids: letters, digits and `- _ . : / #`, up to 80. Surrounding space is
+ *  trimmed and inner spaces become `-`, the same way in every op, so a later
+ *  edit with the same spelling finds the item. */
+function normId(s: unknown): string | null {
+    if (typeof s !== 'string' && typeof s !== 'number') return null;
+    const id = String(s).trim().replace(/\s+/g, '-');
+    return /^[A-Za-z0-9][A-Za-z0-9_.:/#-]{0,79}$/.test(id) ? id : null;
+}
+
+const OP_ALIASES: Record<string, string> = {
+    create: 'add', new: 'add', insert: 'add',
+    update: 'set', edit: 'set', change: 'set', modify: 'set',
+    connect: 'link', disconnect: 'unlink',
+    replace: 'supersede', delete: 'remove', set_next: 'next'
+};
+const OPS = ['add', 'set', 'link', 'unlink', 'supersede', 'next', 'remove'] as const;
+
+/** Field names that mean the same as a real field. `title`/`name`/`description`
+ *  count as `text` only when there is no `text`. */
+const FIELD_ALIASES: Record<string, typeof FIELD_KEYS[number]> = {
+    reason: 'why', rationale: 'why', because: 'why',
+    location: 'where', file: 'where', path: 'where', state: 'status'
+};
+const TEXT_ALIASES = ['title', 'name', 'description'];
+/** Keys that belong to the op itself, not the item. */
+const CONTROL_KEYS = new Set(['op', 'id', 'type', 'node', 'set', 'fields', 'old', 'replaces', 'from', 'to', 'task', 'subtask', 'edge', 'rel']);
+
+const EXAMPLES = {
+    add: '{"op":"add","node":{"id":"T4","type":"task","text":"Add retry on 503","status":"open"}}',
+    set: '{"op":"set","id":"T4","set":{"status":"done"}}',
+    link: '{"op":"link","from":"T4","to":"T2","type":"depends_on"}',
+    supersede: '{"op":"supersede","old":"D1","node":{"id":"D2","text":"Upload format","value":"Parquet"}}',
+    next: '{"op":"next","text":"Finish T4","task":"T4"}'
+};
+
+interface PendingLink { from: string; to: string; type: EdgeType }
+interface ReadFields { fields: Fields; links: PendingLink[]; bad: string | null; ignored: string[] }
+
+/**
+ * Read an item's fields from a model-written object. Values may be strings,
+ * numbers or booleans (stored as text). Link keys inside the item
+ * (`"depends_on": ["T2"]`, `"blocks": "T7"`) become links from it.
+ */
+function readFields(raw: unknown, id: string | null, type: NodeType | undefined, skip: ReadonlySet<string> = CONTROL_KEYS): ReadFields {
+    const out: ReadFields = { fields: {}, links: [], bad: null, ignored: [] };
+    if (raw === undefined || raw === null) return out;
+    if (typeof raw !== 'object' || Array.isArray(raw)) return { ...out, bad: 'the item\'s fields must be an object' };
     const r = raw as Record<string, unknown>;
-    for (const k of FIELD_KEYS) {
-        const v = r[k];
-        if (v === undefined || v === null) continue;
-        if (typeof v !== 'string') return { fields, bad: `${k} must be a string` };
-        if (k === 'status' && !isStatus(v)) return { fields, bad: `bad status '${v}' (use one of ${STATUSES.join(', ')})` };
-        (fields as Record<string, string>)[k] = v;
+    const f = out.fields as Record<string, string>;
+    const textAlias = TEXT_ALIASES.find(k => r.text === undefined && r[k] !== undefined);
+    for (const [key, v] of Object.entries(r)) {
+        if (skip.has(key) || v === undefined || v === null) continue;
+        const k0 = normKey(key);
+        const edge = normEdge(key);
+        if (edge && !(FIELD_KEYS as readonly string[]).includes(k0)) {
+            const targets = Array.isArray(v) ? v : [v];
+            for (const t of targets) {
+                const to = normId(t);
+                if (!to) return { ...out, bad: `${key} must be an id or a list of ids` };
+                if (!id) return { ...out, bad: `${key} needs the item's id` };
+                out.links.push(edge === 'blocks' ? { from: to, to: id, type: 'blocked_by' } : { from: id, to, type: edge });
+            }
+            continue;
+        }
+        const k = (FIELD_KEYS as readonly string[]).includes(k0) ? k0 as typeof FIELD_KEYS[number]
+            : FIELD_ALIASES[k0] ?? (key === textAlias ? 'text' : undefined);
+        if (!k) { out.ignored.push(key); continue; }
+        if (typeof v !== 'string' && typeof v !== 'number' && typeof v !== 'boolean') return { ...out, bad: `${key} must be text` };
+        let s = String(v);
+        if (k === 'status') {
+            const st = normStatus(s, type);
+            if (!st) return { ...out, bad: `unknown status '${s}' (use one of ${STATUSES.join(', ')})` };
+            s = st;
+        }
+        if (f[k] === undefined) f[k] = s;
     }
-    return { fields, bad: null };
+    return out;
 }
 
-export interface ApplyResult { graph: Graph; errors: string[]; warnings: string[] }
+export interface ApplyResult { graph: Graph; errors: string[]; warnings: string[]; notes: string[] }
+
+/** Types whose `why` and `unverified` describe their current status. */
+const STATUS_BOUND: ReadonlySet<NodeType> = new Set<NodeType>(['task', 'question', 'finding', 'workstream']);
 
 /**
  * Apply a list of edit ops to a copy of `prev`. The cycle number is stamped on
  * every change. Errors mean the save must be refused (the caller saves
- * nothing); warnings are printed but do not block.
+ * nothing); warnings and notes are printed but do not block.
  *
  * `goalChanged`: the user redirected the work this session, so a `set` on the
  * goal's text is allowed (and its old text kept in history). Otherwise the
@@ -117,18 +241,68 @@ export function applyOps(prev: Graph, ops: unknown, cycle: number, opts: { goalC
     g.cycle = cycle;
     const errors: string[] = [];
     const warnings: string[] = [];
+    const notes: string[] = [];
+    if (ops && typeof ops === 'object' && !Array.isArray(ops)) ops = [ops];
     if (!Array.isArray(ops)) {
-        return { graph: g, errors: ['ops must be a JSON array of edit objects'], warnings };
+        return { graph: g, errors: [`ops must be a JSON array of edits, e.g. [${EXAMPLES.add}]`], warnings, notes };
     }
     const byId = new Map(g.nodes.map(n => [n.id, n] as const));
+    const cleared: string[] = [];
 
-    const setFields = (n: GNode, f: Fields): void => {
+    // Ids this batch creates, so a link may name an item added by a later op.
+    const comingIds = new Set<string>();
+    for (const raw of ops) {
+        if (!raw || typeof raw !== 'object') continue;
+        const o = raw as Record<string, unknown>;
+        const node = o.node && typeof o.node === 'object' ? o.node as Record<string, unknown> : o;
+        const id = normId(node.id ?? o.id);
+        if (id) comingIds.add(id);
+    }
+    const deferred: { where: string; link: PendingLink; op: 'link' | 'unlink' }[] = [];
+
+    const unknownIdHint = (id: string): string => {
+        const near = similarIds(g, id);
+        return near.length ? ` (did you mean ${near.join(', ')}?)` : '';
+    };
+
+    const doLink = (where: string, l: PendingLink, op: 'link' | 'unlink', final: boolean): void => {
+        if (!byId.has(l.from) || !byId.has(l.to)) {
+            const missing = byId.has(l.from) ? l.to : l.from;
+            if (!final && comingIds.has(missing)) { deferred.push({ where, link: l, op }); return; }
+            errors.push(`${where}: ${op} names unknown id ${missing}${unknownIdHint(missing)}; add the item first, e.g. ${EXAMPLES.add}`);
+            return;
+        }
+        if (l.from === l.to) { errors.push(`${where}: an item cannot ${op} to itself`); return; }
+        const has = g.edges.some(e => e.from === l.from && e.to === l.to && e.type === l.type);
+        if (op === 'link' && !has) g.edges.push(l);
+        if (op === 'unlink') {
+            if (!has) warnings.push(`${where}: no ${l.type} link from ${l.from} to ${l.to} to remove`);
+            g.edges = g.edges.filter(e => !(e.from === l.from && e.to === l.to && e.type === l.type));
+        }
+    };
+
+    const setFields = (n: GNode, f: Fields, o: { keepReasons?: boolean } = {}): void => {
+        const before = n.status ?? (STATUS_BOUND.has(n.type) ? 'open' : undefined);
+        const statusChanged = f.status !== undefined && f.status !== before;
         for (const k of TRACKED) {
             const nv = f[k];
             const ov = n[k];
             if (nv !== undefined && ov !== undefined && nv !== ov) n.history.push({ cycle, field: k, from: String(ov) });
         }
         if (n.type === 'goal' && f.text !== undefined && f.text !== n.text) n.history.push({ cycle, field: 'text', from: n.text });
+        // A status change makes the old reason and the old "unverified" note
+        // describe a state the item has left (an answered question still
+        // saying "not sure yet"). Unless this edit restates them, they move to
+        // history, where `show <id>` still prints them.
+        if (statusChanged && !o.keepReasons && STATUS_BOUND.has(n.type)) {
+            for (const k of ['why', 'unverified'] as const) {
+                if (f[k] === undefined && n[k] !== undefined) {
+                    n.history.push({ cycle, field: k, from: n[k]! });
+                    delete n[k];
+                    cleared.push(`${n.id} ${k}`);
+                }
+            }
+        }
         for (const k of FIELD_KEYS) {
             const v = f[k];
             if (v === undefined) continue;
@@ -139,129 +313,177 @@ export function applyOps(prev: Graph, ops: unknown, cycle: number, opts: { goalC
         }
         n.updated = cycle;
         // Blocked work names its blocker; once it is no longer blocked the
-        // edge is stale, so it goes.
+        // link is no longer live, so it goes, and what blocked it is kept in
+        // history ("was blocked by").
         if (f.status !== undefined && f.status !== 'blocked') {
+            for (const e of g.edges.filter(x => x.from === n.id && x.type === 'blocked_by')) {
+                n.history.push({ cycle, field: 'blocked_by', from: e.to });
+            }
             g.edges = g.edges.filter(e => !(e.from === n.id && e.type === 'blocked_by'));
+        }
+        if (n.type === 'question' && f.status === 'answered' && n.answer === undefined) {
+            warnings.push(`${n.id} is answered but has no answer: add "answer" with the user's words`);
         }
     };
 
+    const createNode = (id: string, type: NodeType, fields: Fields): GNode => {
+        const created: GNode = { id, type, text: fields.text ?? '', born: cycle, updated: cycle, history: [] };
+        for (const k of FIELD_KEYS) if (k !== 'text' && fields[k] !== undefined && fields[k] !== '') (created as unknown as Record<string, string>)[k] = fields[k]!;
+        g.nodes.push(created);
+        byId.set(id, created);
+        return created;
+    };
+
+    const sameGoal = (a: string, b: string): boolean => a.replace(/\s+/g, ' ').trim() === b.replace(/\s+/g, ' ').trim();
+
     for (const [i, raw] of ops.entries()) {
         const where = `op ${i + 1}`;
-        if (!raw || typeof raw !== 'object') { errors.push(`${where}: not an object`); continue; }
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { errors.push(`${where}: each edit must be an object, e.g. ${EXAMPLES.add}`); continue; }
         const o = raw as Record<string, unknown>;
-        switch (o.op) {
-            case 'add': {
-                const node = o.node as Record<string, unknown> | undefined;
-                const type = normType(node?.type);
-                if (!node || !isId(node.id) || !type || typeof node.text !== 'string' || node.text.trim() === '') {
-                    errors.push(`${where}: add needs node.id (letters, digits, - _ . :), node.type (${NODE_TYPES.join(', ')}) and node.text`);
-                    break;
-                }
-                const { fields, bad } = pickFields(node);
-                if (bad) { errors.push(`${where}: ${bad}`); break; }
-                const ex = byId.get(node.id);
-                if (ex) {
-                    if (ex.type === 'goal' || type === 'goal') { errors.push(`${where}: the goal is locked; set it with --goal-changed only if the user changed it`); break; }
-                    if (ex.type !== type) { errors.push(`${where}: id ${node.id} already exists as a ${ex.type}`); break; }
-                    setFields(ex, fields);
-                    warnings.push(`${where}: ${node.id} already existed, so this was applied as a set`);
-                    break;
-                }
-                if (type === 'goal' && g.nodes.some(x => x.type === 'goal')) { errors.push(`${where}: the graph already has a goal`); break; }
-                if (type === 'next') { errors.push(`${where}: use the "next" op to set the next step`); break; }
-                const created: GNode = { id: node.id, type, text: fields.text ?? '', born: cycle, updated: cycle, history: [] };
-                for (const k of FIELD_KEYS) if (k !== 'text' && fields[k] !== undefined && fields[k] !== '') (created as unknown as Record<string, string>)[k] = fields[k]!;
-                g.nodes.push(created);
-                byId.set(created.id, created);
-                break;
-            }
+        const opName = typeof o.op === 'string' ? (OP_ALIASES[normKey(o.op)] ?? normKey(o.op)) : '';
+        if (!(OPS as readonly string[]).includes(opName)) {
+            errors.push(`${where}: unknown op ${String(o.op)} (use add, set, link, unlink, supersede, next, remove)`);
+            continue;
+        }
+        const ignored = (r: ReadFields): void => {
+            if (r.ignored.length) warnings.push(`${where}: ignored ${r.ignored.map(k => `"${k}"`).join(', ')} (fields are ${FIELD_KEYS.join(', ')}; links are ${EDGE_TYPES.join(', ')}, blocks)`);
+        };
+        switch (opName) {
+            case 'add':
             case 'set': {
-                const id = o.id;
-                const ex = typeof id === 'string' ? byId.get(id) : undefined;
-                if (!ex) { errors.push(`${where}: set on unknown id ${String(id)}`); break; }
-                const { fields, bad } = pickFields(o.set);
-                if (bad) { errors.push(`${where}: ${bad}`); break; }
-                if (fields.text !== undefined && fields.text.trim() === '') { errors.push(`${where}: text cannot be empty`); break; }
-                if (ex.type === 'goal') {
-                    const onlyText = Object.keys(fields).every(k => k === 'text');
-                    if (!opts.goalChanged || !onlyText) { errors.push(`${where}: the goal is locked; if the user changed it, save with --goal-changed and set only its text`); break; }
+                // Accept the item under "node", "set" or "fields", or flat on the op.
+                const holder = (['node', 'set', 'fields'] as const).map(k => o[k]).find(v => v && typeof v === 'object' && !Array.isArray(v)) as Record<string, unknown> | undefined;
+                const src = holder ?? o;
+                const id = normId(o.id ?? src.id);
+                if (!id) {
+                    errors.push(`${where}: ${opName} needs an id (letters, digits and - _ . : / #), e.g. ${opName === 'add' ? EXAMPLES.add : EXAMPLES.set}`);
+                    break;
                 }
-                setFields(ex, fields);
+                const ex = byId.get(id);
+                const typeRaw = src.type ?? o.type;
+                const type = typeRaw === undefined ? ex?.type : normType(typeRaw);
+                if (typeRaw !== undefined && !type) { errors.push(`${where}: unknown type '${String(typeRaw)}' (use one of ${NODE_TYPES.join(', ')})`); break; }
+                const r = readFields(src, id, type ?? undefined, holder ? new Set(['id', 'type']) : CONTROL_KEYS);
+                if (r.bad) { errors.push(`${where}: ${id}: ${r.bad}`); break; }
+                ignored(r);
+                const fields = r.fields;
+                if (fields.text !== undefined && fields.text.trim() === '') { errors.push(`${where}: ${id}: text cannot be empty`); break; }
+                if (!ex) {
+                    // A set on a new id that carries a type and text is an add.
+                    if (!type || fields.text === undefined) {
+                        errors.push(opName === 'set'
+                            ? `${where}: set on unknown id ${id}${unknownIdHint(id)}; to create it, use ${EXAMPLES.add}`
+                            : `${where}: add of ${id} needs ${!type ? `a type (${NODE_TYPES.join(', ')})` : 'text'}, e.g. ${EXAMPLES.add}`);
+                        break;
+                    }
+                    if (type === 'goal') {
+                        const goal = g.nodes.find(x => x.type === 'goal');
+                        if (goal && sameGoal(goal.text, fields.text)) break; // re-sending the same goal is harmless
+                        if (goal) { errors.push(`${where}: the graph already has a goal (${goal.id}); it is locked, so leave it out of later saves`); break; }
+                    }
+                    if (type === 'next') {
+                        setNext(fields.text, undefined);
+                        break;
+                    }
+                    createNode(id, type, fields);
+                } else {
+                    if (type && ex.type !== type) { errors.push(`${where}: id ${id} already exists as a ${ex.type}; use another id or leave out "type"`); break; }
+                    if (ex.type === 'goal') {
+                        const onlyText = Object.keys(fields).every(k => k === 'text');
+                        if (fields.text === undefined || sameGoal(fields.text, ex.text)) {
+                            if (!onlyText) { errors.push(`${where}: the goal is locked; only its text can change, with --goal-changed`); break; }
+                            break; // nothing changes
+                        }
+                        if (!opts.goalChanged || !onlyText) { errors.push(`${where}: the goal is locked; if the user changed it, save with --goal-changed and set only its text`); break; }
+                    }
+                    setFields(ex, fields);
+                }
+                for (const l of r.links) doLink(where, l, 'link', false);
                 break;
             }
             case 'link':
             case 'unlink': {
-                if (!isEdgeType(o.type)) { errors.push(`${where}: bad edge type ${String(o.type)} (use one of ${EDGE_TYPES.join(', ')})`); break; }
-                const from = o.from as string;
-                const to = o.to as string;
-                if (!byId.has(from) || !byId.has(to)) { errors.push(`${where}: ${o.op} with unknown id ${byId.has(from) ? String(to) : String(from)}`); break; }
-                if (from === to) { errors.push(`${where}: a node cannot ${o.op} to itself`); break; }
-                const has = g.edges.some(e => e.from === from && e.to === to && e.type === o.type);
-                if (o.op === 'link' && !has) g.edges.push({ from, to, type: o.type });
-                if (o.op === 'unlink') {
-                    if (!has) warnings.push(`${where}: no ${o.type} edge from ${from} to ${to} to remove`);
-                    g.edges = g.edges.filter(e => !(e.from === from && e.to === to && e.type === o.type));
-                }
+                const t = normEdge(o.type ?? o.edge ?? o.rel);
+                if (!t) { errors.push(`${where}: unknown link type ${String(o.type ?? o.edge ?? o.rel)} (use one of ${EDGE_TYPES.join(', ')}, or blocks), e.g. ${EXAMPLES.link}`); break; }
+                const from = normId(o.from);
+                const to = normId(o.to);
+                if (!from || !to) { errors.push(`${where}: ${opName} needs "from" and "to" ids, e.g. ${EXAMPLES.link}`); break; }
+                const l: PendingLink = t === 'blocks' ? { from: to, to: from, type: 'blocked_by' } : { from, to, type: t };
+                doLink(where, l, opName as 'link' | 'unlink', false);
                 break;
             }
             case 'supersede': {
-                const old = typeof o.old === 'string' ? byId.get(o.old) : undefined;
-                if (!old) { errors.push(`${where}: supersede of unknown id ${String(o.old)}`); break; }
+                const oldId = normId(o.old ?? o.replaces);
+                const old = oldId ? byId.get(oldId) : undefined;
+                if (!old) { errors.push(`${where}: supersede of unknown id ${String(o.old ?? o.replaces)}${oldId ? unknownIdHint(oldId) : ''}, e.g. ${EXAMPLES.supersede}`); break; }
                 if (old.type === 'goal') { errors.push(`${where}: the goal cannot be superseded; use --goal-changed`); break; }
-                const node = o.node as Record<string, unknown> | undefined;
-                if (!node || !isId(node.id) || typeof node.text !== 'string' || node.text.trim() === '') { errors.push(`${where}: supersede needs node.id and node.text`); break; }
-                if (byId.has(node.id)) { errors.push(`${where}: ${node.id} already exists`); break; }
-                const { fields, bad } = pickFields(node);
-                if (bad) { errors.push(`${where}: ${bad}`); break; }
-                setFields(old, { status: 'superseded' });
-                const created: GNode = { id: node.id, type: old.type, text: fields.text ?? '', status: 'current', born: cycle, updated: cycle, history: [] };
-                for (const k of FIELD_KEYS) if (k !== 'text' && k !== 'status' && fields[k] !== undefined && fields[k] !== '') (created as unknown as Record<string, string>)[k] = fields[k]!;
-                if (fields.status !== undefined) created.status = fields.status;
-                g.nodes.push(created);
-                byId.set(created.id, created);
+                const holder = o.node && typeof o.node === 'object' && !Array.isArray(o.node) ? o.node as Record<string, unknown> : undefined;
+                const src = holder ?? o;
+                const id = normId(src.id);
+                const r = readFields(src, id, old.type, holder ? new Set(['id', 'type']) : CONTROL_KEYS);
+                if (r.bad) { errors.push(`${where}: ${r.bad}`); break; }
+                if (!id || r.fields.text === undefined || r.fields.text.trim() === '') { errors.push(`${where}: supersede needs the new item's id and text, e.g. ${EXAMPLES.supersede}`); break; }
+                if (byId.has(id)) { errors.push(`${where}: ${id} already exists; give the replacement a new id`); break; }
+                ignored(r);
+                setFields(old, { status: 'superseded' }, { keepReasons: true });
+                const created = createNode(id, old.type, { ...r.fields, status: r.fields.status ?? 'current' });
                 g.edges.push({ from: created.id, to: old.id, type: 'supersedes' });
+                for (const l of r.links) doLink(where, l, 'link', false);
                 break;
             }
             case 'next': {
-                if (typeof o.text !== 'string' || o.text.trim() === '') { errors.push(`${where}: next needs text`); break; }
-                const taskId = typeof o.task === 'string' ? o.task : typeof o.subtask === 'string' ? o.subtask : undefined;
-                if (taskId !== undefined && !byId.has(taskId)) { errors.push(`${where}: next names unknown id ${taskId}`); break; }
-                const prevNext = byId.get('NEXT');
-                if (prevNext) {
-                    prevNext.history.push({ cycle, field: 'text', from: prevNext.text });
-                    prevNext.text = o.text;
-                    prevNext.updated = cycle;
-                    g.edges = g.edges.filter(e => e.from !== 'NEXT');
-                } else {
-                    const created: GNode = { id: 'NEXT', type: 'next', text: o.text, born: cycle, updated: cycle, history: [] };
-                    g.nodes.push(created);
-                    byId.set('NEXT', created);
+                const text = [o.text, o.next, o.step].find(v => typeof v === 'string' && v.trim() !== '') as string | undefined;
+                if (!text) { errors.push(`${where}: next needs text, e.g. ${EXAMPLES.next}`); break; }
+                const taskRaw = o.task ?? o.subtask ?? o.id;
+                const taskId = taskRaw === undefined ? undefined : normId(taskRaw);
+                if (taskRaw !== undefined && (!taskId || (!byId.has(taskId) && !comingIds.has(taskId)))) {
+                    errors.push(`${where}: next names unknown id ${String(taskRaw)}${taskId ? unknownIdHint(taskId) : ''}`);
+                    break;
                 }
-                if (taskId !== undefined) g.edges.push({ from: 'NEXT', to: taskId, type: 'relates' });
+                setNext(text, taskId ?? undefined);
                 break;
             }
             case 'remove': {
-                const ex = typeof o.id === 'string' ? byId.get(o.id) : undefined;
-                if (!ex) { errors.push(`${where}: remove of unknown id ${String(o.id)}`); break; }
-                if (!REMOVABLE.has(ex.type)) { errors.push(`${where}: only notes, references and the next step can be removed; close a ${ex.type} with a status instead`); break; }
+                const id = normId(o.id);
+                const ex = id ? byId.get(id) : undefined;
+                if (!ex) { errors.push(`${where}: remove of unknown id ${String(o.id)}${id ? unknownIdHint(id) : ''}`); break; }
+                if (!REMOVABLE.has(ex.type)) { errors.push(`${where}: only notes, references and the next step can be removed; close a ${ex.type} with a status instead, e.g. ${EXAMPLES.set}`); break; }
                 g.nodes = g.nodes.filter(n => n.id !== ex.id);
                 byId.delete(ex.id);
                 g.edges = g.edges.filter(e => e.from !== ex.id && e.to !== ex.id);
                 break;
             }
-            default:
-                errors.push(`${where}: unknown op ${String(o.op)} (use add, set, link, unlink, supersede, next, remove)`);
+        }
+    }
+    for (const d of deferred) doLink(d.where, d.link, d.op, true);
+
+    function setNext(text: string, taskId: string | undefined): void {
+        const prevNext = byId.get('NEXT');
+        if (prevNext) {
+            if (prevNext.text !== text) prevNext.history.push({ cycle, field: 'text', from: prevNext.text });
+            prevNext.text = text;
+            prevNext.updated = cycle;
+            g.edges = g.edges.filter(e => e.from !== 'NEXT');
+        } else {
+            createNode('NEXT', 'next', { text });
+        }
+        if (taskId !== undefined) {
+            const l: PendingLink = { from: 'NEXT', to: taskId, type: 'relates' };
+            if (byId.has(taskId)) g.edges.push(l); else deferred.push({ where: 'next', link: l, op: 'link' });
         }
     }
 
-    if (!g.nodes.some(n => n.type === 'goal')) errors.push('the graph has no goal: the first save in a lane must add one node of type "goal"');
+    if (!g.nodes.some(n => n.type === 'goal')) errors.push(`the graph has no goal: the first save in a lane must add one, e.g. {"op":"add","node":{"id":"GOAL","type":"goal","text":"<the user's request, verbatim>"}}`);
     for (const n of g.nodes) {
         if (n.type === 'task' && n.status === 'blocked' && !g.edges.some(e => e.from === n.id && e.type === 'blocked_by')) {
             warnings.push(`${n.id} is blocked but names no blocker: link it with blocked_by to what blocks it`);
         }
     }
+    if (cleared.length) {
+        notes.push(`Status changed, so these old fields moved to history (send them again if they still hold): ${cleared.join(', ')}`);
+    }
     g.edges = g.edges.filter(e => byId.has(e.from) && byId.has(e.to));
-    return { graph: g, errors, warnings };
+    return { graph: g, errors, warnings, notes };
 }
 
 /** A graph whose only node is the goal, for a lane whose anchor is markdown. */
@@ -271,24 +493,56 @@ export function seedGraphFromGoal(goalText: string): Graph {
 
 // ─── Rendering ───────────────────────────────────────────────────────────────
 
-interface Section { title: string; lines: string[]; compact?: string[] }
+/**
+ * A view section. `levels[0]` is the full text; later levels are shorter
+ * forms used, in order, when the view is over budget. `drop` ranks how early
+ * the section is shortened: lower goes first. Closed history (done work,
+ * fixed findings, answered questions, replaced values) has the lowest ranks,
+ * so it is shortened and then left out before anything about open work.
+ */
+interface Section { title: string; lines: string[]; levels?: string[][]; drop?: number }
 
 const wasOf = (n: GNode, field: string): string => {
     const old = n.history.filter(h => h.field === field).map(h => h.from);
     return old.length ? ` (was ${[...old].reverse().join(', before that ')})` : '';
 };
 
+const short = (s: string, max: number): string => (s.length > max ? s.slice(0, max - 3).trimEnd() + '...' : s);
+
 /**
  * All sections in their print order. The first four are always printed in
- * full; the rest are added in this order while they fit the budget.
+ * full; the rest are added while they fit the budget (see `renderView`).
  */
 function buildSections(g: Graph): { always: Section[]; optional: Section[] } {
     const byId = new Map(g.nodes.map(n => [n.id, n] as const));
     const of = (t: NodeType) => g.nodes.filter(n => n.type === t);
     const out = (e: EdgeType, id: string) => g.edges.filter(x => x.from === id && x.type === e).map(x => x.to);
+    const into = (e: EdgeType, id: string) => g.edges.filter(x => x.to === id && x.type === e).map(x => x.from);
     const why = (n: GNode) => (n.why ? `; why: ${n.why}` : '');
     const at = (n: GNode) => (n.where ? ` (${n.where})` : '');
     const label = (n: GNode) => `${n.id} ${n.text}${n.unverified ? ` [UNVERIFIED: ${n.unverified}]` : ''}`;
+    const shortLabel = (n: GNode, max = 70) => `${n.id} ${short(n.text, max)}${n.unverified ? ' [UNVERIFIED]' : ''}`;
+    const named = (id: string) => {
+        const n = byId.get(id);
+        return n ? `${id} (${short(n.text, 60)})` : id;
+    };
+    const depList = (n: GNode) => out('depends_on', n.id).map(d => (byId.get(d)?.status === 'done' ? `${d} (done)` : d));
+    // What an item blocked before it was cleared: kept in the blocked item's
+    // history when its status moved off blocked.
+    const wasBlocking = new Map<string, string[]>();
+    for (const n of g.nodes) for (const h of n.history) {
+        if (h.field === 'blocked_by') wasBlocking.set(h.from, [...(wasBlocking.get(h.from) ?? []), n.id]);
+    }
+    const wasBlockedBy = (n: GNode) => [...new Set(n.history.filter(h => h.field === 'blocked_by').map(h => h.from))];
+    const blocksNow = (n: GNode) => into('blocked_by', n.id);
+    const blocksText = (n: GNode, names: boolean) => {
+        const b = blocksNow(n);
+        return b.length ? `; BLOCKS ${b.map(x => (names ? named(x) : x)).join(', ')}` : '';
+    };
+    const blockedBefore = (n: GNode) => {
+        const b = wasBlocking.get(n.id) ?? [];
+        return b.length ? `; blocked ${b.join(', ')} until then` : '';
+    };
 
     // The Goal section holds the goal text and nothing else: the Goal lock
     // compares it verbatim with the next save's goal.
@@ -304,13 +558,15 @@ function buildSections(g: Graph): { always: Section[]; optional: Section[] } {
     const tasks = of('task');
     const liveOrder: Status[] = ['in_progress', 'blocked', 'open'];
     const liveLine = (n: GNode): string => {
-        const deps = out('depends_on', n.id).map(d => (byId.get(d)?.status === 'done' ? `${d} (done)` : d));
-        const blk = out('blocked_by', n.id).map(b => `${b}${byId.get(b) ? ` (${byId.get(b)!.text})` : ''}`);
+        const deps = depList(n);
+        const blk = out('blocked_by', n.id).map(named);
         const ws = out('part_of', n.id)[0];
         const touches = out('touches', n.id);
+        const neededBy = into('depends_on', n.id);
         const reopened = n.history.some(h => h.field === 'status' && h.from === 'done');
         return `- ${(n.status ?? 'open').toUpperCase()} ${label(n)}${at(n)}${ws ? ` [${ws}]` : ''}`
             + `${blk.length ? `; BLOCKED BY ${blk.join(', ')}` : ''}${deps.length ? `; after ${deps.join(', ')}` : ''}`
+            + `${neededBy.length ? `; needed by ${neededBy.join(', ')}` : ''}`
             + `${touches.length ? `; touches ${touches.join(', ')}` : ''}${reopened ? '; REOPENED after being done' : ''}${why(n)}`;
     };
     const live: Section = {
@@ -320,9 +576,15 @@ function buildSections(g: Graph): { always: Section[]; optional: Section[] } {
             .map(liveLine)
     };
     const qs = of('question');
-    const openQs: Section = { title: 'Open questions', lines: qs.filter(n => n.status !== 'answered').map(n => `- ${label(n)}`) };
+    // An open question names the work it holds up, so a reader asked about
+    // the question sees the block without looking it up.
+    const openQs: Section = {
+        title: 'Open questions',
+        lines: qs.filter(n => n.status !== 'answered').map(n => `- ${label(n)}${blocksText(n, true)}${why(n)}`)
+    };
 
-    const decisions = of('decision').filter(n => n.status !== 'superseded').map(n => {
+    const decisions = of('decision').filter(n => n.status !== 'superseded');
+    const decisionLine = (n: GNode, compact: boolean): string => {
         const chain: string[] = [];
         let cur = n;
         const seen = new Set<string>([n.id]);
@@ -332,40 +594,91 @@ function buildSections(g: Graph): { always: Section[]; optional: Section[] } {
             if (!pn || seen.has(pn.id)) break;
             seen.add(pn.id);
             cur = pn;
-            chain.push(`${cur.id}: ${cur.value ?? cur.text}`);
+            chain.push(compact ? cur.id : `${cur.id}: ${cur.value ?? cur.text}`);
         }
-        return `- ${label(n)}${n.value ? ` = ${n.value}` : ''}${why(n)}${chain.length ? `; REPLACES ${chain.join(', which replaced ')}` : ''}`;
-    });
+        const head = compact ? shortLabel(n) : label(n);
+        return `- ${head}${n.value ? ` = ${n.value}` : ''}${compact ? '' : why(n)}${chain.length ? `; REPLACES ${chain.join(compact ? ', ' : ', which replaced ')}` : ''}`;
+    };
     const findings = of('finding');
+    const openFindings = findings.filter(n => n.status !== 'fixed');
+    const fixed = findings.filter(n => n.status === 'fixed');
     const done = tasks.filter(n => n.status === 'done');
+    const parked = tasks.filter(n => n.status === 'deferred' || n.status === 'cancelled');
+    const answered = qs.filter(n => n.status === 'answered');
+    const constraints = of('constraint').filter(n => n.status !== 'superseded');
+    const settings = of('setting').filter(n => n.status !== 'superseded');
+    const replaced = g.nodes.filter(n => (n.type === 'constraint' || n.type === 'setting') && n.status === 'superseded');
+    const doneTail = (n: GNode) => {
+        const ws = out('part_of', n.id)[0];
+        const deps = depList(n);
+        const was = wasBlockedBy(n);
+        return `${ws ? ` [${ws}]` : ''}${deps.length ? `; after ${deps.join(', ')}` : ''}${was.length ? `; was blocked by ${was.join(', ')}` : ''}`;
+    };
+    const ids = (title: string, ns: GNode[]) => (ns.length ? [[`${title} (ids only): ${ns.map(n => n.id).join(', ')}`]] : []);
 
     const optional: Section[] = [
-        { title: 'Constraints', lines: of('constraint').filter(n => n.status !== 'superseded').map(n => `- ${label(n)}${n.value ? ` = ${n.value}${wasOf(n, 'value')}` : ''}${why(n)}`) },
-        { title: 'Settings', lines: of('setting').filter(n => n.status !== 'superseded').map(n => `- ${label(n)} = ${n.value ?? '?'}${wasOf(n, 'value')}${why(n)}`) },
-        { title: 'Current decisions', lines: decisions },
-        { title: 'Rejected approaches (do not retry)', lines: of('rejected').map(n => `- ${label(n)}${why(n)}`) },
-        { title: 'Open findings', lines: findings.filter(n => n.status !== 'fixed').map(n => `- ${label(n)}${at(n)}`) },
-        { title: 'Workstreams', lines: of('workstream').map(n => `- ${label(n)}${n.owner ? `: owner ${n.owner}${wasOf(n, 'owner')}` : ''}${n.status ? ` (${n.status})` : ''}`) },
-        { title: 'References', lines: of('reference').map(n => `- ${label(n)}${at(n)}`) },
-        { title: 'Answered questions', lines: qs.filter(n => n.status === 'answered').map(n => `- ${label(n)} -> ${n.answer ?? '?'}${wasOf(n, 'answer')}`) },
-        { title: 'Fixed findings', lines: findings.filter(n => n.status === 'fixed').map(n => `- ${label(n)}${at(n)}${n.value ? `, fixed in ${n.value}` : ''}`) },
         {
-            title: 'Parked or dropped',
-            lines: tasks.filter(n => n.status === 'deferred' || n.status === 'cancelled')
-                .map(n => `- ${n.status!.toUpperCase()} ${label(n)}${why(n)}`)
+            title: 'Constraints', drop: 14,
+            lines: constraints.map(n => `- ${label(n)}${n.value ? ` = ${n.value}${wasOf(n, 'value')}` : ''}${why(n)}`),
+            levels: [constraints.map(n => `- ${label(n)}${n.value ? ` = ${n.value}` : ''}`)]
         },
         {
-            title: 'Done',
-            lines: done.map(n => `- ${label(n)}${out('part_of', n.id)[0] ? ` [${out('part_of', n.id)[0]}]` : ''}`),
-            compact: done.length ? [`Done (ids only): ${done.map(n => n.id).join(', ')}`] : []
+            title: 'Settings', drop: 13,
+            lines: settings.map(n => `- ${label(n)} = ${n.value ?? '?'}${wasOf(n, 'value')}${why(n)}`),
+            levels: [settings.map(n => `- ${shortLabel(n)} = ${n.value ?? '?'}`)]
         },
-        { title: 'Notes', lines: of('note').map(n => `- ${label(n)}`) },
+        { title: 'Current decisions', drop: 12, lines: decisions.map(n => decisionLine(n, false)), levels: [decisions.map(n => decisionLine(n, true))] },
         {
-            title: 'Earlier goals (changed by the user)',
+            title: 'Open findings', drop: 11,
+            lines: openFindings.map(n => `- ${label(n)}${at(n)}${blocksText(n, true)}${why(n)}`),
+            levels: [openFindings.map(n => `- ${shortLabel(n)}${at(n)}${blocksText(n, false)}`)]
+        },
+        {
+            title: 'Rejected approaches (do not retry)', drop: 10,
+            lines: of('rejected').map(n => `- ${label(n)}${why(n)}`),
+            levels: [of('rejected').map(n => `- ${shortLabel(n)}${n.why ? `; why: ${short(n.why, 80)}` : ''}`)]
+        },
+        {
+            title: 'Workstreams', drop: 7,
+            lines: of('workstream').map(n => `- ${label(n)}${n.owner ? `: owner ${n.owner}${wasOf(n, 'owner')}` : ''}${n.status ? ` (${n.status})` : ''}`),
+            levels: [of('workstream').map(n => `- ${shortLabel(n, 50)}${n.owner ? `: owner ${n.owner}` : ''}`)]
+        },
+        {
+            title: 'References', drop: 9,
+            lines: of('reference').map(n => `- ${label(n)}${at(n)}`),
+            levels: [of('reference').map(n => `- ${shortLabel(n, 60)}${at(n)}`)]
+        },
+        {
+            title: 'Answered questions', drop: 4,
+            lines: answered.map(n => `- ${label(n)} -> ${n.answer ?? '?'}${wasOf(n, 'answer')}${blockedBefore(n)}`),
+            levels: [answered.map(n => `- ${shortLabel(n, 60)} -> ${short(n.answer ?? '?', 160)}${blockedBefore(n)}`), ...ids('Answered questions', answered)]
+        },
+        {
+            title: 'Fixed findings', drop: 3,
+            lines: fixed.map(n => `- ${label(n)}${at(n)}${n.value ? `, fixed in ${n.value}` : ''}${blockedBefore(n)}`),
+            levels: [fixed.map(n => `- ${shortLabel(n, 60)}${at(n)}${n.value ? `, fixed in ${n.value}` : ''}${blockedBefore(n)}`), ...ids('Fixed findings', fixed)]
+        },
+        {
+            title: 'Parked or dropped', drop: 5,
+            lines: parked.map(n => `- ${n.status!.toUpperCase()} ${label(n)}${why(n)}`),
+            levels: [parked.map(n => `- ${n.status!.toUpperCase()} ${shortLabel(n, 60)}${n.why ? `; why: ${short(n.why, 80)}` : ''}`), ...ids('Parked or dropped', parked)]
+        },
+        {
+            title: 'Done', drop: 2,
+            lines: done.map(n => `- ${label(n)}${doneTail(n)}`),
+            levels: [done.map(n => `- ${shortLabel(n, 60)}${doneTail(n)}`), ...ids('Done', done)]
+        },
+        { title: 'Notes', drop: 6, lines: of('note').map(n => `- ${label(n)}`), levels: [of('note').map(n => `- ${shortLabel(n, 100)}`)] },
+        {
+            title: 'Earlier goals (changed by the user)', drop: 1,
             lines: of('goal').flatMap(n => n.history.filter(h => h.field === 'text').map(h => `- until save ${h.cycle}: ${h.from}`))
         },
         // Superseded constraints and settings: kept for history, shown last.
-        { title: 'Replaced rules and values', lines: g.nodes.filter(n => (n.type === 'constraint' || n.type === 'setting') && n.status === 'superseded').map(n => `- ${label(n)}${n.value ? ` = ${n.value}` : ''}`) }
+        {
+            title: 'Replaced rules and values', drop: 0,
+            lines: replaced.map(n => `- ${label(n)}${n.value ? ` = ${n.value}` : ''}`),
+            levels: ids('Replaced rules and values', replaced)
+        }
     ];
     return { always: [goal, next, live, openQs], optional };
 }
@@ -378,40 +691,63 @@ export interface RenderResult { text: string; shortened: boolean; notShown: stri
 
 /**
  * The markdown view. With a budget (characters), the Goal, Next, Live work and
- * Open questions are always printed in full; then other sections in priority
- * order while they fit; Done falls back to ids only; anything left out is
- * named, with the command that prints it.
+ * Open questions are always printed in full (with the links of open work).
+ * When the rest does not fit, sections are shortened one step at a time,
+ * closed history first (replaced values, done work, fixed findings, answered
+ * questions), and only when every section is at its shortest form are
+ * sections left out, again closed history first. What was shortened or left
+ * out is named, with the command that prints it.
  */
 export function renderView(g: Graph, budget = Infinity): RenderResult {
     const { always, optional } = buildSections(g);
-    const parts: string[] = [];
+    const head: string[] = [];
     for (const s of always) if (s.lines.length || s.title === 'Goal' || s.title === 'Next') {
-        parts.push(sectionText(s, s.lines.length ? s.lines : ['(none recorded)']));
+        head.push(sectionText(s, s.lines.length ? s.lines : ['(none recorded)']));
     }
-    let used = parts.reduce((a, p) => a + p.length + 1, 0);
+    const present = optional.filter(s => s.lines.length);
+    // level per section: 0 = full, k = levels[k-1], -1 = left out.
+    const level = new Map<Section, number>(present.map(s => [s, 0]));
+    const textOf = (s: Section): string => {
+        const l = level.get(s)!;
+        if (l < 0) return '';
+        if (l === 0) return sectionText(s);
+        const alt = s.levels![l - 1]!;
+        // An ids-only form is one line with its own label, no heading.
+        return alt.length === 1 && alt[0]!.includes('(ids only)') ? alt[0]! + '\n' : sectionText(s, alt);
+    };
+    const footerRoom = 320;
+    const size = (): number => {
+        let n = head.reduce((a, p) => a + p.length + 1, 0);
+        let changed = false;
+        for (const s of present) {
+            const t = textOf(s);
+            if (t) n += t.length + 1;
+            if (level.get(s) !== 0) changed = true;
+        }
+        return n + (changed ? footerRoom : 0);
+    };
+    const order = [...present].sort((a, b) => (a.drop ?? 0) - (b.drop ?? 0));
+    const maxLevels = Math.max(0, ...present.map(s => s.levels?.length ?? 0));
+    for (let step = 1; step <= maxLevels && size() > budget; step++) {
+        for (const s of order) {
+            if (size() <= budget) break;
+            if ((s.levels?.length ?? 0) >= step) level.set(s, step);
+        }
+    }
+    for (const s of order) {
+        if (size() <= budget) break;
+        level.set(s, -1);
+    }
+    const parts = [...head];
     const notShown: string[] = [];
-    const footerRoom = 260;
-    for (const s of optional) {
-        if (!s.lines.length) continue;
-        const full = sectionText(s);
-        if (used + full.length + 1 + footerRoom <= budget) {
-            parts.push(full);
-            used += full.length + 1;
-            continue;
-        }
-        if (s.compact && s.compact.length) {
-            const short = s.compact.join('\n') + '\n';
-            if (used + short.length + 1 + footerRoom <= budget) {
-                parts.push(short);
-                used += short.length + 1;
-                notShown.push(`${s.title} details`);
-                continue;
-            }
-        }
-        notShown.push(`${s.title} (${s.lines.length})`);
+    for (const s of present) {
+        const l = level.get(s)!;
+        if (l < 0) { notShown.push(`${s.title} (${s.lines.length})`); continue; }
+        if (l > 0) notShown.push(`${s.title} (shortened)`);
+        parts.push(textOf(s));
     }
     if (notShown.length) {
-        parts.push(`Not shown to keep this view short: ${notShown.join(', ')}. Run \`pacekeeper-checkpoint show --all\` to page through everything, or \`pacekeeper-checkpoint show <id>\` for one item.\n`);
+        parts.push(`Not shown in full to keep this view short: ${notShown.join(', ')}. Run \`pacekeeper-checkpoint show --all\` to page through everything, or \`pacekeeper-checkpoint show <id>\` for one item.\n`);
     }
     return { text: parts.join('\n').trimEnd() + '\n', shortened: notShown.length > 0, notShown };
 }
@@ -519,7 +855,7 @@ function graphShapeError(v: unknown): string | null {
     if (!Array.isArray(g.nodes) || !Array.isArray(g.edges)) return 'graph has no nodes or edges list';
     for (const n of g.nodes as unknown[]) {
         const node = n as Record<string, unknown> | null;
-        if (!node || typeof node.id !== 'string' || typeof node.text !== 'string' || !normType(node.type) || !Array.isArray(node.history)) {
+        if (!node || typeof node.id !== 'string' || typeof node.text !== 'string' || !(NODE_TYPES as readonly unknown[]).includes(node.type) || !Array.isArray(node.history)) {
             return 'graph has a malformed node';
         }
     }
