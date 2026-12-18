@@ -12,6 +12,8 @@ const BASE_A = 'Rejected, do not retry';
 const BASE_B = 'Chosen by the user';
 const A = ['never retry the upload step', 'drop the legacy search index', 'avoid caching results in redis'];
 const B = ['use postgres for storage', 'keep the nightly reindex job', 'run lint before every push'];
+// free-standing paragraph rules with no heading of their own: before any heading, after group A, after group B
+const FREE = ['Use pnpm for installs.', 'Always run the migrations from the CI job.', 'Never ship without a changelog entry.'];
 
 const LABELS: Record<string, (b: string) => string> = {
     'plain, colon': b => `${b}:`,
@@ -60,9 +62,9 @@ function check(labelStyle: string, itemStyle: string, spacing: string, indent: s
     const failures: string[] = [];
     const a = group(labelStyle, BASE_A, A, itemStyle, spacing, indent);
     const b = group(labelStyle, BASE_B, B, itemStyle, spacing, indent);
-    const full = (aLines: string[], bLines: string[]): string => `## Goal\nG\n\n## Constraints\n${aLines.join('\n')}\n\n${bLines.join('\n')}\n\n## Status\n- s\n`;
+    const full = (aLines: string[], bLines: string[], free = FREE): string => `## Goal\nG\n\n## Constraints\n${free[0] ? `${free[0]}\n\n` : ''}${aLines.join('\n')}\n\n${free[1] ? `${free[1]}\n\n` : ''}${bLines.join('\n')}\n\n${free[2] ? `${free[2]}\n\n` : ''}## Status\n- s\n`;
     const prev = full(a.lines, b.lines);
-    const variants: [string, number[], boolean][] = [['one child', [1], false], ['whole group', [0, 1, 2], false], ['whole group and heading', [0, 1, 2], true]];
+    const variants: [string, number[], boolean][] = [['one child', [1], false], ['whole group', [0, 1, 2], false], ['whole group and heading', [0, 1, 2], true], ['the free paragraphs', [], false]];
     for (const [name, del, delLabel] of variants) {
         const gone = new Set(del);
         // rebuild group A without the deleted children, keeping the spacing around the rest
@@ -73,7 +75,7 @@ function check(labelStyle: string, itemStyle: string, spacing: string, indent: s
             if (keepA.length > 1 && SPACING[spacing]!.between) keepA.push('');
             keepA.push(...ls);
         });
-        const next = full(keepA, b.lines);
+        const next = name === 'the free paragraphs' ? full(a.lines, b.lines, ['', '', '']) : full(keepA, b.lines);
         const tag = `${labelStyle} | ${spacing} | ${itemStyle} | ${indent} | ${name}`;
         try {
             const d = foundationDiff(prev, next);
@@ -95,7 +97,12 @@ function check(labelStyle: string, itemStyle: string, spacing: string, indent: s
                 const f = back.filter(x => key(x.text) === key(t));
                 if (f.length !== 1 || f[0]!.label.map(key).join(' › ') !== key(BASE_B)) failures.push(`${tag}: neighbour "${t}" has "${f.map(x => x.label.join())}"`);
             }
-            const extra = d.dropped.filter(x => !A.some(t => key(t) === key(x.was)) && key(x.was) !== key(BASE_A));
+            // with the group's children gone and only its heading left, a paragraph after it is a matter of opinion (see the report)
+            for (const f of name === 'whole group' ? FREE.filter((_, k) => k !== 1) : FREE) {
+                const found = back.filter(x => key(x.text) === key(f));
+                if (found.length !== 1 || found[0]!.label.length > 0) failures.push(`${tag}: free paragraph "${f}" found ${found.length} times, under "${found.map(x => x.label.join(' › ')).join('|')}"`);
+            }
+            const extra = d.dropped.filter(x => !A.some(t => key(t) === key(x.was)) && key(x.was) !== key(BASE_A) && !FREE.some(f => key(f) === key(x.was)));
             if (extra.length > 0) failures.push(`${tag}: unexpected missing lines ${extra.map(x => x.was).join(', ')}`);
         } catch (e) {
             failures.push(`${tag}: threw ${String(e)}`);
@@ -107,11 +114,12 @@ function check(labelStyle: string, itemStyle: string, spacing: string, indent: s
 describe('every heading style, spacing, list style and indentation', () => {
     const combos = Object.keys(LABELS).length * Object.keys(SPACING).length * Object.keys(ITEMS).length * Object.keys(INDENT).length;
 
-    test(`${combos} layouts x 3 deletions: every kept line carries its own heading and no neighbour's`, () => {
+    test(`${combos} layouts x 4 deletions: every kept line carries its own heading and no neighbour's`, () => {
         const failures: string[] = [];
         for (const l of Object.keys(LABELS)) for (const sp of Object.keys(SPACING)) for (const it of Object.keys(ITEMS)) for (const ind of Object.keys(INDENT)) failures.push(...check(l, it, sp, ind));
         if (failures.length > 0) console.log(failures.join('\n'));
         expect(failures).toEqual([]);
         expect(combos).toBe(360);
+        expect(combos * 4).toBe(1440);
     });
 });

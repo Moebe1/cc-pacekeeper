@@ -117,12 +117,15 @@ export function itemsOf(body: string): Item[] {
     let want = false;
     let cur: { text: string[]; raw: string[]; indent: number; label: string[]; prefixed: boolean; para: boolean; last: number } | null = null;
     // Labels in force. One that ends in a colon, is a bullet, a `###` heading or a line in bold or italic is explicit; a plain line that merely
-    // introduces a list is weak and ends at the next plain paragraph. A label governs items at its own indentation and deeper. When the
-    // structure is unclear the nearest plausible heading is attached: one too many is harmless, a missing one can reverse a rule.
-    let stack: { indent: number; text: string; weak: boolean }[] = [];
+    // introduces a list is weak and ends at the next plain paragraph. A label governs items at its own indentation and deeper, and ends at a
+    // free-standing paragraph (after an empty line, at its own indentation or shallower) that follows a list under it: that paragraph is not
+    // under the heading, and a wrong heading can reverse a rule as surely as a missing one. A paragraph before any list item stays under it.
+    let stack: { indent: number; text: string; weak: boolean; list: boolean }[] = [];
+    const eff = (e: { indent: number }): number => Math.max(e.indent, 0);
     const push = (indent: number, text: string, weak: boolean): void => {
-        while (stack.length > 0 && stack[stack.length - 1]!.indent >= indent) stack.pop();
-        stack.push({ indent, text, weak });
+        // a plain introducer never replaces an explicit heading: the list belongs to both
+        while (stack.length > 0 && stack[stack.length - 1]!.indent >= indent && !(weak && !stack[stack.length - 1]!.weak)) stack.pop();
+        stack.push({ indent, text, weak, list: false });
     };
     const listFollows = (i: number): boolean => {
         for (let j = i + 1; j < lines.length; j++) if (lines[j]!.trim() !== '') return kinds[j] === 't' && BULLET.test(lines[j]!);
@@ -137,10 +140,12 @@ export function itemsOf(body: string): Item[] {
         if (cur.para && (explicit || listFollows(cur.last))) push(cur.indent, c, !explicit);
         cur = null;
     };
+    let blank = false;
     lines.forEach((l, i) => {
-        if (kinds[i] === 'f') { flush(); return; }
+        if (kinds[i] === 'f') { flush(); blank = false; return; }
         if (kinds[i] === 'h') {
             flush();
+            blank = false;
             stack = [];
             const name = sectionOf(l.slice(3));
             want = name !== undefined;
@@ -148,18 +153,26 @@ export function itemsOf(body: string): Item[] {
             return;
         }
         if (!want) return;
-        if (l.trim() === '') { flush(); return; }
+        // a list item waits across an empty line: indented text after it can still belong to it
+        if (l.trim() === '') { if (cur && !cur.para) blank = true; else { flush(); blank = true; } return; }
+        const blankBefore = blank;
+        blank = false;
         if (isMarker(l)) { flush(); return; }
         const h = /^(#{3,})\s+(.*)$/.exec(l);
-        if (h) { flush(); push(h[1]!.length - 10, h[2]!.trim(), false); return; }
         const b = BULLET.exec(l);
         const indent = (b ? b[1]! : /^\s*/.exec(l)![0]).length;
         const text = b ? b[2]! : l.trim();
-        if (!b && cur && !(unwrap(text).endsWith(':') && indent <= cur.indent)) { cur.text.push(text); cur.raw.push(l); cur.last = i; return; }
+        if (cur && !cur.para && blankBefore && !h && !b && indent > cur.indent) { cur.raw.push('', l); cur.text.push(text); cur.last = i; return; }
+        if (blankBefore) flush();
+        if (h) { flush(); push(h[1]!.length - 10, h[2]!.trim(), false); return; }
+        // a heading line is complete in itself: the paragraph under it starts a new item, it is not a lazy continuation
+        const headingLine = cur !== null && cur.para && ((t) => unwrap(t) !== t || t.endsWith(':'))(norm(cur.text.join(' ')));
+        if (!b && cur && !headingLine && !(unwrap(text).endsWith(':') && indent <= cur.indent)) { cur.text.push(text); cur.raw.push(l); cur.last = i; return; }
         flush();
+        if (b) for (const e of stack) if (eff(e) <= indent) e.list = true;
         if (b && unwrap(text).endsWith(':')) { push(indent, unwrap(text), false); return; }
-        if (!b) stack = stack.filter(e => !e.weak);
-        while (stack.length > 0 && stack[stack.length - 1]!.indent > indent) stack.pop();
+        if (!b) stack = stack.filter(e => !e.weak && eff(e) <= indent && !(blankBefore && e.list && eff(e) >= indent));
+        else while (stack.length > 0 && stack[stack.length - 1]!.indent > indent) stack.pop();
         const pm = PREFIX.exec(text);
         cur = pm
             ? { text: [text.slice(pm[0].length)], raw: [l], indent, label: [...pm[1]!.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(x => JSON.parse(`"${x[1]}"`) as string), prefixed: true, para: !b, last: i }

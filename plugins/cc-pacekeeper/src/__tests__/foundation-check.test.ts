@@ -320,6 +320,40 @@ describe('labels travel with the line', () => {
             .toEqual([['Rejected approaches', ''], ['a rule one', 'Rejected approaches'], ['A free standing rule about uploads', '']]);
     });
 
+    test('a free-standing paragraph after a heading\'s list, after an empty line at its indentation, ends the group and gets no heading', () => {
+        const items = itemsOf(body('Never do any of these:\n- push to main\n\nUse pnpm for installs.'));
+        expect(items.map(i => [i.text, i.label.join()])).toEqual([['push to main', NEVER], ['Use pnpm for installs.', '']]);
+        // the same for a ### heading and for a bullet label
+        expect(itemsOf('## Decisions\n### Rejected\n- one giant index\n\nUse pnpm for installs.\n').map(i => i.label.join())).toEqual(['Rejected', '']);
+        expect(itemsOf(body(`- ${NEVER}\n  - push to main\n\nUse pnpm for installs.`)).map(i => i.label.join())).toEqual([NEVER, '']);
+        const pnpm = foundationDiff(body(`${NEVER}\n- push to main\n\nUse pnpm for installs.`), body('- other rule here')).dropped.find(d => d.was.startsWith('Use pnpm'))!;
+        expect(pnpm.label).toEqual([]);
+        expect(pnpm.raw).toBe('Use pnpm for installs.');
+    });
+
+    test('a paragraph straight after a heading, before any list item, keeps it, and so do further paragraphs until a list', () => {
+        expect(itemsOf(body('Rules:\nNever do X in production\n\nNever do Y either\n')).map(i => i.label.join())).toEqual(['Rules:', 'Rules:']);
+        // a list that then follows belongs to the heading (and to the paragraph that introduces it)
+        const items = itemsOf(body('Rules:\nNever do X in production\n\n- a rule one\n- a rule two'));
+        expect(items.filter(i => i.text.startsWith('a rule')).map(i => i.label.join(' › '))).toEqual(['Rules: › Never do X in production', 'Rules: › Never do X in production']);
+    });
+
+    test('an unlabelled bullet after an empty line following a labelled list stays in that list', () => {
+        expect(itemsOf(body(`${NEVER}\n- a rule one\n\n- a rule two`)).map(i => i.label.join())).toEqual([NEVER, NEVER]);
+    });
+
+    test('indented text of a list item stays part of the item, also after an empty line', () => {
+        const items = itemsOf(body(`${NEVER}\n- push to main\n  and to release branches\n\n  never with --force\n\nUse pnpm for installs.`));
+        expect(items.map(i => [i.text, i.label.join()])).toEqual([['push to main and to release branches never with --force', NEVER], ['Use pnpm for installs.', '']]);
+    });
+
+    test('nested groups: a paragraph at the outer level ends both; one indented inside an item ends only the groups at that depth or deeper', () => {
+        const nested = '- Rules:\n  - Production:\n    - never edit the live config\n\n';
+        expect(itemsOf(body(`${nested}Use pnpm for installs.`)).map(i => i.label.join(' › '))).toEqual(['Rules: › Production:', '']);
+        expect(itemsOf(body(`${nested}  An aside about the outer rules.`)).map(i => i.label.join(' › '))).toEqual(['Rules: › Production:', 'Rules:']);
+        expect(itemsOf(body(`${nested}      A note under production.`)).map(i => i.label.join(' › '))).toEqual(['Rules: › Production:']);
+    });
+
     test('emphasis: **Rejected:**, **Rejected**:, **Rejected**, _Rejected:_ are labels, and are not items when they end in a colon', () => {
         for (const [line, label, item] of [['**Rejected, do not retry:**', 'Rejected, do not retry:', false], ['**Rejected, do not retry**:', 'Rejected, do not retry:', false], ['_Rejected:_', 'Rejected:', false], ['`Rejected:`', 'Rejected:', false], ['**Rejected**', 'Rejected', true]] as const) {
             const items = itemsOf(body(`${line}\n- a rule one\n- a rule two`));

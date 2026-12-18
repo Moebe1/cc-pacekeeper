@@ -21,7 +21,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   line ending in a colon, a line in bold or italic, a `###` sub-heading, a
   bullet ending in a colon (nested ones add up), or any plain line that
   introduces a list, with or without blank lines between its items; where the
-  layout is unclear the nearest plausible heading is attached. Headings are
+  layout is unclear the nearest plausible heading is attached, except that a
+  free-standing paragraph after a heading's list (after an empty line, at the
+  heading's indentation) is not under it, since a wrong heading can reverse a
+  rule as surely as a missing one. Headings are
   compared by their exact words (case, punctuation and emphasis ignored): the
   same text under a different heading is listed as changed, which can also
   happen for a merely reworded heading, but a reworded heading never makes its
