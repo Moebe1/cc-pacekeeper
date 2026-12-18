@@ -21,6 +21,8 @@ export interface CheckpointFrontmatter {
     discard_reason?: string;
     /** True when this save changed the lane's Goal with --goal-changed (see laneGoalAnchor). */
     goal_changed?: boolean;
+    /** True when this save left out Constraints/Decisions lines on purpose (--dropped-ok). */
+    dropped_ok?: boolean;
     resumed_at?: string;
     resumed_by_session?: string;
     /** ISO time the auto-loop scheduled a wake one-shot for (block reset + wake_delay_min). */

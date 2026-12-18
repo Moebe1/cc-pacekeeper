@@ -10,18 +10,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- **Dropped-line check on `save`.** After the goal lock, `save` compares the
-  lane's last checkpoint's Constraints and Decisions lines with the new body.
-  Lines that are the same, reworded or updated (a new value) save as before and
-  are listed briefly after "Saved checkpoint". A line with nothing like it
-  anywhere in the new body (moving between Constraints and Decisions, or
-  carrying it over nearly whole elsewhere, is not a drop) refuses the save:
-  exit 2, nothing written, the previous checkpoint stays active, the first ten
-  lines named. Put them back, or re-run the same save with `--dropped-ok`.
-  `--goal-changed` skips the check; if the goal lock refuses too, both are
-  reported at once. A lane whose last checkpoint has no such sections is
-  unaffected. Matching is by shared words, so a translated rule counts as
-  dropped, and a rule whose meaning flips with the same words is not caught.
+- **Left-out rules are kept by `save`.** After the goal lock, `save` compares
+  the lane's last checkpoint's Constraints and Decisions lines with the new
+  body. Lines with nothing like them in the Constraints or Decisions of the new
+  body (a rule moved between the two counts as present; words elsewhere in the
+  body do not) are appended word for word to the end of their section under one
+  marker line, a missing section is created, and `none` makes way for them. The
+  save succeeds and prints the kept lines (up to about 3,000 characters, then
+  the file path). Reworded or updated lines, a new value or a flipped negation
+  are saved as written and listed. The kept lines are ordinary rules from then
+  on; the marker is never compared or stacked. To remove one that no longer
+  applies, save again without it and with `--dropped-ok`, which saves the body
+  as written and records `dropped_ok: true` (shown by `list`). `--goal-changed`
+  skips the check. Matching is by shared words, one new line per old line, so
+  a translated or heavily shortened rule is kept again as a redundant line.
 
 ## [0.11.1]
 

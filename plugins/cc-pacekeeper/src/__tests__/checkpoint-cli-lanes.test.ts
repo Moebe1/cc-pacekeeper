@@ -6,6 +6,7 @@ import * as path from 'path';
 
 import { saveCheckpoint, listActive, listArchive, readCheckpoint } from '../checkpoint';
 import { DEFAULT_CONFIG } from '../config';
+import { budgetMarkdown } from '../checkpoint-view';
 import { parseArgs, verbCleanup, verbDiscard, verbList, verbPeek, verbResume, verbSave } from '../checkpoint-cli';
 
 const CLI = path.join(import.meta.dir, '..', 'checkpoint-cli.ts');
@@ -576,10 +577,11 @@ describe('resume: the File line names where the file is now', () => {
     });
 });
 
-describe('save: the foundation check (dropped Constraints and Decisions lines)', () => {
-    const base = (constraints: string, decisions = '- Use postgres', goal = 'Ship the thing.') =>
-        `## Goal\n${goal}\n\n## Constraints\n${constraints}\n\n## Decisions\n${decisions}\n\n## Status\n- step\n`;
+describe('save: the foundation check keeps Constraints and Decisions lines a save left out', () => {
+    const base = (constraints: string, decisions = '- Use postgres', goal = 'Ship the thing.', status = '- step') =>
+        `## Goal\n${goal}\n\n## Constraints\n${constraints}\n\n## Decisions\n${decisions}\n\n## Status\n${status}\n`;
     const RULES = '- Never push to main\n- No prod access\n- Timeout is 30s';
+    const MARKER = '[pacekeeper kept these from the previous save]';
 
     async function save(body: string, extra: string[] = []): Promise<{ out: string; code: number | undefined }> {
         process.exitCode = 0;
@@ -598,94 +600,151 @@ describe('save: the foundation check (dropped Constraints and Decisions lines)',
         return { out: chunks.join(''), code };
     }
     const active = () => listActive(CWD, CHECKPOINT_DIR);
+    const saved = () => active()[0]!;
+    const count = (hay: string, needle: string) => hay.split(needle).length - 1;
 
-    test('no previous checkpoint: nothing changes', async () => {
-        const { code } = await save(base(RULES));
-        expect(code).toBeUndefined();
-        expect(active()).toHaveLength(1);
-    });
-
-    test('a previous checkpoint without these sections: nothing changes', async () => {
+    test('no previous checkpoint, or one without these sections: the body is saved as written', async () => {
         await save('## Goal\nShip the thing.\n\n## Status\n- a\n');
-        const { code } = await save(base('- Never push to main'));
-        expect(code).toBeUndefined();
+        const body = base('- Never push to main');
+        expect((await save(body)).code).toBeUndefined();
+        expect(saved().body).toBe(body.trim());
     });
 
-    test('same text, reworded or updated: saved, changes listed briefly', async () => {
+    test('a missing line is appended word for word under one marker; the save succeeds with exit 0', async () => {
         await save(base(RULES));
-        const { out, code } = await save(base('- Never push to main\n- No prod access\n- Timeout is 60s'));
+        const mine = base('- Never push to main\n- Timeout is 30s');
+        const { out, code } = await save(mine);
         expect(code).toBeUndefined();
         expect(out).toContain('Saved checkpoint:');
-        expect(out).toContain('Changed since the last save');
-        expect(out).toContain('[Constraints] Timeout is 30s → Timeout is 60s');
+        expect(saved().body).toBe(base(`- Never push to main\n- Timeout is 30s\n${MARKER}\n- No prod access`).trim());
+        // Claude's own text is untouched: removing the added part gives back the body as written
+        expect(saved().body.replace(`${MARKER}\n- No prod access\n`, '')).toBe(mine.trim());
         expect(active()).toHaveLength(1);
     });
 
-    test('an unchanged save lists nothing', async () => {
+    test('the output lists the kept lines and says how to remove one', async () => {
         await save(base(RULES));
-        const { out } = await save(base(RULES));
-        expect(out).not.toContain('Changed since');
+        const { out } = await save(base('- Never push to main\n- Timeout is 30s'));
+        expect(out).toContain('Kept 1 line');
+        expect(out).toContain('- No prod access');
+        expect(out).toContain('save again without it and with --dropped-ok');
+        expect(out).not.toContain('nothing saved');
     });
 
-    test('a dropped line refuses with exit 2, writes nothing and keeps the old checkpoint active', async () => {
+    test('a reworded or updated rule is not re-added, and is listed as changed', async () => {
         await save(base(RULES));
-        const before = active()[0]!.path;
-        const { out, code } = await save(base('- Never push to main\n- Timeout is 30s'));
-        expect(code).toBe(2);
-        expect(out).toContain('nothing saved');
-        expect(out).toContain('[Constraints] No prod access');
-        expect(out).toContain('--dropped-ok');
-        expect(out).not.toContain('Saved checkpoint:');
-        expect(active().map(c => c.path)).toEqual([before]);
-        expect(listArchive(CWD, CHECKPOINT_DIR)).toHaveLength(0);
+        const { out } = await save(base('- Never push to main\n- No prod access\n- Timeout is 60s'));
+        expect(saved().body).not.toContain(MARKER);
+        expect(out).toContain('Changed since the last save');
+        expect(out).toContain('Timeout is 30s → Timeout is 60s');
+        expect(out).not.toContain('Kept ');
     });
 
-    test('the same save with --dropped-ok goes through, once', async () => {
+    test('long lines, 350 characters or more, are kept whole and printed whole', async () => {
+        const long = `- ${'Never touch the legacy billing tables, they are read by the nightly reconciliation job; '.repeat(5)}`.trimEnd();
+        expect(long.length).toBeGreaterThan(350);
+        await save(base(`${long}\n- Short rule`));
+        const { out } = await save(base('- Short rule'));
+        expect(saved().body).toContain(long);
+        expect(out).toContain(long);
+    });
+
+    test('more than ten missing lines are all kept; the print stays bounded and points at the file', async () => {
+        const many = Array.from({ length: 40 }, (_, i) => `- Rule ${i} forbids thing${i} entirely, for reasons ${'because '.repeat(8)}`.trimEnd()).join('\n');
+        await save(base(many));
+        const { out } = await save(base('- Never push to main'));
+        for (let i = 0; i < 40; i++) expect(saved().body).toContain(`- Rule ${i} forbids thing${i} entirely`);
+        expect(out).toContain('Kept 40 line');
+        expect(out.length).toBeLessThan(4_500);
+        expect(out).toContain(`more in ${saved().path}`);
+    });
+
+    test('a missing section is created at the end; a section saying none reads sensibly', async () => {
+        await save(base(RULES, '- Use postgres'));
+        await save('## Goal\nShip the thing.\n\n## Decisions\n- Use postgres\n\n## Status\n- s\n');
+        expect(saved().body).toContain(`## Constraints\n${MARKER}\n- Never push to main`);
+        expect(saved().body.trimEnd().endsWith('- Timeout is 30s')).toBe(true);
+        await save(base('none'));
+        const b = saved().body;
+        expect(b).not.toMatch(/\bnone\b/);
+        expect(b).toContain(`## Constraints\n${MARKER}\n- Never push to main`);
+    });
+
+    test('three saves in a row that keep dropping the same line: one copy, one marker', async () => {
         await save(base(RULES));
-        const body = base('- Never push to main\n- Timeout is 30s');
-        expect((await save(body)).code).toBe(2);
-        const { out, code } = await save(body, ['--dropped-ok']);
+        for (let i = 0; i < 3; i++) {
+            await save(base('- Never push to main\n- Timeout is 30s'));
+            expect(count(saved().body, '- No prod access')).toBe(1);
+            expect(count(saved().body, MARKER)).toBe(1);
+        }
+    });
+
+    test('Claude keeps the marker but drops the line: still one marker, one copy', async () => {
+        await save(base(RULES));
+        await save(base('- Never push to main\n- Timeout is 30s'));
+        await save(base(`- Never push to main\n- Timeout is 30s\n${MARKER}`));
+        expect(count(saved().body, MARKER)).toBe(1);
+        expect(count(saved().body, '- No prod access')).toBe(1);
+    });
+
+    test('kept lines are ordinary rules afterwards: a rewrite that keeps them leaves them alone', async () => {
+        await save(base(RULES));
+        await save(base('- Never push to main\n- Timeout is 30s'));
+        const { out } = await save(base('- Never push to main\n- Timeout is 30s\n- No prod access'));
+        expect(count(saved().body, MARKER)).toBe(0);
+        expect(out).not.toContain('Kept ');
+    });
+
+    test('--dropped-ok saves the body as written, leaves a trace, and a withdrawn rule stays gone', async () => {
+        await save(base(RULES));
+        const mine = base('- Never push to main\n- Timeout is 30s');
+        const { out, code } = await save(mine, ['--dropped-ok']);
         expect(code).toBeUndefined();
-        expect(out).toContain('Saved checkpoint:');
-        expect(out).toContain('1 dropped line');
-        // and the next plain save compares with the new checkpoint: no refusal
-        expect((await save(body)).code).toBeUndefined();
+        expect(saved().body).toBe(mine.trim());
+        expect(saved().frontmatter.dropped_ok).toBe(true);
+        expect(out).not.toContain('Kept ');
+        await save(mine);
+        await save(mine);
+        expect(saved().body).toBe(mine.trim());
+        expect(saved().frontmatter.dropped_ok).toBeUndefined();
+        expect(count(saved().body, 'No prod access')).toBe(0);
     });
 
-    test('--goal-changed means new work and skips the check', async () => {
+    test('--dropped-ok with nothing missing leaves no trace', async () => {
         await save(base(RULES));
+        await save(base(RULES), ['--dropped-ok']);
+        expect(saved().frontmatter.dropped_ok).toBeUndefined();
+    });
+
+    test('the goal lock still refuses, and --goal-changed skips the check', async () => {
+        await save(base(RULES));
+        const refused = await save(base('- Never push to main', '- Use postgres', 'A different goal.'));
+        expect(refused.code).toBe(2);
+        expect(refused.out).toContain('Goal differs');
+        expect(refused.out).not.toContain('--dropped-ok');
+        expect(active()).toHaveLength(1);
         const { code } = await save(base('- Something else', '- Other', 'A new goal.'), ['--goal-changed']);
         expect(code).toBeUndefined();
+        expect(saved().body).not.toContain(MARKER);
     });
 
-    test('both the goal lock and the check refuse: both are reported at once', async () => {
-        await save(base(RULES));
-        const { out, code } = await save(base('- Never push to main', '- Use postgres', 'A different goal.'));
-        expect(code).toBe(2);
-        expect(out).toContain('Goal differs');
-        expect(out).toContain('[Constraints] No prod access');
-        expect(out).toContain('--goal-changed --dropped-ok');
-        expect(active()).toHaveLength(1);
+    test('a Decisions section rewritten from the 8,000-character view comes back whole', async () => {
+        const decisions = Array.from({ length: 100 }, (_, i) => `- Decision ${i}: use option ${i} for component ${i} because of constraint number ${i}`).join('\n');
+        await save(base(RULES, decisions, 'Ship the thing.', Array.from({ length: 200 }, (_, i) => `- done step ${i} ${'x'.repeat(40)}`).join('\n')));
+        const view = budgetMarkdown(saved().body, 8_000).text;
+        expect(view.length).toBeLessThanOrEqual(8_000);
+        expect(view).not.toContain('Decision 99');
+        await save(view);
+        for (let i = 0; i < 100; i++) expect(saved().body).toContain(`- Decision ${i}: use option ${i} for component ${i} because of constraint number ${i}`);
+        for (const r of RULES.split('\n')) expect(saved().body).toContain(r);
     });
 
-    test('many dropped lines: the first ten and a count', async () => {
-        const many = Array.from({ length: 25 }, (_, i) => `- Rule ${i} forbids thing${i} entirely`).join('\n');
-        await save(base(many));
-        const { out, code } = await save(base('- Never push to main'));
-        expect(code).toBe(2);
-        expect(out.match(/\[Constraints\] Rule/g)).toHaveLength(10);
-        expect(out).toContain('and 15 more');
-    });
-
-    test('a very long dropped line is cut', async () => {
-        await save(base(`- ${'word '.repeat(200)}`));
-        const { out } = await save(base('- Never push to main'));
-        expect(Math.max(...out.split('\n').map(l => l.length))).toBeLessThan(260);
-    });
-
-    test('a rule moved between Constraints and Decisions saves normally', async () => {
-        await save(base(RULES, '- Use postgres'));
-        const { code } = await save(base('- No prod access\n- Timeout is 30s\n- Use postgres', '- Never push to main'));
-        expect(code).toBeUndefined();
+    test('a kept body far over the resume budget still shows the kept lines in the normal view', async () => {
+        await save(base(RULES, '- Use postgres', 'Ship the thing.', Array.from({ length: 800 }, (_, i) => `- done step ${i} ${'y'.repeat(60)}`).join('\n')));
+        await save(base('- Never push to main\n- Timeout is 30s', '- Use postgres', 'Ship the thing.', Array.from({ length: 800 }, (_, i) => `- done step ${i} ${'y'.repeat(60)}`).join('\n')));
+        expect(saved().body.length).toBeGreaterThan(cfg.checkpoint.resume_budget_chars);
+        const out = captureStdout(() => verbPeek(parseArgs(['peek', 'lane']), CWD, cfg));
+        expect(out).toContain('- No prod access');
+        expect(out).toContain(MARKER);
     });
 });

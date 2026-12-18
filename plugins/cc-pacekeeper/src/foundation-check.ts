@@ -1,28 +1,31 @@
 /**
- * The foundation check: a save that silently drops a rule or a decision is
- * refused until Claude confirms it. Compares the Constraints and Decisions
- * items of the previous checkpoint with the new body.
+ * The foundation check: a save that leaves out a rule or a decision gets it
+ * back. Compares the Constraints and Decisions items of the previous
+ * checkpoint with the new body; items missing from the new body are appended,
+ * word for word, to the end of their section (`keepDropped`), unless the save
+ * says `--dropped-ok`.
  *
  * An item is a bullet (with its wrapped lines) or a paragraph. Matching is by
  * content words (stopwords and plurals removed), measured as the share of the
- * OLD item's words found in a new item:
- *   - at least 0.8 in any new item: kept (verbatim, shortened or merged);
- *   - at least 0.5 in a new item no other old item claimed: changed (a
- *     reworded line or a new value), one new item per old one, best first, so
- *     a surviving look-alike cannot hide a rule that disappeared;
- *   - else, at least 0.8 (and two content words) in a line of any OTHER
- *     section: moved there, kept;
- *   - else dropped.
- * A rule moved between Constraints and Decisions is just a match in the other
- * section's items.
+ * OLD item's words found in a new item of Constraints or Decisions (either:
+ * moving between them is free):
+ *   - identical (ignoring case and punctuation): kept;
+ *   - at least 0.5 in a new item: changed (a reworded line, a new value, a
+ *     flipped negation), listed but not re-added;
+ *   - else missing. Words in other sections do not count: they hid real losses.
+ * Pairing is one to one, best match first, so a surviving look-alike (or a
+ * numbered neighbour) cannot hide a rule that disappeared.
  */
-export interface FoundationLine { section: string; was: string }
+export interface FoundationLine { section: string; was: string; raw: string }
 export interface FoundationDiff {
-    /** Old lines that a new line rewrites or updates: saved, but reported. */
+    /** Old lines that a new line rewrites or updates: saved, but listed. */
     changed: { section: string; was: string; now: string }[];
-    /** Old lines with nothing like them in the new body: the save is refused until confirmed. */
+    /** Old lines with nothing like them in the new body. */
     dropped: FoundationLine[];
 }
+
+/** Marks lines pacekeeper added back; it is not a rule and is never compared. */
+export const KEPT_MARKER = '[pacekeeper kept these from the previous save]';
 
 const SECTIONS = ['Constraints', 'Decisions'];
 const STOP = new Set(('a an the to of in on for and or but is are be was were it its this that with as at by from no not never always must ' +
@@ -51,17 +54,20 @@ const share = (old: Set<string>, now: Set<string>): number =>
 
 const isRule = (t: string): boolean => t !== '' && !/^(none|n\/a|-)\.?$/i.test(t) && !/^<[^>]*>$/.test(t);
 
-interface Item { section: string; text: string }
+interface Item { section: string; text: string; raw: string }
 
-/** Items of the body: those under Constraints/Decisions (`inside`) or everywhere else. */
-function itemsOf(body: string, inside: boolean): Item[] {
+/** Lowercase words only: case and punctuation do not make a change. */
+const keyOf = (s: string): string => (s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).join(' ');
+
+/** Items under Constraints and Decisions. */
+function itemsOf(body: string): Item[] {
     const out: Item[] = [];
     let section = '';
-    let want = !inside; // before the first heading counts as "elsewhere"
+    let want = false;
     let fence = false;
-    let cur: string[] | null = null;
+    let cur: { text: string[]; raw: string[] } | null = null;
     const flush = (): void => {
-        if (cur) { const t = norm(cur.join(' ')); if (isRule(t)) out.push({ section, text: t }); }
+        if (cur) { const t = norm(cur.text.join(' ')); if (isRule(t)) out.push({ section, text: t, raw: cur.raw.join('\n') }); }
         cur = null;
     };
     for (const l of body.split('\n')) {
@@ -71,17 +77,17 @@ function itemsOf(body: string, inside: boolean): Item[] {
         if (h) {
             flush();
             const name = SECTIONS.find(s => new RegExp(`^${s}\\b`, 'i').test(h[1]!.trim()));
-            section = name ?? h[1]!.trim();
-            want = inside ? name !== undefined : name === undefined;
+            want = name !== undefined;
             if (name !== undefined) section = name;
             continue;
         }
         if (!want) continue;
         if (l.trim() === '') { flush(); continue; }
+        if (l.trim() === KEPT_MARKER) { flush(); continue; }
         const b = /^\s*(?:[-*+]|\d+[.)])\s+(.*)$/.exec(l);
-        if (b) { flush(); cur = [b[1]!]; }
-        else if (cur) cur.push(l.trim());
-        else cur = [l.trim()];
+        if (b) { flush(); cur = { text: [b[1]!], raw: [l] }; }
+        else if (cur) { cur.text.push(l.trim()); cur.raw.push(l); }
+        else cur = { text: [l.trim()], raw: [l] };
     }
     flush();
     return out;
@@ -89,48 +95,79 @@ function itemsOf(body: string, inside: boolean): Item[] {
 
 export function foundationDiff(prevBody: string, nextBody: string): FoundationDiff {
     const diff: FoundationDiff = { changed: [], dropped: [] };
-    const prev = itemsOf(prevBody, true);
+    const prev = itemsOf(prevBody);
     if (prev.length === 0) return diff;
-    const next = itemsOf(nextBody, true);
-    const elsewhere = itemsOf(nextBody, false);
+    const next = itemsOf(nextBody);
     const nextW = next.map(n => words(n.text));
-    const claimed = new Set<number>();
-    const pending: number[] = [];
-    // 1. Kept: verbatim, shortened or merged.
+    // One new line stands in for one old line, best match first (identical text first).
+    // A look-alike that survives cannot hide a rule that disappeared; two old
+    // lines merged into one new line leave one of them to be kept as an extra.
+    const pairs: { i: number; j: number; s: number }[] = [];
     prev.forEach((p, i) => {
         const pw = words(p.text);
-        let best = -1, bestScore = 0;
-        nextW.forEach((nw, j) => { const s = next[j]!.text === p.text ? 2 : share(pw, nw); if (s > bestScore) { best = j; bestScore = s; } });
-        if (best >= 0 && bestScore >= 0.8) {
-            claimed.add(best);
-            if (next[best]!.text !== p.text) diff.changed.push({ section: p.section, was: p.text, now: next[best]!.text });
-        } else pending.push(i);
+        nextW.forEach((nw, j) => {
+            const s = keyOf(next[j]!.text) === keyOf(p.text) ? 2 : share(pw, nw);
+            if (s >= 0.5) pairs.push({ i, j, s });
+        });
     });
-    // 2. Changed: a reworded line or a new value, one new line per old one, best first.
-    const pairs: { i: number; j: number; s: number }[] = [];
-    for (const i of pending) {
-        const pw = words(prev[i]!.text);
-        nextW.forEach((nw, j) => { if (!claimed.has(j)) { const s = share(pw, nw); if (s >= 0.5) pairs.push({ i, j, s }); } });
-    }
     pairs.sort((a, b) => b.s - a.s || a.i - b.i);
-    const done = new Set<number>();
-    for (const { i, j } of pairs) {
-        if (done.has(i) || claimed.has(j)) continue;
-        done.add(i); claimed.add(j);
-        diff.changed.push({ section: prev[i]!.section, was: prev[i]!.text, now: next[j]!.text });
+    const matched = new Set<number>();
+    const taken = new Set<number>();
+    for (const { i, j, s } of pairs) {
+        if (matched.has(i) || taken.has(j)) continue;
+        matched.add(i); taken.add(j);
+        if (s < 2) diff.changed.push({ section: prev[i]!.section, was: prev[i]!.text, now: next[j]!.text });
     }
-    // 3. Moved to another section nearly whole, or dropped.
-    const elseW = elsewhere.map(e => words(e.text));
-    for (const i of pending) {
-        if (done.has(i)) continue;
-        const pw = words(prev[i]!.text);
-        if (pw.size >= 2 && elseW.some(ew => share(pw, ew) >= 0.8)) continue;
-        diff.dropped.push({ section: prev[i]!.section, was: prev[i]!.text });
-    }
+    prev.forEach((p, i) => { if (!matched.has(i)) diff.dropped.push({ section: p.section, was: p.text, raw: p.raw }); });
     return diff;
 }
 
 /** foundationDiff that can never block a save: an error means "no opinion". */
 export function safeFoundationDiff(prevBody: string, nextBody: string): FoundationDiff | null {
     try { return foundationDiff(prevBody, nextBody); } catch { return null; }
+}
+
+/**
+ * The body with the missing lines appended, word for word, to the end of their
+ * sections under one marker (a missing section is created at the end of the
+ * body; a section holding only `none` or a placeholder loses those lines so it
+ * reads sensibly). Nothing else in the body is touched.
+ */
+export function keepDropped(body: string, dropped: FoundationLine[]): string {
+    let lines = body.split('\n');
+    for (const section of SECTIONS) {
+        const raws = dropped.filter(d => d.section === section).map(d => d.raw);
+        if (raws.length === 0) continue;
+        const heading = new RegExp(`^## ${section}\\b`, 'i');
+        let fence = false;
+        let h = -1;
+        let end = lines.length;
+        for (let i = 0; i < lines.length; i++) {
+            if (/^\s*(```|~~~)/.test(lines[i]!)) { fence = !fence; continue; }
+            if (fence || !/^## /.test(lines[i]!)) continue;
+            if (h >= 0) { end = i; break; }
+            if (heading.test(lines[i]!)) h = i;
+        }
+        const added = raws.flatMap(r => r.split('\n'));
+        if (h < 0) {
+            while (lines.length > 0 && lines[lines.length - 1]!.trim() === '') lines.pop();
+            lines = [...lines, '', `## ${section}`, KEPT_MARKER, ...added, ''];
+            continue;
+        }
+        let content = lines.slice(h + 1, end);
+        let trail = 0;
+        while (content.length > 0 && content[content.length - 1]!.trim() === '') { content.pop(); trail++; }
+        const hasMarker = content.some(l => l.trim() === KEPT_MARKER);
+        if (!content.some(l => l.trim() !== '' && l.trim() !== KEPT_MARKER && isRule(norm(l.replace(/^\s*(?:[-*+]|\d+[.)])\s+/, ''))))) {
+            content = content.filter(l => l.trim() === KEPT_MARKER);
+        }
+        content = [...content, ...(hasMarker || content.some(l => l.trim() === KEPT_MARKER) ? [] : [KEPT_MARKER]), ...added];
+        lines = [...lines.slice(0, h + 1), ...content, ...Array(end < lines.length ? Math.max(trail, 1) : trail).fill(''), ...lines.slice(end)];
+    }
+    return lines.join('\n');
+}
+
+/** keepDropped that saves Claude's body unchanged if anything goes wrong. */
+export function safeKeepDropped(body: string, dropped: FoundationLine[]): string {
+    try { return keepDropped(body, dropped); } catch { return body; }
 }
