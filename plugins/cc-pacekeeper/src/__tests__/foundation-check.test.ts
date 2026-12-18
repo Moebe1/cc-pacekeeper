@@ -323,12 +323,31 @@ describe('labels travel with the line', () => {
     test('a free-standing paragraph after a heading\'s list, after an empty line at its indentation, ends the group and gets no heading', () => {
         const items = itemsOf(body('Never do any of these:\n- push to main\n\nUse pnpm for installs.'));
         expect(items.map(i => [i.text, i.label.join()])).toEqual([['push to main', NEVER], ['Use pnpm for installs.', '']]);
-        // the same for a ### heading and for a bullet label
-        expect(itemsOf('## Decisions\n### Rejected\n- one giant index\n\nUse pnpm for installs.\n').map(i => i.label.join())).toEqual(['Rejected', '']);
+        // the same for a bullet label
         expect(itemsOf(body(`- ${NEVER}\n  - push to main\n\nUse pnpm for installs.`)).map(i => i.label.join())).toEqual([NEVER, '']);
         const pnpm = foundationDiff(body(`${NEVER}\n- push to main\n\nUse pnpm for installs.`), body('- other rule here')).dropped.find(d => d.was.startsWith('Use pnpm'))!;
         expect(pnpm.label).toEqual([]);
         expect(pnpm.raw).toBe('Use pnpm for installs.');
+    });
+
+    test('a ### heading governs its whole section: lists and paragraphs after it keep it until the next heading of the same or a shallower level (a list after a paragraph has both)', () => {
+        const items = itemsOf('## Decisions\n### Rejected\n- one giant index\n\nUse pnpm for installs.\n\n- an in-place upgrade\n\n### Chosen\n- postgres\n\nA free rule about retries.\n');
+        expect(items.map(i => [i.text, i.label.join(' › ')])).toEqual([
+            ['one giant index', 'Rejected'], ['Use pnpm for installs.', 'Rejected'], ['an in-place upgrade', 'Rejected › Use pnpm for installs.'], ['postgres', 'Chosen'], ['A free rule about retries.', 'Chosen']
+        ]);
+    });
+
+    test('a deeper heading nests under a ### one; plain, bold and bullet labels inside the section nest too and end as before, leaving the ### heading', () => {
+        const items = itemsOf('## Decisions\n### Decisions of the user\n#### Rejected\n- one giant index\n#### Chosen\n- postgres\n\n**Provisional:**\n- heap 31GB\n\nUse pnpm for installs.\n\n- Never:\n  - edit the live config\n\nA closing rule.\n\n### Next section\n- a rule here\n');
+        expect(items.map(i => [i.text, i.label.join(' › ')])).toEqual([
+            ['one giant index', 'Decisions of the user › Rejected'],
+            ['postgres', 'Decisions of the user › Chosen'],
+            ['heap 31GB', 'Decisions of the user › Chosen › Provisional:'],
+            ['Use pnpm for installs.', 'Decisions of the user › Chosen'],
+            ['edit the live config', 'Decisions of the user › Chosen › Never:'],
+            ['A closing rule.', 'Decisions of the user › Chosen'],
+            ['a rule here', 'Next section']
+        ]);
     });
 
     test('a paragraph straight after a heading, before any list item, keeps it, and so do further paragraphs until a list', () => {

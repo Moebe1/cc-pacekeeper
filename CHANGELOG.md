@@ -22,8 +22,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   bullet ending in a colon (nested ones add up), or any plain line that
   introduces a list, with or without blank lines between its items; where the
   layout is unclear the nearest plausible heading is attached, except that a
-  free-standing paragraph after a heading's list (after an empty line, at the
-  heading's indentation) is not under it, since a wrong heading can reverse a
+  free-standing paragraph after a list under a plain, bold, italic or bullet
+  heading (after an empty line, at the heading's indentation) is not under it
+  (a `###` heading governs its whole section, nested under by deeper ones), since a wrong heading can reverse a
   rule as surely as a missing one. Headings are
   compared by their exact words (case, punctuation and emphasis ignored): the
   same text under a different heading is listed as changed, which can also

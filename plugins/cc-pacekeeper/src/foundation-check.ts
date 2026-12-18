@@ -171,7 +171,8 @@ export function itemsOf(body: string): Item[] {
         flush();
         if (b) for (const e of stack) if (eff(e) <= indent) e.list = true;
         if (b && unwrap(text).endsWith(':')) { push(indent, unwrap(text), false); return; }
-        if (!b) stack = stack.filter(e => !e.weak && eff(e) <= indent && !(blankBefore && e.list && eff(e) >= indent));
+        // a `###` heading (negative indent) governs its whole section: no paragraph ends it, only the next heading of the same or a shallower level
+        if (!b) stack = stack.filter(e => e.indent < 0 || (!e.weak && eff(e) <= indent && !(blankBefore && e.list && eff(e) >= indent)));
         else while (stack.length > 0 && stack[stack.length - 1]!.indent > indent) stack.pop();
         const pm = PREFIX.exec(text);
         cur = pm

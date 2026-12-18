@@ -98,9 +98,14 @@ function check(labelStyle: string, itemStyle: string, spacing: string, indent: s
                 if (f.length !== 1 || f[0]!.label.map(key).join(' › ') !== key(BASE_B)) failures.push(`${tag}: neighbour "${t}" has "${f.map(x => x.label.join())}"`);
             }
             // with the group's children gone and only its heading left, a paragraph after it is a matter of opinion (see the report)
-            for (const f of name === 'whole group' ? FREE.filter((_, k) => k !== 1) : FREE) {
+            // free paragraphs have no heading of their own, except after a ### group: a sub-heading governs its whole section
+            const sub = labelStyle === 'sub-heading';
+            const expected = ['', sub && name !== 'whole group and heading' ? BASE_A : '', sub ? BASE_B : ''];
+            for (const [k, f] of FREE.entries()) {
+                if (name === 'whole group' && k === 1 && !sub) continue;
                 const found = back.filter(x => key(x.text) === key(f));
-                if (found.length !== 1 || found[0]!.label.length > 0) failures.push(`${tag}: free paragraph "${f}" found ${found.length} times, under "${found.map(x => x.label.join(' › ')).join('|')}"`);
+                const got = found.map(x => x.label.map(key).join(' › '));
+                if (found.length !== 1 || got[0] !== key(expected[k]!)) failures.push(`${tag}: free paragraph "${f}" found ${found.length} times, under "${got.join('|')}" instead of "${key(expected[k]!)}"`);
             }
             const extra = d.dropped.filter(x => !A.some(t => key(t) === key(x.was)) && key(x.was) !== key(BASE_A) && !FREE.some(f => key(f) === key(x.was)));
             if (extra.length > 0) failures.push(`${tag}: unexpected missing lines ${extra.map(x => x.was).join(', ')}`);
