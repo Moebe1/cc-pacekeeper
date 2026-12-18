@@ -1,0 +1,12 @@
+[
+{"op":"set","id":"W1","set":{"owner":"Amara","why":"user: Noor is off W1; Amara reviews W1 from here on"}},
+{"op":"set","id":"K-13","set":{"value":"2722 events","why":"user: an incident (INC-21799) showed the risk"}},
+{"op":"add","node":{"id":"D-20","type":"decision","text":"backfill batching","value":"by-tenant","why":"user: it cost about $73898 a month","status":"current"}},
+{"op":"add","node":{"id":"R-09","type":"rejected","text":"sidecar relay per pod","why":"relays fight over the same rows"}},
+{"op":"set","id":"S-46","set":{"status":"done","why":"done and merged"}},
+{"op":"set","id":"F-15","set":{"status":"fixed","value":"491357c"}},
+{"op":"set","id":"S-04","set":{"status":"in_progress","why":"F-15 fixed in 491357c; unblocked, back in progress"}},
+{"op":"add","node":{"id":"Q-10","type":"question","text":"can the relay run in more than one region? (no rush)","status":"open"}},
+{"op":"set","id":"S-36","set":{"status":"deferred","why":"user: parked, not this quarter"}},
+{"op":"next","text":"S-39 (tit): finish the migration down step","subtask":"S-39"}
+]

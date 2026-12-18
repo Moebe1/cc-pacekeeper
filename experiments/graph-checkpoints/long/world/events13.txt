@@ -1,0 +1,18 @@
+ASSISTANT: Setting K-13 (snapshot every N events) to 7183 events for now.
+ASSISTANT: Changing K-11 (consumer max in-flight) from 2410 msgs to 6488 msgs, because it cost about $9503 a month.
+USER: Changing K-02 (relay batch size) from 16 rows to 3737 rows, because Keiko measured 37385 errors per hour.
+USER: Changing K-12 (drift alert threshold) from 5673 cents to 9630 cents, because an incident (INC-14062) showed the risk.
+USER: Decision D-18 on schema migration tool: go with atlas. Reason: Lars measured 77850 errors per hour.
+USER: Scrap D-06. For projection rebuild strategy we now use in-place instead of blue-green (D-19), because Priya measured 50177 errors per hour.
+ASSISTANT: I looked at a shared Redis for locks and cache (R-08) and ruled it out: a cache flush would drop locks. Not doing that.
+ASSISTANT: New subtask S-46 'serin' in W2: handle relay crash mid-batch.
+ASSISTANT: New subtask S-47 'buzzard' in W3: speed up cold rebuild, after S-09, S-31.
+ASSISTANT: New subtask S-48 'ouzel' in W3: handle out-of-order events in projections, after S-05, S-02.
+ASSISTANT: the starling work is done and merged.
+ASSISTANT: Starting the wren work.
+ASSISTANT: Starting S-46 (serin).
+ASSISTANT: Found bug F-24: stale cache after leader change at internal/outbox/store.go:72. Logging it; not blocking anything yet.
+ASSISTANT: Fixed F-20 (race between purge and relay) in commit 53c9048.
+ASSISTANT: Fixed F-17 (integer overflow on FX rate) in commit 196ae38. S-33 is unblocked and back in progress.
+USER: On Q-09 (should refunds emit their own event type): yes, RefundIssued.
+ASSISTANT: Context is nearly full, saving here. Next up: S-23 (turnstone): write the failing test first.

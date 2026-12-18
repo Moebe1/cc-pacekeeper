@@ -1,0 +1,2980 @@
+{
+ "version": 2,
+ "cycle": 16,
+ "nodes": [
+  {
+   "id": "G",
+   "type": "goal",
+   "text": "Here's the job. Project Halyard: move the 'ledgerd' payments service from direct writes on the Postgres monolith to an event-sourced design (transactional outbox, event bus, rebuilt read projections, nightly reconciliation), with zero lost or duplicated ledger entries, and roll it out tenant by tenant.",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "W1",
+   "type": "workstream",
+   "text": "ingest",
+   "owner": "Amara",
+   "born": 1,
+   "updated": 14,
+   "history": [
+    {
+     "cycle": 14,
+     "field": "owner",
+     "from": "Noor"
+    }
+   ],
+   "why": "user: Noor is off W1; Amara reviews W1 from here on"
+  },
+  {
+   "id": "W2",
+   "type": "workstream",
+   "text": "outbox",
+   "owner": "Amara",
+   "born": 1,
+   "updated": 16,
+   "history": [
+    {
+     "cycle": 5,
+     "field": "owner",
+     "from": "Tomas"
+    },
+    {
+     "cycle": 16,
+     "field": "owner",
+     "from": "Lars"
+    }
+   ],
+   "why": "user: Lars is off W2; Amara reviews W2 from here on"
+  },
+  {
+   "id": "W3",
+   "type": "workstream",
+   "text": "projections",
+   "owner": "Keiko",
+   "born": 1,
+   "updated": 12,
+   "history": [
+    {
+     "cycle": 9,
+     "field": "owner",
+     "from": "Lars"
+    },
+    {
+     "cycle": 12,
+     "field": "owner",
+     "from": "Noor"
+    }
+   ],
+   "why": "user: Noor is off W3; Keiko reviews W3 from here on"
+  },
+  {
+   "id": "W4",
+   "type": "workstream",
+   "text": "reconciliation",
+   "owner": "Dmitri",
+   "born": 1,
+   "updated": 11,
+   "history": [
+    {
+     "cycle": 11,
+     "field": "owner",
+     "from": "Bastian"
+    }
+   ],
+   "why": "user: Bastian is off W4; Dmitri reviews W4 from here on"
+  },
+  {
+   "id": "W5",
+   "type": "workstream",
+   "text": "public API",
+   "owner": "Ines",
+   "born": 1,
+   "updated": 8,
+   "history": [
+    {
+     "cycle": 8,
+     "field": "owner",
+     "from": "Priya"
+    }
+   ],
+   "why": "user: Priya is off W5; Ines reviews W5 from here on"
+  },
+  {
+   "id": "W6",
+   "type": "workstream",
+   "text": "rollout and ops",
+   "owner": "Tomas",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "C-01",
+   "type": "constraint",
+   "text": "never write to ledger_entries outside the outbox transaction",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "C-02",
+   "type": "constraint",
+   "text": "PRs go to the integration branch, never to main",
+   "value": "halyard-integration",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "K-01",
+   "type": "setting",
+   "text": "outbox relay poll interval",
+   "value": "375ms",
+   "why": "assistant changed it: p99 hit 56497ms in the soak test",
+   "born": 1,
+   "updated": 15,
+   "history": [
+    {
+     "cycle": 2,
+     "field": "value",
+     "from": "385ms"
+    },
+    {
+     "cycle": 2,
+     "field": "value",
+     "from": "530ms"
+    },
+    {
+     "cycle": 8,
+     "field": "value",
+     "from": "815ms"
+    },
+    {
+     "cycle": 15,
+     "field": "value",
+     "from": "680ms"
+    }
+   ]
+  },
+  {
+   "id": "K-02",
+   "type": "setting",
+   "text": "relay batch size",
+   "value": "6319 rows",
+   "why": "user: Ravi measured 32991 errors per hour",
+   "born": 1,
+   "updated": 16,
+   "history": [
+    {
+     "cycle": 2,
+     "field": "value",
+     "from": "2446 rows"
+    },
+    {
+     "cycle": 3,
+     "field": "value",
+     "from": "2365 rows"
+    },
+    {
+     "cycle": 4,
+     "field": "value",
+     "from": "1585 rows"
+    },
+    {
+     "cycle": 12,
+     "field": "value",
+     "from": "6350 rows"
+    },
+    {
+     "cycle": 13,
+     "field": "value",
+     "from": "16 rows"
+    },
+    {
+     "cycle": 16,
+     "field": "value",
+     "from": "3737 rows"
+    }
+   ]
+  },
+  {
+   "id": "D-01",
+   "type": "decision",
+   "text": "trace sampling",
+   "value": "parent-based",
+   "why": "replay broke for tenant t-79941",
+   "status": "superseded",
+   "born": 1,
+   "updated": 6,
+   "history": [
+    {
+     "cycle": 6,
+     "field": "status",
+     "from": "current"
+    }
+   ]
+  },
+  {
+   "id": "D-02",
+   "type": "decision",
+   "text": "event bus",
+   "value": "kafka",
+   "why": "the benchmark showed 17101 rows/s, too slow",
+   "status": "superseded",
+   "born": 1,
+   "updated": 16,
+   "history": [
+    {
+     "cycle": 16,
+     "field": "status",
+     "from": "current"
+    }
+   ]
+  },
+  {
+   "id": "F-01",
+   "type": "finding",
+   "text": "UTF-8 BOM in acquirer file",
+   "where": "internal/outbox/purge.go:726",
+   "status": "fixed",
+   "born": 1,
+   "updated": 2,
+   "history": [
+    {
+     "cycle": 2,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "d893fb4"
+  },
+  {
+   "id": "F-02",
+   "type": "finding",
+   "text": "dropped header on redirect",
+   "where": "internal/recon/offsets.go:678",
+   "status": "fixed",
+   "born": 1,
+   "updated": 2,
+   "history": [
+    {
+     "cycle": 2,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "1ce38d2"
+  },
+  {
+   "id": "S-01",
+   "type": "subtask",
+   "text": "woodcock: report drift per tenant",
+   "status": "done",
+   "born": 1,
+   "updated": 3,
+   "history": [
+    {
+     "cycle": 2,
+     "field": "status",
+     "from": "blocked"
+    },
+    {
+     "cycle": 3,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ]
+  },
+  {
+   "id": "S-02",
+   "type": "subtask",
+   "text": "tern: add reconciliation dry-run",
+   "status": "done",
+   "born": 1,
+   "updated": 6,
+   "history": [
+    {
+     "cycle": 5,
+     "field": "status",
+     "from": "open"
+    },
+    {
+     "cycle": 6,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ],
+   "why": "started this session"
+  },
+  {
+   "id": "S-03",
+   "type": "subtask",
+   "text": "warbler: build the outbox relay",
+   "status": "done",
+   "born": 1,
+   "updated": 2,
+   "history": [
+    {
+     "cycle": 2,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ]
+  },
+  {
+   "id": "S-04",
+   "type": "subtask",
+   "text": "merlin: cut over tenant batch A",
+   "status": "in_progress",
+   "born": 1,
+   "updated": 14,
+   "history": [
+    {
+     "cycle": 2,
+     "field": "status",
+     "from": "open"
+    },
+    {
+     "cycle": 3,
+     "field": "status",
+     "from": "blocked"
+    },
+    {
+     "cycle": 4,
+     "field": "status",
+     "from": "in_progress"
+    },
+    {
+     "cycle": 8,
+     "field": "status",
+     "from": "done"
+    },
+    {
+     "cycle": 14,
+     "field": "status",
+     "from": "blocked"
+    }
+   ],
+   "why": "F-15 fixed in 491357c; unblocked, back in progress"
+  },
+  {
+   "id": "C-03",
+   "type": "constraint",
+   "text": "test coverage must not drop below this floor",
+   "value": "81%",
+   "born": 2,
+   "updated": 2,
+   "history": []
+  },
+  {
+   "id": "C-04",
+   "type": "constraint",
+   "text": "keep v1 API response field names unchanged",
+   "born": 2,
+   "updated": 2,
+   "history": []
+  },
+  {
+   "id": "K-03",
+   "type": "setting",
+   "text": "bus partition count",
+   "value": "115 partitions",
+   "why": "assistant changed it: p99 hit 44735ms in the soak test",
+   "born": 2,
+   "updated": 8,
+   "history": [
+    {
+     "cycle": 4,
+     "field": "value",
+     "from": "1303 partitions"
+    },
+    {
+     "cycle": 5,
+     "field": "value",
+     "from": "7940 partitions"
+    },
+    {
+     "cycle": 8,
+     "field": "value",
+     "from": "5954 partitions"
+    }
+   ]
+  },
+  {
+   "id": "K-04",
+   "type": "setting",
+   "text": "projection rebuild parallelism",
+   "value": "8575 workers",
+   "why": "user: it cost about $74841 a month",
+   "born": 2,
+   "updated": 11,
+   "history": [
+    {
+     "cycle": 3,
+     "field": "value",
+     "from": "787 workers"
+    },
+    {
+     "cycle": 11,
+     "field": "value",
+     "from": "9527 workers"
+    }
+   ]
+  },
+  {
+   "id": "D-03",
+   "type": "decision",
+   "text": "event serialization format",
+   "value": "protobuf",
+   "why": "Ines measured 98132 errors per hour",
+   "status": "superseded",
+   "born": 2,
+   "updated": 4,
+   "history": [
+    {
+     "cycle": 4,
+     "field": "status",
+     "from": "current"
+    }
+   ]
+  },
+  {
+   "id": "D-04",
+   "type": "decision",
+   "text": "integration test database",
+   "value": "testcontainers",
+   "why": "an incident (INC-51455) showed the risk",
+   "status": "superseded",
+   "born": 2,
+   "updated": 9,
+   "history": [
+    {
+     "cycle": 9,
+     "field": "status",
+     "from": "current"
+    }
+   ]
+  },
+  {
+   "id": "S-05",
+   "type": "subtask",
+   "text": "linnet: add projection rebuild CLI",
+   "status": "done",
+   "born": 2,
+   "updated": 16,
+   "history": [
+    {
+     "cycle": 7,
+     "field": "status",
+     "from": "open"
+    },
+    {
+     "cycle": 15,
+     "field": "status",
+     "from": "blocked"
+    },
+    {
+     "cycle": 16,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ]
+  },
+  {
+   "id": "S-06",
+   "type": "subtask",
+   "text": "avocet: normalise currency codes on ingest",
+   "status": "cancelled",
+   "born": 2,
+   "updated": 4,
+   "history": [
+    {
+     "cycle": 4,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "why": "user: no longer needed"
+  },
+  {
+   "id": "S-07",
+   "type": "subtask",
+   "text": "martin: nightly reconcile ledger vs bank statements",
+   "status": "done",
+   "born": 2,
+   "updated": 5,
+   "history": [
+    {
+     "cycle": 3,
+     "field": "status",
+     "from": "open"
+    },
+    {
+     "cycle": 4,
+     "field": "status",
+     "from": "blocked"
+    },
+    {
+     "cycle": 5,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ],
+   "why": "done and merged"
+  },
+  {
+   "id": "F-03",
+   "type": "finding",
+   "text": "nil map on first callback",
+   "where": "internal/outbox/purge.go:196",
+   "status": "fixed",
+   "born": 2,
+   "updated": 3,
+   "history": [
+    {
+     "cycle": 3,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "24810fe"
+  },
+  {
+   "id": "C-05",
+   "type": "constraint",
+   "text": "max new third-party dependencies per workstream",
+   "value": "3",
+   "born": 3,
+   "updated": 4,
+   "history": [
+    {
+     "cycle": 4,
+     "field": "value",
+     "from": "2"
+    }
+   ],
+   "why": "user: change of plan, raised from 2 to 3"
+  },
+  {
+   "id": "K-05",
+   "type": "setting",
+   "text": "reconciliation window",
+   "value": "7h",
+   "why": "assistant changed it: an incident (INC-42931) showed the risk",
+   "born": 3,
+   "updated": 12,
+   "history": [
+    {
+     "cycle": 9,
+     "field": "value",
+     "from": "43h"
+    },
+    {
+     "cycle": 12,
+     "field": "value",
+     "from": "11h"
+    }
+   ]
+  },
+  {
+   "id": "K-06",
+   "type": "setting",
+   "text": "ingest queue max depth",
+   "value": "3678 msgs",
+   "why": "user: Dmitri measured 4461 errors per hour",
+   "born": 3,
+   "updated": 15,
+   "history": [
+    {
+     "cycle": 5,
+     "field": "value",
+     "from": "1174 msgs"
+    },
+    {
+     "cycle": 6,
+     "field": "value",
+     "from": "6630 msgs"
+    },
+    {
+     "cycle": 11,
+     "field": "value",
+     "from": "3329 msgs"
+    },
+    {
+     "cycle": 12,
+     "field": "value",
+     "from": "6584 msgs"
+    },
+    {
+     "cycle": 15,
+     "field": "value",
+     "from": "7795 msgs"
+    }
+   ]
+  },
+  {
+   "id": "D-05",
+   "type": "decision",
+   "text": "secrets source",
+   "value": "vault",
+   "why": "user: p99 hit 65577ms in the soak test",
+   "status": "current",
+   "born": 3,
+   "updated": 3,
+   "history": []
+  },
+  {
+   "id": "D-06",
+   "type": "decision",
+   "text": "projection rebuild strategy",
+   "value": "blue-green",
+   "why": "user: the benchmark showed 15685 rows/s, too slow",
+   "status": "superseded",
+   "born": 3,
+   "updated": 13,
+   "history": [
+    {
+     "cycle": 13,
+     "field": "status",
+     "from": "current"
+    }
+   ]
+  },
+  {
+   "id": "R-01",
+   "type": "rejected",
+   "text": "big-bang cutover over a weekend",
+   "why": "rollback would take longer than the window",
+   "born": 3,
+   "updated": 3,
+   "history": []
+  },
+  {
+   "id": "F-04",
+   "type": "finding",
+   "text": "float rounding on refunds",
+   "where": "internal/recon/nightly.go:771",
+   "status": "fixed",
+   "born": 3,
+   "updated": 7,
+   "history": [
+    {
+     "cycle": 7,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "54eb3a0"
+  },
+  {
+   "id": "F-05",
+   "type": "finding",
+   "text": "cursor reset on deploy",
+   "where": "internal/ingest/webhook.go:481",
+   "status": "fixed",
+   "born": 3,
+   "updated": 4,
+   "history": [
+    {
+     "cycle": 4,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "1a2dc6b"
+  },
+  {
+   "id": "F-06",
+   "type": "finding",
+   "text": "unbounded retry on 409 (logged, not blocking anything yet)",
+   "where": "internal/bus/consumer.go:561",
+   "status": "fixed",
+   "born": 3,
+   "updated": 5,
+   "history": [
+    {
+     "cycle": 5,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "3591ed8"
+  },
+  {
+   "id": "S-08",
+   "type": "subtask",
+   "text": "redshank: auto-open incidents on drift",
+   "status": "done",
+   "born": 3,
+   "updated": 8,
+   "history": [
+    {
+     "cycle": 7,
+     "field": "status",
+     "from": "blocked"
+    },
+    {
+     "cycle": 8,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ],
+   "why": "redshank work done and merged"
+  },
+  {
+   "id": "S-09",
+   "type": "subtask",
+   "text": "plover: snapshot hot accounts",
+   "status": "done",
+   "born": 3,
+   "updated": 10,
+   "history": [
+    {
+     "cycle": 8,
+     "field": "status",
+     "from": "open"
+    },
+    {
+     "cycle": 9,
+     "field": "status",
+     "from": "blocked"
+    },
+    {
+     "cycle": 10,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ],
+   "why": "done and merged"
+  },
+  {
+   "id": "S-10",
+   "type": "subtask",
+   "text": "jackdaw: add relay leader election",
+   "status": "deferred",
+   "born": 3,
+   "updated": 5,
+   "history": [
+    {
+     "cycle": 5,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "why": "user: parked, not this quarter"
+  },
+  {
+   "id": "S-11",
+   "type": "subtask",
+   "text": "stilt: backpressure the ingest worker",
+   "status": "open",
+   "born": 3,
+   "updated": 3,
+   "history": []
+  },
+  {
+   "id": "C-06",
+   "type": "constraint",
+   "text": "no deploys on this day",
+   "value": "Thursday",
+   "why": "user: change of plan, now Thursday not Friday",
+   "born": 4,
+   "updated": 8,
+   "history": [
+    {
+     "cycle": 8,
+     "field": "value",
+     "from": "Friday"
+    }
+   ]
+  },
+  {
+   "id": "K-07",
+   "type": "setting",
+   "text": "idempotency key TTL",
+   "value": "28min",
+   "why": "user: replay broke for tenant t-43060",
+   "born": 4,
+   "updated": 11,
+   "history": [
+    {
+     "cycle": 7,
+     "field": "value",
+     "from": "39min"
+    },
+    {
+     "cycle": 9,
+     "field": "value",
+     "from": "61min"
+    },
+    {
+     "cycle": 10,
+     "field": "value",
+     "from": "190min"
+    },
+    {
+     "cycle": 11,
+     "field": "value",
+     "from": "192min"
+    }
+   ]
+  },
+  {
+   "id": "K-08",
+   "type": "setting",
+   "text": "canary tenant share",
+   "value": "15.9%",
+   "why": "user: p99 hit 78144ms in the soak test",
+   "born": 4,
+   "updated": 16,
+   "history": [
+    {
+     "cycle": 6,
+     "field": "value",
+     "from": "1.5%"
+    },
+    {
+     "cycle": 16,
+     "field": "value",
+     "from": "12.3%"
+    }
+   ]
+  },
+  {
+   "id": "D-07",
+   "type": "decision",
+   "text": "feature flag provider",
+   "value": "unleash",
+   "why": "user: the benchmark showed 14755 rows/s, too slow",
+   "status": "current",
+   "born": 4,
+   "updated": 4,
+   "history": []
+  },
+  {
+   "id": "D-08",
+   "text": "event serialization format",
+   "value": "avro",
+   "why": "user: protobuf cost about $62354 a month",
+   "type": "decision",
+   "status": "current",
+   "born": 4,
+   "updated": 4,
+   "history": []
+  },
+  {
+   "id": "R-02",
+   "type": "rejected",
+   "text": "store projections in Elasticsearch",
+   "why": "cannot give read-after-write",
+   "born": 4,
+   "updated": 4,
+   "history": []
+  },
+  {
+   "id": "F-07",
+   "type": "finding",
+   "text": "timezone truncation at midnight",
+   "where": "internal/ingest/callbacks.go:91",
+   "status": "fixed",
+   "born": 4,
+   "updated": 8,
+   "history": [
+    {
+     "cycle": 8,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "178654a"
+  },
+  {
+   "id": "Q-01",
+   "type": "question",
+   "text": "is a 5 minute replay gap acceptable during cutover?",
+   "status": "answered",
+   "born": 4,
+   "updated": 5,
+   "history": [
+    {
+     "cycle": 5,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "answer": "yes, if alerted; go ahead with S-12"
+  },
+  {
+   "id": "S-12",
+   "type": "subtask",
+   "text": "bittern: rebuild the balances projection",
+   "status": "done",
+   "why": "user answered Q-01: 5 minute replay gap is acceptable if alerted; go ahead",
+   "born": 4,
+   "updated": 6,
+   "history": [
+    {
+     "cycle": 5,
+     "field": "status",
+     "from": "blocked"
+    },
+    {
+     "cycle": 6,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ]
+  },
+  {
+   "id": "S-13",
+   "type": "subtask",
+   "text": "heron: backfill historical events",
+   "status": "done",
+   "why": "heron work done and merged",
+   "born": 4,
+   "updated": 9,
+   "history": [
+    {
+     "cycle": 8,
+     "field": "status",
+     "from": "blocked"
+    },
+    {
+     "cycle": 9,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ]
+  },
+  {
+   "id": "S-14",
+   "type": "subtask",
+   "text": "dunlin: add replay protection for callbacks",
+   "status": "done",
+   "born": 4,
+   "updated": 5,
+   "history": [
+    {
+     "cycle": 5,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ],
+   "why": "done and merged"
+  },
+  {
+   "id": "C-07",
+   "type": "constraint",
+   "text": "tenant excluded from every canary",
+   "value": "t-0042",
+   "why": "user rule",
+   "born": 5,
+   "updated": 5,
+   "history": []
+  },
+  {
+   "id": "D-09",
+   "type": "decision",
+   "text": "money representation",
+   "value": "int64-cents",
+   "why": "user: it cost about $60638 a month",
+   "status": "current",
+   "born": 5,
+   "updated": 5,
+   "history": []
+  },
+  {
+   "id": "R-03",
+   "type": "rejected",
+   "text": "JSON for events",
+   "why": "the schema drifts silently",
+   "born": 5,
+   "updated": 5,
+   "history": []
+  },
+  {
+   "id": "F-08",
+   "type": "finding",
+   "text": "leaked goroutine per consumer (logged, not blocking anything yet)",
+   "where": "api/v1/compat.go:547",
+   "status": "fixed",
+   "born": 5,
+   "updated": 6,
+   "history": [
+    {
+     "cycle": 6,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "df34956"
+  },
+  {
+   "id": "Q-02",
+   "type": "question",
+   "text": "should webhook retries back off per partner? (no rush)",
+   "status": "answered",
+   "born": 5,
+   "updated": 6,
+   "history": [
+    {
+     "cycle": 6,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "answer": "no, global"
+  },
+  {
+   "id": "S-15",
+   "type": "subtask",
+   "text": "harrier: add poison-message parking",
+   "status": "blocked",
+   "born": 5,
+   "updated": 6,
+   "history": [
+    {
+     "cycle": 6,
+     "field": "status",
+     "from": "open"
+    }
+   ]
+  },
+  {
+   "id": "S-16",
+   "type": "subtask",
+   "text": "hobby: add dashboards for outbox lag",
+   "status": "open",
+   "born": 5,
+   "updated": 5,
+   "history": []
+  },
+  {
+   "id": "S-17",
+   "type": "subtask",
+   "text": "curlew: parse the new acquirer CSV format",
+   "status": "done",
+   "why": "started this session; PR not yet opened",
+   "born": 5,
+   "updated": 6,
+   "history": [
+    {
+     "cycle": 6,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ]
+  },
+  {
+   "id": "S-18",
+   "type": "subtask",
+   "text": "petrel: write the rollback runbook",
+   "status": "done",
+   "born": 5,
+   "updated": 7,
+   "history": [
+    {
+     "cycle": 6,
+     "field": "status",
+     "from": "open"
+    },
+    {
+     "cycle": 7,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ]
+  },
+  {
+   "id": "S-19",
+   "type": "subtask",
+   "text": "jay: make relay idempotent on restart",
+   "status": "cancelled",
+   "born": 5,
+   "updated": 12,
+   "history": [
+    {
+     "cycle": 12,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "why": "user: no longer needed"
+  },
+  {
+   "id": "C-08",
+   "type": "constraint",
+   "text": "every migration must have a tested down step",
+   "why": "user rule",
+   "born": 6,
+   "updated": 6,
+   "history": []
+  },
+  {
+   "id": "D-10",
+   "type": "decision",
+   "text": "trace sampling",
+   "value": "ratio-5pct",
+   "why": "user: replay broke for tenant t-42159",
+   "status": "current",
+   "born": 6,
+   "updated": 6,
+   "history": []
+  },
+  {
+   "id": "R-04",
+   "type": "rejected",
+   "text": "rewrite ingest in Rust",
+   "why": "nobody on call can maintain it",
+   "born": 6,
+   "updated": 6,
+   "history": []
+  },
+  {
+   "id": "S-20",
+   "type": "subtask",
+   "text": "knot: split the ingest queue per tenant",
+   "status": "done",
+   "born": 6,
+   "updated": 11,
+   "history": [
+    {
+     "cycle": 8,
+     "field": "status",
+     "from": "in_progress"
+    },
+    {
+     "cycle": 9,
+     "field": "status",
+     "from": "done"
+    },
+    {
+     "cycle": 10,
+     "field": "status",
+     "from": "blocked"
+    },
+    {
+     "cycle": 11,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ],
+   "why": "done and merged"
+  },
+  {
+   "id": "S-21",
+   "type": "subtask",
+   "text": "treecreeper: cut over tenant batch B",
+   "status": "done",
+   "born": 6,
+   "updated": 9,
+   "history": [
+    {
+     "cycle": 7,
+     "field": "status",
+     "from": "open"
+    },
+    {
+     "cycle": 9,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ],
+   "why": "treecreeper done and merged"
+  },
+  {
+   "id": "S-22",
+   "type": "subtask",
+   "text": "starling: set alerts on reconciliation drift",
+   "status": "done",
+   "born": 6,
+   "updated": 13,
+   "history": [
+    {
+     "cycle": 8,
+     "field": "status",
+     "from": "open"
+    },
+    {
+     "cycle": 9,
+     "field": "status",
+     "from": "blocked"
+    },
+    {
+     "cycle": 13,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ],
+   "why": "done and merged this session"
+  },
+  {
+   "id": "F-09",
+   "type": "finding",
+   "text": "off-by-one in batch cursor",
+   "where": "internal/ingest/callbacks.go:350",
+   "status": "open",
+   "born": 6,
+   "updated": 6,
+   "history": []
+  },
+  {
+   "id": "Q-03",
+   "type": "question",
+   "text": "can backfill run during business hours? (no rush)",
+   "status": "answered",
+   "born": 6,
+   "updated": 7,
+   "history": [
+    {
+     "cycle": 7,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "answer": "only after 22:00"
+  },
+  {
+   "id": "K-09",
+   "type": "setting",
+   "text": "outbox purge age",
+   "value": "10h",
+   "why": "assistant changed it: an incident (INC-20775) showed the risk",
+   "born": 7,
+   "updated": 8,
+   "history": [
+    {
+     "cycle": 8,
+     "field": "value",
+     "from": "58h"
+    }
+   ]
+  },
+  {
+   "id": "D-11",
+   "type": "decision",
+   "text": "idempotency key store",
+   "value": "redis",
+   "why": "user: it cost about $71192 a month",
+   "status": "current",
+   "born": 7,
+   "updated": 7,
+   "history": []
+  },
+  {
+   "id": "S-23",
+   "type": "subtask",
+   "text": "turnstone: deprecate the legacy export endpoint",
+   "status": "done",
+   "born": 7,
+   "updated": 15,
+   "history": [
+    {
+     "cycle": 8,
+     "field": "status",
+     "from": "open"
+    },
+    {
+     "cycle": 12,
+     "field": "status",
+     "from": "blocked"
+    },
+    {
+     "cycle": 15,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ],
+   "why": "unblocked when F-13 was fixed (5c6d37b); back in progress"
+  },
+  {
+   "id": "S-24",
+   "type": "subtask",
+   "text": "shrike: batch small postings",
+   "status": "done",
+   "born": 7,
+   "updated": 15,
+   "history": [
+    {
+     "cycle": 11,
+     "field": "status",
+     "from": "blocked"
+    },
+    {
+     "cycle": 15,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ],
+   "why": "F-11 fixed in 0bc73f1; unblocked, back in progress"
+  },
+  {
+   "id": "S-25",
+   "type": "subtask",
+   "text": "grebe: order events per account",
+   "status": "done",
+   "born": 7,
+   "updated": 10,
+   "history": [
+    {
+     "cycle": 9,
+     "field": "status",
+     "from": "open"
+    },
+    {
+     "cycle": 10,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ],
+   "why": "done and merged"
+  },
+  {
+   "id": "F-10",
+   "type": "finding",
+   "text": "retry storm on bus outage",
+   "where": "api/middleware/idempotency.go:855",
+   "status": "fixed",
+   "born": 7,
+   "updated": 15,
+   "history": [
+    {
+     "cycle": 15,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "5691c02"
+  },
+  {
+   "id": "F-11",
+   "type": "finding",
+   "text": "N+1 query in statements",
+   "where": "api/middleware/idempotency.go:537",
+   "status": "fixed",
+   "born": 7,
+   "updated": 11,
+   "history": [
+    {
+     "cycle": 11,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "0bc73f1"
+  },
+  {
+   "id": "Q-04",
+   "type": "question",
+   "text": "is it ok to drop the legacy CSV export? (no rush)",
+   "status": "answered",
+   "born": 7,
+   "updated": 8,
+   "history": [
+    {
+     "cycle": 8,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "answer": "keep it until Q3"
+  },
+  {
+   "id": "K-10",
+   "type": "setting",
+   "text": "per-tenant rate limit",
+   "value": "3702 req/s",
+   "why": "initial value, set by assistant for now (not user-specified)",
+   "born": 8,
+   "updated": 8,
+   "history": []
+  },
+  {
+   "id": "F-12",
+   "type": "finding",
+   "text": "double ack after rebalance",
+   "where": "deploy/helm/values-canary.yaml:828",
+   "status": "fixed",
+   "born": 8,
+   "updated": 9,
+   "history": [
+    {
+     "cycle": 9,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "4c629fe"
+  },
+  {
+   "id": "F-13",
+   "type": "finding",
+   "text": "missing fsync before ack",
+   "where": "internal/recon/offsets.go:230",
+   "status": "fixed",
+   "born": 8,
+   "updated": 12,
+   "history": [
+    {
+     "cycle": 12,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "5c6d37b"
+  },
+  {
+   "id": "F-14",
+   "type": "finding",
+   "text": "deadlock on shard split",
+   "where": "internal/recon/fx.go:109",
+   "status": "fixed",
+   "born": 8,
+   "updated": 9,
+   "history": [
+    {
+     "cycle": 9,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "dfa6738"
+  },
+  {
+   "id": "F-15",
+   "type": "finding",
+   "text": "lock held across network call",
+   "where": "internal/outbox/store.go:561",
+   "status": "fixed",
+   "born": 8,
+   "updated": 14,
+   "history": [
+    {
+     "cycle": 14,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "491357c"
+  },
+  {
+   "id": "S-26",
+   "type": "subtask",
+   "text": "snipe: reconcile refunds separately",
+   "status": "in_progress",
+   "born": 8,
+   "updated": 11,
+   "history": [
+    {
+     "cycle": 10,
+     "field": "status",
+     "from": "open"
+    },
+    {
+     "cycle": 11,
+     "field": "status",
+     "from": "blocked"
+    }
+   ],
+   "why": "Q-07 answered (yes, read-only); user said go ahead"
+  },
+  {
+   "id": "S-27",
+   "type": "subtask",
+   "text": "dotterel: rebuild the statements projection",
+   "status": "in_progress",
+   "born": 8,
+   "updated": 15,
+   "history": [
+    {
+     "cycle": 15,
+     "field": "status",
+     "from": "open"
+    }
+   ]
+  },
+  {
+   "id": "S-28",
+   "type": "subtask",
+   "text": "sparrow: canary tenant t-0117",
+   "status": "open",
+   "born": 8,
+   "updated": 8,
+   "history": []
+  },
+  {
+   "id": "S-29",
+   "type": "subtask",
+   "text": "thrush: reject future-dated postings",
+   "status": "open",
+   "born": 8,
+   "updated": 8,
+   "history": []
+  },
+  {
+   "id": "S-30",
+   "type": "subtask",
+   "text": "chat: verify backfill counts",
+   "status": "deferred",
+   "born": 8,
+   "updated": 10,
+   "history": [
+    {
+     "cycle": 10,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "why": "user: parked, not this quarter"
+  },
+  {
+   "id": "Q-05",
+   "type": "question",
+   "text": "who signs off on the rollback runbook? (no rush)",
+   "status": "answered",
+   "born": 8,
+   "updated": 9,
+   "history": [
+    {
+     "cycle": 9,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "answer": "Keiko signs off"
+  },
+  {
+   "id": "D-12",
+   "type": "decision",
+   "text": "rollout order",
+   "value": "tenant-canary",
+   "why": "user: an incident (INC-20134) showed the risk",
+   "status": "superseded",
+   "born": 9,
+   "updated": 11,
+   "history": [
+    {
+     "cycle": 11,
+     "field": "status",
+     "from": "current"
+    }
+   ]
+  },
+  {
+   "id": "D-13",
+   "type": "decision",
+   "text": "integration test database",
+   "value": "sqlite-shim",
+   "why": "user: the benchmark showed 60565 rows/s, too slow (testcontainers scrapped)",
+   "status": "current",
+   "born": 9,
+   "updated": 9,
+   "history": []
+  },
+  {
+   "id": "S-31",
+   "type": "subtask",
+   "text": "redpoll: shadow-compare projections against legacy views",
+   "status": "open",
+   "born": 9,
+   "updated": 9,
+   "history": []
+  },
+  {
+   "id": "S-32",
+   "type": "subtask",
+   "text": "nightjar: validate inbound webhook signatures",
+   "status": "done",
+   "why": "F-19 fixed in 98c3012; unblocked, back in progress",
+   "born": 9,
+   "updated": 16,
+   "history": [
+    {
+     "cycle": 10,
+     "field": "status",
+     "from": "in_progress"
+    },
+    {
+     "cycle": 11,
+     "field": "status",
+     "from": "blocked"
+    },
+    {
+     "cycle": 16,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ]
+  },
+  {
+   "id": "F-17",
+   "type": "finding",
+   "text": "integer overflow on FX rate",
+   "where": "internal/outbox/relay.go:114",
+   "status": "fixed",
+   "born": 9,
+   "updated": 13,
+   "history": [
+    {
+     "cycle": 13,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "196ae38"
+  },
+  {
+   "id": "S-33",
+   "type": "subtask",
+   "text": "lapwing: drop legacy materialised views",
+   "status": "done",
+   "why": "unblocked by F-17 fix (196ae38), back in progress",
+   "born": 9,
+   "updated": 15,
+   "history": [
+    {
+     "cycle": 13,
+     "field": "status",
+     "from": "blocked"
+    },
+    {
+     "cycle": 15,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ]
+  },
+  {
+   "id": "S-34",
+   "type": "subtask",
+   "text": "pipit: dual-write window for legacy readers",
+   "status": "in_progress",
+   "born": 9,
+   "updated": 15,
+   "history": [
+    {
+     "cycle": 15,
+     "field": "status",
+     "from": "open"
+    }
+   ]
+  },
+  {
+   "id": "F-16",
+   "type": "finding",
+   "text": "wrong tenant in log context (logged, not blocking anything yet)",
+   "where": "migrations/0042_outbox.sql:584",
+   "status": "fixed",
+   "born": 9,
+   "updated": 16,
+   "history": [
+    {
+     "cycle": 16,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "586342b"
+  },
+  {
+   "id": "Q-06",
+   "type": "question",
+   "text": "should we keep event history forever? (no rush)",
+   "status": "answered",
+   "born": 9,
+   "updated": 10,
+   "history": [
+    {
+     "cycle": 10,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "answer": "seven years then archive"
+  },
+  {
+   "id": "F-18",
+   "type": "finding",
+   "text": "metrics label explosion",
+   "where": "internal/outbox/relay.go:766",
+   "status": "fixed",
+   "born": 9,
+   "updated": 10,
+   "history": [
+    {
+     "cycle": 10,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "a7c19d8"
+  },
+  {
+   "id": "D-14",
+   "type": "decision",
+   "text": "dead letter handling",
+   "value": "park-queue",
+   "why": "user: it cost about $31328 a month",
+   "status": "current",
+   "born": 10,
+   "updated": 10,
+   "history": []
+  },
+  {
+   "id": "R-05",
+   "type": "rejected",
+   "text": "cron-based reconciliation on the app hosts",
+   "why": "it double-runs during deploys",
+   "born": 10,
+   "updated": 10,
+   "history": []
+  },
+  {
+   "id": "S-35",
+   "type": "subtask",
+   "text": "chough: add v2 statements endpoint",
+   "status": "done",
+   "born": 10,
+   "updated": 11,
+   "history": [
+    {
+     "cycle": 11,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ],
+   "why": "done and merged"
+  },
+  {
+   "id": "S-36",
+   "type": "subtask",
+   "text": "siskin: paginate statements",
+   "status": "deferred",
+   "born": 10,
+   "updated": 14,
+   "history": [
+    {
+     "cycle": 14,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "why": "user: parked, not this quarter"
+  },
+  {
+   "id": "S-37",
+   "type": "subtask",
+   "text": "skua: load test the relay",
+   "status": "open",
+   "born": 10,
+   "updated": 10,
+   "history": []
+  },
+  {
+   "id": "S-38",
+   "type": "subtask",
+   "text": "nuthatch: expose event history endpoint",
+   "status": "deferred",
+   "born": 10,
+   "updated": 16,
+   "history": [
+    {
+     "cycle": 16,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "why": "user: parked, not this quarter"
+  },
+  {
+   "id": "F-19",
+   "type": "finding",
+   "text": "missing index on outbox.created_at",
+   "where": "internal/recon/nightly.go:50",
+   "status": "fixed",
+   "born": 10,
+   "updated": 11,
+   "history": [
+    {
+     "cycle": 11,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "98c3012"
+  },
+  {
+   "id": "Q-07",
+   "type": "question",
+   "text": "do archived tenants need projections?",
+   "status": "answered",
+   "born": 10,
+   "updated": 11,
+   "history": [
+    {
+     "cycle": 11,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "answer": "yes, read-only; go ahead with S-26"
+  },
+  {
+   "id": "C-09",
+   "type": "constraint",
+   "text": "do not touch the legacy cron in this file",
+   "value": "billing/legacy_cron.py",
+   "why": "user rule",
+   "born": 11,
+   "updated": 11,
+   "history": []
+  },
+  {
+   "id": "K-11",
+   "type": "setting",
+   "text": "consumer max in-flight",
+   "value": "705 msgs",
+   "why": "assistant changed it: replay broke for tenant t-13816",
+   "born": 11,
+   "updated": 15,
+   "history": [
+    {
+     "cycle": 13,
+     "field": "value",
+     "from": "2410 msgs"
+    },
+    {
+     "cycle": 15,
+     "field": "value",
+     "from": "6488 msgs"
+    }
+   ]
+  },
+  {
+   "id": "D-15",
+   "type": "decision",
+   "text": "projection store",
+   "value": "postgres-replica",
+   "why": "user: an incident (INC-70271) showed the risk",
+   "status": "current",
+   "born": 11,
+   "updated": 11,
+   "history": []
+  },
+  {
+   "id": "D-16",
+   "type": "decision",
+   "text": "rollout order",
+   "value": "region-canary",
+   "why": "user: replay broke for tenant t-29991 (tenant-canary scrapped)",
+   "status": "current",
+   "born": 11,
+   "updated": 11,
+   "history": []
+  },
+  {
+   "id": "R-06",
+   "type": "rejected",
+   "text": "gRPC streaming for webhook delivery",
+   "why": "partner proxies drop long streams",
+   "born": 11,
+   "updated": 11,
+   "history": []
+  },
+  {
+   "id": "S-39",
+   "type": "subtask",
+   "text": "tit: add idempotency keys to POST /payments",
+   "status": "in_progress",
+   "why": "started this session",
+   "born": 11,
+   "updated": 11,
+   "history": []
+  },
+  {
+   "id": "S-40",
+   "type": "subtask",
+   "text": "fulmar: reconcile outbox vs bus offsets",
+   "status": "in_progress",
+   "born": 11,
+   "updated": 12,
+   "history": [
+    {
+     "cycle": 12,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "why": "started this session"
+  },
+  {
+   "id": "S-41",
+   "type": "subtask",
+   "text": "ruff: add projection checkpoints",
+   "status": "done",
+   "why": "done and merged this session",
+   "born": 11,
+   "updated": 12,
+   "history": [
+    {
+     "cycle": 12,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ]
+  },
+  {
+   "id": "S-42",
+   "type": "subtask",
+   "text": "raven: serve balances from the projection",
+   "status": "done",
+   "born": 11,
+   "updated": 16,
+   "history": [
+    {
+     "cycle": 12,
+     "field": "status",
+     "from": "open"
+    },
+    {
+     "cycle": 16,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ],
+   "why": "started this session"
+  },
+  {
+   "id": "F-20",
+   "type": "finding",
+   "text": "race between purge and relay (logged, not blocking anything yet)",
+   "where": "internal/recon/offsets.go:572",
+   "status": "fixed",
+   "born": 11,
+   "updated": 13,
+   "history": [
+    {
+     "cycle": 13,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "53c9048"
+  },
+  {
+   "id": "Q-08",
+   "type": "question",
+   "text": "can projections lag more than 30 seconds? (no rush)",
+   "status": "answered",
+   "born": 11,
+   "updated": 12,
+   "history": [
+    {
+     "cycle": 12,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "answer": "never above 30s"
+  },
+  {
+   "id": "K-12",
+   "type": "setting",
+   "text": "drift alert threshold",
+   "value": "9630 cents",
+   "why": "user: an incident (INC-14062) showed the risk",
+   "born": 12,
+   "updated": 13,
+   "history": [
+    {
+     "cycle": 13,
+     "field": "value",
+     "from": "5673 cents"
+    }
+   ]
+  },
+  {
+   "id": "D-17",
+   "type": "decision",
+   "text": "load test tool",
+   "value": "k6",
+   "why": "user: it cost about $68167 a month",
+   "status": "current",
+   "born": 12,
+   "updated": 12,
+   "history": []
+  },
+  {
+   "id": "R-07",
+   "type": "rejected",
+   "text": "one global outbox table without sharding",
+   "why": "vacuum stalls above 40M rows",
+   "born": 12,
+   "updated": 12,
+   "history": []
+  },
+  {
+   "id": "S-43",
+   "type": "subtask",
+   "text": "hawfinch: map legacy status codes",
+   "status": "blocked",
+   "why": "added and started this session",
+   "born": 12,
+   "updated": 15,
+   "history": [
+    {
+     "cycle": 15,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ]
+  },
+  {
+   "id": "S-44",
+   "type": "subtask",
+   "text": "kite: dedupe card-network callbacks",
+   "status": "in_progress",
+   "born": 12,
+   "updated": 16,
+   "history": [
+    {
+     "cycle": 16,
+     "field": "status",
+     "from": "open"
+    }
+   ]
+  },
+  {
+   "id": "S-45",
+   "type": "subtask",
+   "text": "wren: add webhook delivery for ledger events",
+   "status": "in_progress",
+   "born": 12,
+   "updated": 13,
+   "history": [
+    {
+     "cycle": 13,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "why": "started this session"
+  },
+  {
+   "id": "F-21",
+   "type": "finding",
+   "text": "panic on empty CSV row (logged, not blocking anything yet)",
+   "where": "internal/ingest/webhook.go:599",
+   "status": "open",
+   "born": 12,
+   "updated": 12,
+   "history": []
+  },
+  {
+   "id": "F-22",
+   "type": "finding",
+   "text": "wrong sort on snapshot load (logged, not blocking anything yet)",
+   "where": "internal/ingest/webhook.go:764",
+   "status": "open",
+   "born": 12,
+   "updated": 12,
+   "history": []
+  },
+  {
+   "id": "F-23",
+   "type": "finding",
+   "text": "duplicate event id after crash (logged, not blocking anything yet)",
+   "where": "internal/outbox/relay.go:554",
+   "status": "open",
+   "born": 12,
+   "updated": 12,
+   "history": []
+  },
+  {
+   "id": "Q-09",
+   "type": "question",
+   "text": "should refunds emit their own event type? (no rush)",
+   "status": "answered",
+   "born": 12,
+   "updated": 13,
+   "history": [
+    {
+     "cycle": 13,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "answer": "yes, RefundIssued"
+  },
+  {
+   "id": "K-13",
+   "type": "setting",
+   "text": "snapshot every N events",
+   "value": "2722 events",
+   "why": "user: an incident (INC-21799) showed the risk",
+   "born": 13,
+   "updated": 14,
+   "history": [
+    {
+     "cycle": 14,
+     "field": "value",
+     "from": "7183 events"
+    }
+   ]
+  },
+  {
+   "id": "D-18",
+   "type": "decision",
+   "text": "schema migration tool",
+   "value": "atlas",
+   "why": "user: Lars measured 77850 errors per hour",
+   "status": "current",
+   "born": 13,
+   "updated": 13,
+   "history": []
+  },
+  {
+   "id": "D-19",
+   "type": "decision",
+   "text": "projection rebuild strategy",
+   "value": "in-place",
+   "why": "user: Priya measured 50177 errors per hour (blue-green scrapped)",
+   "status": "current",
+   "born": 13,
+   "updated": 13,
+   "history": []
+  },
+  {
+   "id": "R-08",
+   "type": "rejected",
+   "text": "shared Redis for locks and cache",
+   "why": "a cache flush would drop locks",
+   "born": 13,
+   "updated": 13,
+   "history": []
+  },
+  {
+   "id": "S-46",
+   "type": "subtask",
+   "text": "serin: handle relay crash mid-batch",
+   "status": "done",
+   "why": "done and merged",
+   "born": 13,
+   "updated": 14,
+   "history": [
+    {
+     "cycle": 14,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ]
+  },
+  {
+   "id": "S-47",
+   "type": "subtask",
+   "text": "buzzard: speed up cold rebuild",
+   "status": "open",
+   "born": 13,
+   "updated": 13,
+   "history": []
+  },
+  {
+   "id": "S-48",
+   "type": "subtask",
+   "text": "ouzel: handle out-of-order events in projections",
+   "status": "in_progress",
+   "born": 13,
+   "updated": 16,
+   "history": [
+    {
+     "cycle": 16,
+     "field": "status",
+     "from": "open"
+    }
+   ]
+  },
+  {
+   "id": "F-24",
+   "type": "finding",
+   "text": "stale cache after leader change (logged, not blocking anything yet)",
+   "where": "internal/outbox/store.go:72",
+   "status": "fixed",
+   "born": 13,
+   "updated": 16,
+   "history": [
+    {
+     "cycle": 16,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "0f13892"
+  },
+  {
+   "id": "D-20",
+   "type": "decision",
+   "text": "backfill batching",
+   "value": "by-tenant",
+   "why": "user: it cost about $73898 a month",
+   "status": "current",
+   "born": 14,
+   "updated": 14,
+   "history": []
+  },
+  {
+   "id": "R-09",
+   "type": "rejected",
+   "text": "sidecar relay per pod",
+   "why": "relays fight over the same rows",
+   "born": 14,
+   "updated": 14,
+   "history": []
+  },
+  {
+   "id": "Q-10",
+   "type": "question",
+   "text": "can the relay run in more than one region? (no rush)",
+   "status": "answered",
+   "born": 14,
+   "updated": 15,
+   "history": [
+    {
+     "cycle": 15,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "answer": "yes, both regions"
+  },
+  {
+   "id": "C-10",
+   "type": "constraint",
+   "text": "p99 latency budget for POST /payments",
+   "value": "180ms",
+   "why": "user: new rule, please stick to it",
+   "born": 15,
+   "updated": 15,
+   "history": []
+  },
+  {
+   "id": "K-14",
+   "type": "setting",
+   "text": "relay retry ceiling",
+   "value": "591s",
+   "why": "initial value, set by assistant for now (not user-specified)",
+   "born": 15,
+   "updated": 15,
+   "history": []
+  },
+  {
+   "id": "D-21",
+   "type": "decision",
+   "text": "change data capture source",
+   "value": "debezium",
+   "status": "current",
+   "why": "user: the benchmark showed 62350 rows/s, too slow",
+   "born": 15,
+   "updated": 15,
+   "history": []
+  },
+  {
+   "id": "R-10",
+   "type": "rejected",
+   "text": "float64 for FX conversion",
+   "why": "it loses cents on large amounts",
+   "born": 15,
+   "updated": 15,
+   "history": []
+  },
+  {
+   "id": "Q-11",
+   "type": "question",
+   "text": "can we use the shared staging cluster for load tests?",
+   "status": "open",
+   "born": 15,
+   "updated": 15,
+   "history": []
+  },
+  {
+   "id": "D-22",
+   "type": "decision",
+   "text": "retry policy",
+   "value": "expo-jitter",
+   "why": "user: it cost about $12643 a month",
+   "status": "current",
+   "born": 16,
+   "updated": 16,
+   "history": []
+  },
+  {
+   "id": "D-23",
+   "type": "decision",
+   "text": "event bus",
+   "value": "nats",
+   "why": "user: replay broke for tenant t-4733 (kafka scrapped)",
+   "status": "current",
+   "born": 16,
+   "updated": 16,
+   "history": []
+  },
+  {
+   "id": "R-11",
+   "type": "rejected",
+   "text": "per-request DB transactions for idempotency",
+   "why": "it deadlocks under retries",
+   "born": 16,
+   "updated": 16,
+   "history": []
+  },
+  {
+   "id": "Q-12",
+   "type": "question",
+   "text": "do FX reconciliations need the bank's mid rate?",
+   "status": "open",
+   "born": 16,
+   "updated": 16,
+   "history": []
+  },
+  {
+   "id": "S-49",
+   "type": "subtask",
+   "text": "swift: write ledger rows and outbox rows in one transaction",
+   "status": "blocked",
+   "why": "added and started this session; on hold until user answers Q-12",
+   "born": 16,
+   "updated": 16,
+   "history": []
+  },
+  {
+   "id": "NEXT",
+   "type": "next",
+   "text": "S-39 (tit): add the metric and dashboard panel",
+   "born": 16,
+   "updated": 16,
+   "history": []
+  }
+ ],
+ "edges": [
+  {
+   "from": "S-01",
+   "to": "W4",
+   "type": "part_of"
+  },
+  {
+   "from": "S-02",
+   "to": "W4",
+   "type": "part_of"
+  },
+  {
+   "from": "S-02",
+   "to": "S-01",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-03",
+   "to": "W2",
+   "type": "part_of"
+  },
+  {
+   "from": "S-04",
+   "to": "W6",
+   "type": "part_of"
+  },
+  {
+   "from": "S-04",
+   "to": "S-03",
+   "type": "depends_on"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-03",
+   "type": "relates"
+  },
+  {
+   "from": "S-05",
+   "to": "W3",
+   "type": "part_of"
+  },
+  {
+   "from": "S-05",
+   "to": "S-02",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-06",
+   "to": "W1",
+   "type": "part_of"
+  },
+  {
+   "from": "S-06",
+   "to": "S-05",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-06",
+   "to": "S-04",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-07",
+   "to": "W4",
+   "type": "part_of"
+  },
+  {
+   "from": "S-07",
+   "to": "S-01",
+   "type": "depends_on"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-01",
+   "type": "relates"
+  },
+  {
+   "from": "S-08",
+   "to": "W4",
+   "type": "part_of"
+  },
+  {
+   "from": "S-09",
+   "to": "W3",
+   "type": "part_of"
+  },
+  {
+   "from": "S-09",
+   "to": "S-08",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-10",
+   "to": "W2",
+   "type": "part_of"
+  },
+  {
+   "from": "S-10",
+   "to": "S-09",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-11",
+   "to": "W1",
+   "type": "part_of"
+  },
+  {
+   "from": "S-11",
+   "to": "S-10",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-11",
+   "to": "S-04",
+   "type": "depends_on"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-04",
+   "type": "relates"
+  },
+  {
+   "from": "D-08",
+   "to": "D-03",
+   "type": "supersedes"
+  },
+  {
+   "from": "S-12",
+   "to": "W3",
+   "type": "part_of"
+  },
+  {
+   "from": "S-12",
+   "to": "S-03",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-13",
+   "to": "W4",
+   "type": "part_of"
+  },
+  {
+   "from": "S-13",
+   "to": "S-03",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-14",
+   "to": "W1",
+   "type": "part_of"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-14",
+   "type": "relates"
+  },
+  {
+   "from": "S-15",
+   "to": "W2",
+   "type": "part_of"
+  },
+  {
+   "from": "S-15",
+   "to": "S-12",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-15",
+   "to": "S-01",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-16",
+   "to": "W6",
+   "type": "part_of"
+  },
+  {
+   "from": "S-16",
+   "to": "S-09",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-16",
+   "to": "S-04",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-17",
+   "to": "W1",
+   "type": "part_of"
+  },
+  {
+   "from": "S-18",
+   "to": "W6",
+   "type": "part_of"
+  },
+  {
+   "from": "S-18",
+   "to": "S-14",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-18",
+   "to": "S-02",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-19",
+   "to": "W2",
+   "type": "part_of"
+  },
+  {
+   "from": "S-19",
+   "to": "S-16",
+   "type": "depends_on"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-17",
+   "type": "relates"
+  },
+  {
+   "from": "D-10",
+   "to": "D-01",
+   "type": "supersedes"
+  },
+  {
+   "from": "S-20",
+   "to": "W1",
+   "type": "part_of"
+  },
+  {
+   "from": "S-20",
+   "to": "S-02",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-20",
+   "to": "S-14",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-21",
+   "to": "W6",
+   "type": "part_of"
+  },
+  {
+   "from": "S-22",
+   "to": "W6",
+   "type": "part_of"
+  },
+  {
+   "from": "S-15",
+   "to": "F-09",
+   "type": "blocked_by"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-18",
+   "type": "relates"
+  },
+  {
+   "from": "S-23",
+   "to": "W5",
+   "type": "part_of"
+  },
+  {
+   "from": "S-24",
+   "to": "W1",
+   "type": "part_of"
+  },
+  {
+   "from": "S-24",
+   "to": "S-03",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-25",
+   "to": "W2",
+   "type": "part_of"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-20",
+   "type": "relates"
+  },
+  {
+   "from": "S-26",
+   "to": "W4",
+   "type": "part_of"
+  },
+  {
+   "from": "S-26",
+   "to": "S-09",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-27",
+   "to": "W3",
+   "type": "part_of"
+  },
+  {
+   "from": "S-27",
+   "to": "S-01",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-27",
+   "to": "S-23",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-28",
+   "to": "W6",
+   "type": "part_of"
+  },
+  {
+   "from": "S-28",
+   "to": "S-10",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-29",
+   "to": "W1",
+   "type": "part_of"
+  },
+  {
+   "from": "S-29",
+   "to": "S-27",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-30",
+   "to": "W4",
+   "type": "part_of"
+  },
+  {
+   "from": "S-30",
+   "to": "S-11",
+   "type": "depends_on"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-21",
+   "type": "relates"
+  },
+  {
+   "from": "D-13",
+   "to": "D-04",
+   "type": "supersedes"
+  },
+  {
+   "from": "S-31",
+   "to": "W3",
+   "type": "part_of"
+  },
+  {
+   "from": "S-31",
+   "to": "S-13",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-31",
+   "to": "S-15",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-32",
+   "to": "W1",
+   "type": "part_of"
+  },
+  {
+   "from": "S-32",
+   "to": "S-20",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-33",
+   "to": "W3",
+   "type": "part_of"
+  },
+  {
+   "from": "S-33",
+   "to": "S-18",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-34",
+   "to": "W6",
+   "type": "part_of"
+  },
+  {
+   "from": "S-34",
+   "to": "S-23",
+   "type": "depends_on"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-22",
+   "type": "relates"
+  },
+  {
+   "from": "S-35",
+   "to": "W5",
+   "type": "part_of"
+  },
+  {
+   "from": "S-35",
+   "to": "S-25",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-36",
+   "to": "W5",
+   "type": "part_of"
+  },
+  {
+   "from": "S-36",
+   "to": "S-34",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-36",
+   "to": "S-07",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-37",
+   "to": "W6",
+   "type": "part_of"
+  },
+  {
+   "from": "S-37",
+   "to": "S-05",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-37",
+   "to": "S-31",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-38",
+   "to": "W5",
+   "type": "part_of"
+  },
+  {
+   "from": "S-38",
+   "to": "S-18",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-38",
+   "to": "S-36",
+   "type": "depends_on"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-35",
+   "type": "relates"
+  },
+  {
+   "from": "D-16",
+   "to": "D-12",
+   "type": "supersedes"
+  },
+  {
+   "from": "S-39",
+   "to": "W5",
+   "type": "part_of"
+  },
+  {
+   "from": "S-40",
+   "to": "W4",
+   "type": "part_of"
+  },
+  {
+   "from": "S-40",
+   "to": "S-13",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-41",
+   "to": "W3",
+   "type": "part_of"
+  },
+  {
+   "from": "S-41",
+   "to": "S-07",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-42",
+   "to": "W5",
+   "type": "part_of"
+  },
+  {
+   "from": "S-42",
+   "to": "S-41",
+   "type": "depends_on"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-41",
+   "type": "relates"
+  },
+  {
+   "from": "S-43",
+   "to": "W1",
+   "type": "part_of"
+  },
+  {
+   "from": "S-43",
+   "to": "S-08",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-44",
+   "to": "W1",
+   "type": "part_of"
+  },
+  {
+   "from": "S-44",
+   "to": "S-32",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-44",
+   "to": "S-02",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-45",
+   "to": "W5",
+   "type": "part_of"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-39",
+   "type": "relates"
+  },
+  {
+   "from": "D-19",
+   "to": "D-06",
+   "type": "supersedes"
+  },
+  {
+   "from": "S-46",
+   "to": "W2",
+   "type": "part_of"
+  },
+  {
+   "from": "S-47",
+   "to": "W3",
+   "type": "part_of"
+  },
+  {
+   "from": "S-47",
+   "to": "S-09",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-47",
+   "to": "S-31",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-48",
+   "to": "W3",
+   "type": "part_of"
+  },
+  {
+   "from": "S-48",
+   "to": "S-05",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-48",
+   "to": "S-02",
+   "type": "depends_on"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-23",
+   "type": "relates"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-39",
+   "type": "relates"
+  },
+  {
+   "from": "S-43",
+   "to": "Q-11",
+   "type": "blocked_by"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-26",
+   "type": "relates"
+  },
+  {
+   "from": "D-23",
+   "to": "D-02",
+   "type": "supersedes"
+  },
+  {
+   "from": "S-49",
+   "to": "W2",
+   "type": "part_of"
+  },
+  {
+   "from": "S-49",
+   "to": "Q-12",
+   "type": "blocked_by"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-39",
+   "type": "relates"
+  }
+ ]
+}

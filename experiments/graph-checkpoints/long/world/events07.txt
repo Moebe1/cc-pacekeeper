@@ -1,0 +1,16 @@
+ASSISTANT: Setting K-09 (outbox purge age) to 58h for now.
+ASSISTANT: Changing K-07 (idempotency key TTL) from 39min to 61min, because Keiko measured 47880 errors per hour.
+USER: Decision D-11 on idempotency key store: go with redis. Reason: it cost about $71192 a month.
+ASSISTANT: New subtask S-23 'turnstone' in W5: deprecate the legacy export endpoint.
+ASSISTANT: New subtask S-24 'shrike' in W1: batch small postings, after S-03.
+ASSISTANT: New subtask S-25 'grebe' in W2: order events per account.
+ASSISTANT: S-18 (petrel) is done and merged.
+ASSISTANT: Starting S-24 (shrike).
+ASSISTANT: Starting the treecreeper work.
+ASSISTANT: Starting S-05 (linnet).
+ASSISTANT: Found bug F-10: retry storm on bus outage at api/middleware/idempotency.go:855. This blocks the linnet work until it's fixed.
+ASSISTANT: Found bug F-11: N+1 query in statements at api/middleware/idempotency.go:537. This blocks the shrike work until it's fixed.
+ASSISTANT: Fixed F-04 (float rounding on refunds) in commit 54eb3a0. S-08 is unblocked and back in progress.
+ASSISTANT: Question Q-04 for you, no rush: is it ok to drop the legacy CSV export?
+USER: On Q-03 (can backfill run during business hours): only after 22:00.
+ASSISTANT: Context is nearly full, saving here. Next up: S-20 (knot): open the PR against the integration branch.

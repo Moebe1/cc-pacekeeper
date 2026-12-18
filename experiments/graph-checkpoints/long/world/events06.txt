@@ -1,0 +1,19 @@
+USER: New rule C-08: every migration must have a tested down step. Please stick to it.
+USER: Changing K-08 (canary tenant share) from 1.5% to 12.3%, because p99 hit 4689ms in the soak test.
+USER: Changing K-06 (ingest queue max depth) from 6630 msgs to 3329 msgs, because Lars measured 1000 errors per hour.
+USER: Scrap D-01. For trace sampling we now use ratio-5pct instead of parent-based (D-10), because replay broke for tenant t-42159.
+ASSISTANT: I looked at rewriting ingest in Rust (R-04) and ruled it out: nobody on call can maintain it. Not doing that.
+ASSISTANT: New subtask S-20 'knot' in W1: split the ingest queue per tenant, after S-02, S-14.
+ASSISTANT: New subtask S-21 'treecreeper' in W6: cut over tenant batch B.
+ASSISTANT: New subtask S-22 'starling' in W6: set alerts on reconciliation drift.
+ASSISTANT: S-17 (curlew) is done and merged.
+ASSISTANT: S-12 (bittern) is done and merged.
+ASSISTANT: S-02 (tern) is done and merged.
+ASSISTANT: Starting the petrel work.
+ASSISTANT: Starting S-20 (knot).
+ASSISTANT: Starting the harrier work.
+ASSISTANT: Found bug F-09: off-by-one in batch cursor at internal/ingest/callbacks.go:350. This blocks the harrier work until it's fixed.
+ASSISTANT: Fixed F-08 (leaked goroutine per consumer) in commit df34956.
+ASSISTANT: Question Q-03 for you, no rush: can backfill run during business hours?
+USER: On Q-02 (should webhook retries back off per partner): no, global.
+ASSISTANT: Context is nearly full, saving here. Next up: S-18 (petrel): open the PR against the integration branch.

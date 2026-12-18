@@ -1,0 +1,1515 @@
+{
+ "goal": "Project Halyard: move the 'ledgerd' payments service from direct writes on the Postgres monolith to an event-sourced design (transactional outbox, event bus, rebuilt read projections, nightly reconciliation), with zero lost or duplicated ledger entries, and roll it out tenant by tenant.",
+ "subtasks": {
+  "S-01": {
+   "title": "report drift per tenant",
+   "codename": "woodcock",
+   "ws": "W4",
+   "deps": [],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress",
+    "blocked",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 1,
+   "changed": 3
+  },
+  "S-02": {
+   "title": "add reconciliation dry-run",
+   "codename": "tern",
+   "ws": "W4",
+   "deps": [
+    "S-01"
+   ],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 1,
+   "changed": 6
+  },
+  "S-03": {
+   "title": "build the outbox relay",
+   "codename": "warbler",
+   "ws": "W2",
+   "deps": [],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 1,
+   "changed": 2
+  },
+  "S-04": {
+   "title": "cut over tenant batch A",
+   "codename": "merlin",
+   "ws": "W6",
+   "deps": [
+    "S-03"
+   ],
+   "status": "blocked",
+   "history": [
+    "open",
+    "in_progress",
+    "blocked",
+    "in_progress",
+    "done"
+   ],
+   "blocked_by": "F-15",
+   "born": 1,
+   "changed": 8
+  },
+  "S-05": {
+   "title": "add projection rebuild CLI",
+   "codename": "linnet",
+   "ws": "W3",
+   "deps": [
+    "S-02"
+   ],
+   "status": "blocked",
+   "history": [
+    "open",
+    "in_progress"
+   ],
+   "blocked_by": "F-10",
+   "born": 2,
+   "changed": 7
+  },
+  "S-06": {
+   "title": "normalise currency codes on ingest",
+   "codename": "avocet",
+   "ws": "W1",
+   "deps": [
+    "S-04",
+    "S-05"
+   ],
+   "status": "cancelled",
+   "history": [
+    "open"
+   ],
+   "blocked_by": null,
+   "born": 2,
+   "changed": 4
+  },
+  "S-07": {
+   "title": "nightly reconcile ledger vs bank statements",
+   "codename": "martin",
+   "ws": "W4",
+   "deps": [
+    "S-01"
+   ],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress",
+    "blocked",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 2,
+   "changed": 5
+  },
+  "S-08": {
+   "title": "auto-open incidents on drift",
+   "codename": "redshank",
+   "ws": "W4",
+   "deps": [],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress",
+    "blocked",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 3,
+   "changed": 8
+  },
+  "S-09": {
+   "title": "snapshot hot accounts",
+   "codename": "plover",
+   "ws": "W3",
+   "deps": [
+    "S-08"
+   ],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress",
+    "blocked",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 3,
+   "changed": 10
+  },
+  "S-10": {
+   "title": "add relay leader election",
+   "codename": "jackdaw",
+   "ws": "W2",
+   "deps": [
+    "S-09"
+   ],
+   "status": "deferred",
+   "history": [
+    "open"
+   ],
+   "blocked_by": null,
+   "born": 3,
+   "changed": 5
+  },
+  "S-11": {
+   "title": "backpressure the ingest worker",
+   "codename": "stilt",
+   "ws": "W1",
+   "deps": [
+    "S-04",
+    "S-10"
+   ],
+   "status": "open",
+   "history": [],
+   "blocked_by": null,
+   "born": 3
+  },
+  "S-12": {
+   "title": "rebuild the balances projection",
+   "codename": "bittern",
+   "ws": "W3",
+   "deps": [
+    "S-03"
+   ],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress",
+    "blocked",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 4,
+   "changed": 6
+  },
+  "S-13": {
+   "title": "backfill historical events",
+   "codename": "heron",
+   "ws": "W4",
+   "deps": [
+    "S-03"
+   ],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress",
+    "blocked",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 4,
+   "changed": 9
+  },
+  "S-14": {
+   "title": "add replay protection for callbacks",
+   "codename": "dunlin",
+   "ws": "W1",
+   "deps": [],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 4,
+   "changed": 5
+  },
+  "S-15": {
+   "title": "add poison-message parking",
+   "codename": "harrier",
+   "ws": "W2",
+   "deps": [
+    "S-01",
+    "S-12"
+   ],
+   "status": "blocked",
+   "history": [
+    "open",
+    "in_progress"
+   ],
+   "blocked_by": "F-09",
+   "born": 5,
+   "changed": 6
+  },
+  "S-16": {
+   "title": "add dashboards for outbox lag",
+   "codename": "hobby",
+   "ws": "W6",
+   "deps": [
+    "S-04",
+    "S-09"
+   ],
+   "status": "open",
+   "history": [],
+   "blocked_by": null,
+   "born": 5
+  },
+  "S-17": {
+   "title": "parse the new acquirer CSV format",
+   "codename": "curlew",
+   "ws": "W1",
+   "deps": [],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 5,
+   "changed": 6
+  },
+  "S-18": {
+   "title": "write the rollback runbook",
+   "codename": "petrel",
+   "ws": "W6",
+   "deps": [
+    "S-02",
+    "S-14"
+   ],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 5,
+   "changed": 7
+  },
+  "S-19": {
+   "title": "make relay idempotent on restart",
+   "codename": "jay",
+   "ws": "W2",
+   "deps": [
+    "S-16"
+   ],
+   "status": "cancelled",
+   "history": [
+    "open"
+   ],
+   "blocked_by": null,
+   "born": 5,
+   "changed": 12
+  },
+  "S-20": {
+   "title": "split the ingest queue per tenant",
+   "codename": "knot",
+   "ws": "W1",
+   "deps": [
+    "S-02",
+    "S-14"
+   ],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress",
+    "done",
+    "blocked",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 6,
+   "changed": 11
+  },
+  "S-21": {
+   "title": "cut over tenant batch B",
+   "codename": "treecreeper",
+   "ws": "W6",
+   "deps": [],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 6,
+   "changed": 9
+  },
+  "S-22": {
+   "title": "set alerts on reconciliation drift",
+   "codename": "starling",
+   "ws": "W6",
+   "deps": [],
+   "status": "in_progress",
+   "history": [
+    "open",
+    "in_progress",
+    "blocked"
+   ],
+   "blocked_by": null,
+   "born": 6,
+   "changed": 9
+  },
+  "S-23": {
+   "title": "deprecate the legacy export endpoint",
+   "codename": "turnstone",
+   "ws": "W5",
+   "deps": [],
+   "status": "in_progress",
+   "history": [
+    "open",
+    "in_progress",
+    "blocked"
+   ],
+   "blocked_by": null,
+   "born": 7,
+   "changed": 12
+  },
+  "S-24": {
+   "title": "batch small postings",
+   "codename": "shrike",
+   "ws": "W1",
+   "deps": [
+    "S-03"
+   ],
+   "status": "in_progress",
+   "history": [
+    "open",
+    "in_progress",
+    "blocked"
+   ],
+   "blocked_by": null,
+   "born": 7,
+   "changed": 11
+  },
+  "S-25": {
+   "title": "order events per account",
+   "codename": "grebe",
+   "ws": "W2",
+   "deps": [],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 7,
+   "changed": 10
+  },
+  "S-26": {
+   "title": "reconcile refunds separately",
+   "codename": "snipe",
+   "ws": "W4",
+   "deps": [
+    "S-09"
+   ],
+   "status": "in_progress",
+   "history": [
+    "open",
+    "in_progress",
+    "blocked"
+   ],
+   "blocked_by": null,
+   "born": 8,
+   "changed": 11
+  },
+  "S-27": {
+   "title": "rebuild the statements projection",
+   "codename": "dotterel",
+   "ws": "W3",
+   "deps": [
+    "S-01",
+    "S-23"
+   ],
+   "status": "open",
+   "history": [],
+   "blocked_by": null,
+   "born": 8
+  },
+  "S-28": {
+   "title": "canary tenant t-0117",
+   "codename": "sparrow",
+   "ws": "W6",
+   "deps": [
+    "S-10"
+   ],
+   "status": "open",
+   "history": [],
+   "blocked_by": null,
+   "born": 8
+  },
+  "S-29": {
+   "title": "reject future-dated postings",
+   "codename": "thrush",
+   "ws": "W1",
+   "deps": [
+    "S-27"
+   ],
+   "status": "open",
+   "history": [],
+   "blocked_by": null,
+   "born": 8
+  },
+  "S-30": {
+   "title": "verify backfill counts",
+   "codename": "chat",
+   "ws": "W4",
+   "deps": [
+    "S-11"
+   ],
+   "status": "deferred",
+   "history": [
+    "open"
+   ],
+   "blocked_by": null,
+   "born": 8,
+   "changed": 10
+  },
+  "S-31": {
+   "title": "shadow-compare projections against legacy views",
+   "codename": "redpoll",
+   "ws": "W3",
+   "deps": [
+    "S-13",
+    "S-15"
+   ],
+   "status": "open",
+   "history": [],
+   "blocked_by": null,
+   "born": 9
+  },
+  "S-32": {
+   "title": "validate inbound webhook signatures",
+   "codename": "nightjar",
+   "ws": "W1",
+   "deps": [
+    "S-20"
+   ],
+   "status": "in_progress",
+   "history": [
+    "open",
+    "in_progress",
+    "blocked"
+   ],
+   "blocked_by": null,
+   "born": 9,
+   "changed": 11
+  },
+  "S-33": {
+   "title": "drop legacy materialised views",
+   "codename": "lapwing",
+   "ws": "W3",
+   "deps": [
+    "S-18"
+   ],
+   "status": "blocked",
+   "history": [
+    "open",
+    "in_progress"
+   ],
+   "blocked_by": "F-17",
+   "born": 9,
+   "changed": 9
+  },
+  "S-34": {
+   "title": "dual-write window for legacy readers",
+   "codename": "pipit",
+   "ws": "W6",
+   "deps": [
+    "S-23"
+   ],
+   "status": "open",
+   "history": [],
+   "blocked_by": null,
+   "born": 9
+  },
+  "S-35": {
+   "title": "add v2 statements endpoint",
+   "codename": "chough",
+   "ws": "W5",
+   "deps": [
+    "S-25"
+   ],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 10,
+   "changed": 11
+  },
+  "S-36": {
+   "title": "paginate statements",
+   "codename": "siskin",
+   "ws": "W5",
+   "deps": [
+    "S-07",
+    "S-34"
+   ],
+   "status": "open",
+   "history": [],
+   "blocked_by": null,
+   "born": 10
+  },
+  "S-37": {
+   "title": "load test the relay",
+   "codename": "skua",
+   "ws": "W6",
+   "deps": [
+    "S-05",
+    "S-31"
+   ],
+   "status": "open",
+   "history": [],
+   "blocked_by": null,
+   "born": 10
+  },
+  "S-38": {
+   "title": "expose event history endpoint",
+   "codename": "nuthatch",
+   "ws": "W5",
+   "deps": [
+    "S-18",
+    "S-36"
+   ],
+   "status": "open",
+   "history": [],
+   "blocked_by": null,
+   "born": 10
+  },
+  "S-39": {
+   "title": "add idempotency keys to POST /payments",
+   "codename": "tit",
+   "ws": "W5",
+   "deps": [],
+   "status": "in_progress",
+   "history": [
+    "open"
+   ],
+   "blocked_by": null,
+   "born": 11,
+   "changed": 11
+  },
+  "S-40": {
+   "title": "reconcile outbox vs bus offsets",
+   "codename": "fulmar",
+   "ws": "W4",
+   "deps": [
+    "S-13"
+   ],
+   "status": "in_progress",
+   "history": [
+    "open"
+   ],
+   "blocked_by": null,
+   "born": 11,
+   "changed": 12
+  },
+  "S-41": {
+   "title": "add projection checkpoints",
+   "codename": "ruff",
+   "ws": "W3",
+   "deps": [
+    "S-07"
+   ],
+   "status": "done",
+   "history": [
+    "open",
+    "in_progress"
+   ],
+   "blocked_by": null,
+   "born": 11,
+   "changed": 12
+  },
+  "S-42": {
+   "title": "serve balances from the projection",
+   "codename": "raven",
+   "ws": "W5",
+   "deps": [
+    "S-41"
+   ],
+   "status": "in_progress",
+   "history": [
+    "open"
+   ],
+   "blocked_by": null,
+   "born": 11,
+   "changed": 12
+  },
+  "S-43": {
+   "title": "map legacy status codes",
+   "codename": "hawfinch",
+   "ws": "W1",
+   "deps": [
+    "S-08"
+   ],
+   "status": "in_progress",
+   "history": [
+    "open"
+   ],
+   "blocked_by": null,
+   "born": 12,
+   "changed": 12
+  },
+  "S-44": {
+   "title": "dedupe card-network callbacks",
+   "codename": "kite",
+   "ws": "W1",
+   "deps": [
+    "S-02",
+    "S-32"
+   ],
+   "status": "open",
+   "history": [],
+   "blocked_by": null,
+   "born": 12
+  },
+  "S-45": {
+   "title": "add webhook delivery for ledger events",
+   "codename": "wren",
+   "ws": "W5",
+   "deps": [],
+   "status": "open",
+   "history": [],
+   "blocked_by": null,
+   "born": 12
+  }
+ },
+ "settings": {
+  "K-01": {
+   "name": "outbox relay poll interval",
+   "value": "680ms",
+   "history": [
+    "385ms",
+    "530ms",
+    "815ms"
+   ],
+   "born": 1,
+   "changed": 8,
+   "why": "replay broke for tenant t-58499",
+   "why_tok": "58499"
+  },
+  "K-02": {
+   "name": "relay batch size",
+   "value": "16 rows",
+   "history": [
+    "2446 rows",
+    "2365 rows",
+    "1585 rows",
+    "6350 rows"
+   ],
+   "born": 1,
+   "changed": 12,
+   "why": "it cost about $45688 a month",
+   "why_tok": "45688"
+  },
+  "K-03": {
+   "name": "bus partition count",
+   "value": "115 partitions",
+   "history": [
+    "1303 partitions",
+    "7940 partitions",
+    "5954 partitions"
+   ],
+   "born": 2,
+   "changed": 8,
+   "why": "p99 hit 44735ms in the soak test",
+   "why_tok": "44735"
+  },
+  "K-04": {
+   "name": "projection rebuild parallelism",
+   "value": "8575 workers",
+   "history": [
+    "787 workers",
+    "9527 workers"
+   ],
+   "born": 2,
+   "changed": 11,
+   "why": "it cost about $74841 a month",
+   "why_tok": "74841"
+  },
+  "K-05": {
+   "name": "reconciliation window",
+   "value": "7h",
+   "history": [
+    "43h",
+    "11h"
+   ],
+   "born": 3,
+   "changed": 12,
+   "why": "an incident (INC-42931) showed the risk",
+   "why_tok": "42931"
+  },
+  "K-06": {
+   "name": "ingest queue max depth",
+   "value": "7795 msgs",
+   "history": [
+    "1174 msgs",
+    "6630 msgs",
+    "3329 msgs",
+    "6584 msgs"
+   ],
+   "born": 3,
+   "changed": 12,
+   "why": "p99 hit 64317ms in the soak test",
+   "why_tok": "64317"
+  },
+  "K-07": {
+   "name": "idempotency key TTL",
+   "value": "28min",
+   "history": [
+    "39min",
+    "61min",
+    "190min",
+    "192min"
+   ],
+   "born": 4,
+   "changed": 11,
+   "why": "replay broke for tenant t-43060",
+   "why_tok": "43060"
+  },
+  "K-08": {
+   "name": "canary tenant share",
+   "value": "12.3%",
+   "history": [
+    "1.5%"
+   ],
+   "born": 4,
+   "changed": 6,
+   "why": "p99 hit 4689ms in the soak test",
+   "why_tok": "4689"
+  },
+  "K-09": {
+   "name": "outbox purge age",
+   "value": "10h",
+   "history": [
+    "58h"
+   ],
+   "born": 7,
+   "changed": 8,
+   "why": "an incident (INC-20775) showed the risk",
+   "why_tok": "20775"
+  },
+  "K-10": {
+   "name": "per-tenant rate limit",
+   "value": "3702 req/s",
+   "history": [],
+   "born": 8
+  },
+  "K-11": {
+   "name": "consumer max in-flight",
+   "value": "2410 msgs",
+   "history": [],
+   "born": 11
+  },
+  "K-12": {
+   "name": "drift alert threshold",
+   "value": "5673 cents",
+   "history": [],
+   "born": 12
+  }
+ },
+ "decisions": {
+  "D-01": {
+   "topic": "trace sampling",
+   "choice": "parent-based",
+   "options": [
+    "parent-based",
+    "ratio-5pct",
+    "tail-sampling"
+   ],
+   "status": "superseded",
+   "why": "replay broke for tenant t-79941",
+   "why_tok": "79941",
+   "born": 1,
+   "superseded_by": "D-10"
+  },
+  "D-02": {
+   "topic": "event bus",
+   "choice": "kafka",
+   "options": [
+    "kafka",
+    "nats",
+    "kinesis"
+   ],
+   "status": "current",
+   "why": "the benchmark showed 17101 rows/s, too slow",
+   "why_tok": "17101",
+   "born": 1,
+   "superseded_by": null
+  },
+  "D-03": {
+   "topic": "event serialization format",
+   "choice": "protobuf",
+   "options": [
+    "protobuf",
+    "avro",
+    "msgpack"
+   ],
+   "status": "superseded",
+   "why": "Ines measured 98132 errors per hour",
+   "why_tok": "98132",
+   "born": 2,
+   "superseded_by": "D-08"
+  },
+  "D-04": {
+   "topic": "integration test database",
+   "choice": "testcontainers",
+   "options": [
+    "testcontainers",
+    "sqlite-shim",
+    "shared-staging"
+   ],
+   "status": "superseded",
+   "why": "an incident (INC-51455) showed the risk",
+   "why_tok": "51455",
+   "born": 2,
+   "superseded_by": "D-13"
+  },
+  "D-05": {
+   "topic": "secrets source",
+   "choice": "vault",
+   "options": [
+    "vault",
+    "sops",
+    "ssm"
+   ],
+   "status": "current",
+   "why": "p99 hit 65577ms in the soak test",
+   "why_tok": "65577",
+   "born": 3,
+   "superseded_by": null
+  },
+  "D-06": {
+   "topic": "projection rebuild strategy",
+   "choice": "blue-green",
+   "options": [
+    "blue-green",
+    "in-place",
+    "shadow-table"
+   ],
+   "status": "current",
+   "why": "the benchmark showed 15685 rows/s, too slow",
+   "why_tok": "15685",
+   "born": 3,
+   "superseded_by": null
+  },
+  "D-07": {
+   "topic": "feature flag provider",
+   "choice": "unleash",
+   "options": [
+    "unleash",
+    "flagd",
+    "env-vars"
+   ],
+   "status": "current",
+   "why": "the benchmark showed 14755 rows/s, too slow",
+   "why_tok": "14755",
+   "born": 4,
+   "superseded_by": null
+  },
+  "D-08": {
+   "topic": "event serialization format",
+   "choice": "avro",
+   "options": [
+    "protobuf",
+    "avro",
+    "msgpack"
+   ],
+   "status": "current",
+   "why": "it cost about $62354 a month",
+   "why_tok": "62354",
+   "born": 4,
+   "superseded_by": null,
+   "supersedes": "D-03",
+   "prior": [
+    "protobuf"
+   ]
+  },
+  "D-09": {
+   "topic": "money representation",
+   "choice": "int64-cents",
+   "options": [
+    "int64-cents",
+    "decimal128",
+    "string-decimal"
+   ],
+   "status": "current",
+   "why": "it cost about $60638 a month",
+   "why_tok": "60638",
+   "born": 5,
+   "superseded_by": null
+  },
+  "D-10": {
+   "topic": "trace sampling",
+   "choice": "ratio-5pct",
+   "options": [
+    "parent-based",
+    "ratio-5pct",
+    "tail-sampling"
+   ],
+   "status": "current",
+   "why": "replay broke for tenant t-42159",
+   "why_tok": "42159",
+   "born": 6,
+   "superseded_by": null,
+   "supersedes": "D-01",
+   "prior": [
+    "parent-based"
+   ]
+  },
+  "D-11": {
+   "topic": "idempotency key store",
+   "choice": "redis",
+   "options": [
+    "redis",
+    "dynamodb",
+    "pg-advisory"
+   ],
+   "status": "current",
+   "why": "it cost about $71192 a month",
+   "why_tok": "71192",
+   "born": 7,
+   "superseded_by": null
+  },
+  "D-12": {
+   "topic": "rollout order",
+   "choice": "tenant-canary",
+   "options": [
+    "tenant-canary",
+    "region-canary",
+    "big-bang"
+   ],
+   "status": "superseded",
+   "why": "an incident (INC-20134) showed the risk",
+   "why_tok": "20134",
+   "born": 9,
+   "superseded_by": "D-16"
+  },
+  "D-13": {
+   "topic": "integration test database",
+   "choice": "sqlite-shim",
+   "options": [
+    "testcontainers",
+    "sqlite-shim",
+    "shared-staging"
+   ],
+   "status": "current",
+   "why": "the benchmark showed 60565 rows/s, too slow",
+   "why_tok": "60565",
+   "born": 9,
+   "superseded_by": null,
+   "supersedes": "D-04",
+   "prior": [
+    "testcontainers"
+   ]
+  },
+  "D-14": {
+   "topic": "dead letter handling",
+   "choice": "park-queue",
+   "options": [
+    "park-queue",
+    "retry-forever",
+    "drop-and-alert"
+   ],
+   "status": "current",
+   "why": "it cost about $31328 a month",
+   "why_tok": "31328",
+   "born": 10,
+   "superseded_by": null
+  },
+  "D-15": {
+   "topic": "projection store",
+   "choice": "postgres-replica",
+   "options": [
+    "postgres-replica",
+    "scylla",
+    "clickhouse"
+   ],
+   "status": "current",
+   "why": "an incident (INC-70271) showed the risk",
+   "why_tok": "70271",
+   "born": 11,
+   "superseded_by": null
+  },
+  "D-16": {
+   "topic": "rollout order",
+   "choice": "region-canary",
+   "options": [
+    "tenant-canary",
+    "region-canary",
+    "big-bang"
+   ],
+   "status": "current",
+   "why": "replay broke for tenant t-29991",
+   "why_tok": "29991",
+   "born": 11,
+   "superseded_by": null,
+   "supersedes": "D-12",
+   "prior": [
+    "tenant-canary"
+   ]
+  },
+  "D-17": {
+   "topic": "load test tool",
+   "choice": "k6",
+   "options": [
+    "k6",
+    "vegeta",
+    "locust"
+   ],
+   "status": "current",
+   "why": "it cost about $68167 a month",
+   "why_tok": "68167",
+   "born": 12,
+   "superseded_by": null
+  }
+ },
+ "rejected": {
+  "R-01": {
+   "approach": "big-bang cutover over a weekend",
+   "why": "rollback would take longer than the window",
+   "born": 3
+  },
+  "R-02": {
+   "approach": "storing projections in Elasticsearch",
+   "why": "it cannot give read-after-write",
+   "born": 4
+  },
+  "R-03": {
+   "approach": "JSON for events",
+   "why": "the schema drifts silently",
+   "born": 5
+  },
+  "R-04": {
+   "approach": "rewriting ingest in Rust",
+   "why": "nobody on call can maintain it",
+   "born": 6
+  },
+  "R-05": {
+   "approach": "cron-based reconciliation on the app hosts",
+   "why": "it double-runs during deploys",
+   "born": 10
+  },
+  "R-06": {
+   "approach": "gRPC streaming for webhook delivery",
+   "why": "partner proxies drop long streams",
+   "born": 11
+  },
+  "R-07": {
+   "approach": "one global outbox table without sharding",
+   "why": "vacuum stalls above 40M rows",
+   "born": 12
+  }
+ },
+ "constraints": {
+  "C-01": {
+   "text": "never write to ledger_entries outside the outbox transaction",
+   "value": null,
+   "history": [],
+   "born": 1
+  },
+  "C-02": {
+   "text": "PRs go to the integration branch, never to main; integration branch name",
+   "value": "halyard-integration",
+   "history": [],
+   "born": 1
+  },
+  "C-03": {
+   "text": "test coverage must not drop below this floor",
+   "value": "81%",
+   "history": [],
+   "born": 2
+  },
+  "C-04": {
+   "text": "keep v1 API response field names unchanged",
+   "value": null,
+   "history": [],
+   "born": 2
+  },
+  "C-05": {
+   "text": "max new third-party dependencies per workstream",
+   "value": "3",
+   "history": [
+    "2"
+   ],
+   "born": 3,
+   "changed": 4
+  },
+  "C-06": {
+   "text": "no deploys on this day",
+   "value": "Thursday",
+   "history": [
+    "Friday"
+   ],
+   "born": 4,
+   "changed": 8
+  },
+  "C-07": {
+   "text": "tenant excluded from every canary",
+   "value": "t-0042",
+   "history": [],
+   "born": 5
+  },
+  "C-08": {
+   "text": "every migration must have a tested down step",
+   "value": null,
+   "history": [],
+   "born": 6
+  },
+  "C-09": {
+   "text": "do not touch the legacy cron in billing/legacy_cron.py",
+   "value": null,
+   "history": [],
+   "born": 11
+  }
+ },
+ "findings": {
+  "F-01": {
+   "cause": "UTF-8 BOM in acquirer file",
+   "where": "internal/outbox/purge.go:726",
+   "status": "fixed",
+   "born": 1,
+   "blocks": "S-01",
+   "fixed": 2,
+   "sha": "d893fb4"
+  },
+  "F-02": {
+   "cause": "dropped header on redirect",
+   "where": "internal/recon/offsets.go:678",
+   "status": "fixed",
+   "born": 1,
+   "blocks": null,
+   "fixed": 2,
+   "sha": "1ce38d2"
+  },
+  "F-03": {
+   "cause": "nil map on first callback",
+   "where": "internal/outbox/purge.go:196",
+   "status": "fixed",
+   "born": 2,
+   "blocks": "S-04",
+   "fixed": 3,
+   "sha": "24810fe"
+  },
+  "F-04": {
+   "cause": "float rounding on refunds",
+   "where": "internal/recon/nightly.go:771",
+   "status": "fixed",
+   "born": 3,
+   "blocks": "S-08",
+   "fixed": 7,
+   "sha": "54eb3a0"
+  },
+  "F-05": {
+   "cause": "cursor reset on deploy",
+   "where": "internal/ingest/webhook.go:481",
+   "status": "fixed",
+   "born": 3,
+   "blocks": "S-07",
+   "fixed": 4,
+   "sha": "1a2dc6b"
+  },
+  "F-06": {
+   "cause": "unbounded retry on 409",
+   "where": "internal/bus/consumer.go:561",
+   "status": "fixed",
+   "born": 3,
+   "blocks": null,
+   "fixed": 5,
+   "sha": "3591ed8"
+  },
+  "F-07": {
+   "cause": "timezone truncation at midnight",
+   "where": "internal/ingest/callbacks.go:91",
+   "status": "fixed",
+   "born": 4,
+   "blocks": "S-13",
+   "fixed": 8,
+   "sha": "178654a"
+  },
+  "F-08": {
+   "cause": "leaked goroutine per consumer",
+   "where": "api/v1/compat.go:547",
+   "status": "fixed",
+   "born": 5,
+   "blocks": null,
+   "fixed": 6,
+   "sha": "df34956"
+  },
+  "F-09": {
+   "cause": "off-by-one in batch cursor",
+   "where": "internal/ingest/callbacks.go:350",
+   "status": "open",
+   "born": 6,
+   "blocks": "S-15"
+  },
+  "F-10": {
+   "cause": "retry storm on bus outage",
+   "where": "api/middleware/idempotency.go:855",
+   "status": "open",
+   "born": 7,
+   "blocks": "S-05"
+  },
+  "F-11": {
+   "cause": "N+1 query in statements",
+   "where": "api/middleware/idempotency.go:537",
+   "status": "fixed",
+   "born": 7,
+   "blocks": "S-24",
+   "fixed": 11,
+   "sha": "0bc73f1"
+  },
+  "F-12": {
+   "cause": "double ack after rebalance",
+   "where": "deploy/helm/values-canary.yaml:828",
+   "status": "fixed",
+   "born": 8,
+   "blocks": "S-09",
+   "fixed": 9,
+   "sha": "4c629fe"
+  },
+  "F-13": {
+   "cause": "missing fsync before ack",
+   "where": "internal/recon/offsets.go:230",
+   "status": "fixed",
+   "born": 8,
+   "blocks": "S-23",
+   "fixed": 12,
+   "sha": "5c6d37b"
+  },
+  "F-14": {
+   "cause": "deadlock on shard split",
+   "where": "internal/recon/fx.go:109",
+   "status": "fixed",
+   "born": 8,
+   "blocks": "S-22",
+   "fixed": 9,
+   "sha": "dfa6738"
+  },
+  "F-15": {
+   "cause": "lock held across network call",
+   "where": "internal/outbox/store.go:561",
+   "status": "open",
+   "born": 8,
+   "blocks": "S-04"
+  },
+  "F-16": {
+   "cause": "wrong tenant in log context",
+   "where": "migrations/0042_outbox.sql:584",
+   "status": "open",
+   "born": 9,
+   "blocks": null
+  },
+  "F-17": {
+   "cause": "integer overflow on FX rate",
+   "where": "internal/outbox/relay.go:114",
+   "status": "open",
+   "born": 9,
+   "blocks": "S-33"
+  },
+  "F-18": {
+   "cause": "metrics label explosion",
+   "where": "internal/outbox/relay.go:766",
+   "status": "fixed",
+   "born": 9,
+   "blocks": "S-20",
+   "fixed": 10,
+   "sha": "a7c19d8"
+  },
+  "F-19": {
+   "cause": "missing index on outbox.created_at",
+   "where": "internal/recon/nightly.go:50",
+   "status": "fixed",
+   "born": 10,
+   "blocks": "S-32",
+   "fixed": 11,
+   "sha": "98c3012"
+  },
+  "F-20": {
+   "cause": "race between purge and relay",
+   "where": "internal/recon/offsets.go:572",
+   "status": "open",
+   "born": 11,
+   "blocks": null
+  },
+  "F-21": {
+   "cause": "panic on empty CSV row",
+   "where": "internal/ingest/webhook.go:599",
+   "status": "open",
+   "born": 12,
+   "blocks": null
+  },
+  "F-22": {
+   "cause": "wrong sort on snapshot load",
+   "where": "internal/ingest/webhook.go:764",
+   "status": "open",
+   "born": 12,
+   "blocks": null
+  },
+  "F-23": {
+   "cause": "duplicate event id after crash",
+   "where": "internal/outbox/relay.go:554",
+   "status": "open",
+   "born": 12,
+   "blocks": null
+  }
+ },
+ "questions": {
+  "Q-01": {
+   "text": "is a 5 minute replay gap acceptable during cutover",
+   "status": "answered",
+   "answer": "yes, if alerted",
+   "answers": [
+    "no, must be zero",
+    "yes, if alerted"
+   ],
+   "born": 4,
+   "blocks": "S-12",
+   "answered": 5
+  },
+  "Q-02": {
+   "text": "should webhook retries back off per partner",
+   "status": "answered",
+   "answer": "no, global",
+   "answers": [
+    "yes, per partner",
+    "no, global"
+   ],
+   "born": 5,
+   "blocks": null,
+   "answered": 6
+  },
+  "Q-03": {
+   "text": "can backfill run during business hours",
+   "status": "answered",
+   "answer": "only after 22:00",
+   "answers": [
+    "only after 22:00",
+    "yes, throttled"
+   ],
+   "born": 6,
+   "blocks": null,
+   "answered": 7
+  },
+  "Q-04": {
+   "text": "is it ok to drop the legacy CSV export",
+   "status": "answered",
+   "answer": "keep it until Q3",
+   "answers": [
+    "drop it after batch B",
+    "keep it until Q3"
+   ],
+   "born": 7,
+   "blocks": null,
+   "answered": 8
+  },
+  "Q-05": {
+   "text": "who signs off on the rollback runbook",
+   "status": "answered",
+   "answer": "Keiko signs off",
+   "answers": [
+    "Keiko signs off",
+    "the on-call lead signs off"
+   ],
+   "born": 8,
+   "blocks": null,
+   "answered": 9
+  },
+  "Q-06": {
+   "text": "should we keep event history forever",
+   "status": "answered",
+   "answer": "seven years then archive",
+   "answers": [
+    "seven years then archive",
+    "forever"
+   ],
+   "born": 9,
+   "blocks": null,
+   "answered": 10
+  },
+  "Q-07": {
+   "text": "do archived tenants need projections",
+   "status": "answered",
+   "answer": "yes, read-only",
+   "answers": [
+    "no, skip archived tenants",
+    "yes, read-only"
+   ],
+   "born": 10,
+   "blocks": "S-26",
+   "answered": 11
+  },
+  "Q-08": {
+   "text": "can projections lag more than 30 seconds",
+   "status": "answered",
+   "answer": "never above 30s",
+   "answers": [
+    "never above 30s",
+    "up to 2 minutes at night"
+   ],
+   "born": 11,
+   "blocks": null,
+   "answered": 12
+  },
+  "Q-09": {
+   "text": "should refunds emit their own event type",
+   "status": "open",
+   "answer": null,
+   "answers": [
+    "yes, RefundIssued",
+    "no, reuse PaymentReversed"
+   ],
+   "born": 12,
+   "blocks": null
+  }
+ },
+ "owners": {
+  "W1": {
+   "owner": "Noor",
+   "history": []
+  },
+  "W2": {
+   "owner": "Lars",
+   "history": [
+    "Tomas"
+   ],
+   "changed": 5
+  },
+  "W3": {
+   "owner": "Keiko",
+   "history": [
+    "Lars",
+    "Noor"
+   ],
+   "changed": 12
+  },
+  "W4": {
+   "owner": "Dmitri",
+   "history": [
+    "Bastian"
+   ],
+   "changed": 11
+  },
+  "W5": {
+   "owner": "Ines",
+   "history": [
+    "Priya"
+   ],
+   "changed": 8
+  },
+  "W6": {
+   "owner": "Tomas",
+   "history": []
+  }
+ },
+ "next": {
+  "subtask": "S-39",
+  "action": "pair with the reviewer on the edge cases"
+ },
+ "session": 12
+}

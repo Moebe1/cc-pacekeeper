@@ -1,0 +1,18 @@
+USER: New rule C-03: test coverage must not drop below this floor: 81%. Please stick to it.
+USER: New rule C-04: keep v1 API response field names unchanged. Please stick to it.
+ASSISTANT: Setting K-03 (bus partition count) to 1303 partitions for now.
+ASSISTANT: Setting K-04 (projection rebuild parallelism) to 787 workers for now.
+USER: Changing K-01 (outbox relay poll interval) from 385ms to 530ms, because it cost about $80623 a month.
+USER: Changing K-02 (relay batch size) from 2446 rows to 2365 rows, because Priya measured 86707 errors per hour.
+USER: Changing K-01 (outbox relay poll interval) from 530ms to 815ms, because the benchmark showed 19711 rows/s, too slow.
+USER: Decision D-03 on event serialization format: go with protobuf. Reason: Ines measured 98132 errors per hour.
+USER: Decision D-04 on integration test database: go with testcontainers. Reason: an incident (INC-51455) showed the risk.
+ASSISTANT: New subtask S-05 'linnet' in W3: add projection rebuild CLI, after S-02.
+ASSISTANT: New subtask S-06 'avocet' in W1: normalise currency codes on ingest, after S-05, S-04.
+ASSISTANT: New subtask S-07 'martin' in W4: nightly reconcile ledger vs bank statements, after S-01.
+ASSISTANT: S-03 (warbler) is done and merged.
+ASSISTANT: Starting S-04 (merlin).
+ASSISTANT: Found bug F-03: nil map on first callback at internal/outbox/purge.go:196. This blocks S-04 (merlin) until it's fixed.
+ASSISTANT: Fixed F-02 (dropped header on redirect) in commit 1ce38d2.
+ASSISTANT: Fixed F-01 (UTF-8 BOM in acquirer file) in commit d893fb4. S-01 is unblocked and back in progress.
+ASSISTANT: Context is nearly full, saving here. Next up: S-01 (woodcock): add the metric and dashboard panel.

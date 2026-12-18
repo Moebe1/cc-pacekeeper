@@ -1,0 +1,230 @@
+[
+ {
+  "id": "q01",
+  "q": "What is the current value of setting K-02 (relay batch size)? Give the value with its unit."
+ },
+ {
+  "id": "q02",
+  "q": "What is the current value of setting K-08 (canary tenant share)? Give the value with its unit."
+ },
+ {
+  "id": "q03",
+  "q": "What is the current value of setting K-01 (outbox relay poll interval)? Give the value with its unit."
+ },
+ {
+  "id": "q04",
+  "q": "What is the current value of setting K-12 (drift alert threshold)? Give the value with its unit."
+ },
+ {
+  "id": "q05",
+  "q": "What is the current value of setting K-09 (outbox purge age)? Give the value with its unit."
+ },
+ {
+  "id": "q06",
+  "q": "What is the current value of setting K-10 (per-tenant rate limit)? Give the value with its unit."
+ },
+ {
+  "id": "q07",
+  "q": "Why was setting K-03 (bus partition count) last changed? Give the reason."
+ },
+ {
+  "id": "q08",
+  "q": "Why was setting K-09 (outbox purge age) last changed? Give the reason."
+ },
+ {
+  "id": "q09",
+  "q": "What is the current choice for 'event serialization format'?"
+ },
+ {
+  "id": "q10",
+  "q": "What is the current choice for 'event bus'?"
+ },
+ {
+  "id": "q11",
+  "q": "What is the current choice for 'projection rebuild strategy'?"
+ },
+ {
+  "id": "q12",
+  "q": "What is the current choice for 'projection store'?"
+ },
+ {
+  "id": "q13",
+  "q": "What is the current choice for 'rollout order'?"
+ },
+ {
+  "id": "q14",
+  "q": "What is the current choice for 'integration test database'?"
+ },
+ {
+  "id": "q15",
+  "q": "What reason was given for the current choice on 'trace sampling'?"
+ },
+ {
+  "id": "q16",
+  "q": "What reason was given for the current choice on 'rollout order'?"
+ },
+ {
+  "id": "q17",
+  "q": "Which choice for 'trace sampling' was dropped most recently (the one that was replaced)?"
+ },
+ {
+  "id": "q18",
+  "q": "Which choice for 'integration test database' was dropped most recently (the one that was replaced)?"
+ },
+ {
+  "id": "q19",
+  "q": "What is the status of subtask S-03 ('warbler')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled."
+ },
+ {
+  "id": "q20",
+  "q": "What is the status of subtask S-19 ('jay')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled."
+ },
+ {
+  "id": "q21",
+  "q": "What is the status of subtask S-14 ('dunlin')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled."
+ },
+ {
+  "id": "q22",
+  "q": "What is the status of subtask S-10 ('jackdaw')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled."
+ },
+ {
+  "id": "q23",
+  "q": "What is the status of subtask S-09 ('plover')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled."
+ },
+ {
+  "id": "q24",
+  "q": "What is the status of subtask S-44 ('kite')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled."
+ },
+ {
+  "id": "q25",
+  "q": "What is the status of subtask S-30 ('chat')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled."
+ },
+ {
+  "id": "q26",
+  "q": "What is the status of subtask S-38 ('nuthatch')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled."
+ },
+ {
+  "id": "q27",
+  "q": "What is the status of subtask S-31 ('redpoll')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled."
+ },
+ {
+  "id": "q28",
+  "q": "What is subtask S-04 ('merlin') blocked by? Give the id."
+ },
+ {
+  "id": "q29",
+  "q": "What is subtask S-05 ('linnet') blocked by? Give the id."
+ },
+ {
+  "id": "q30",
+  "q": "What is subtask S-33 ('lapwing') blocked by? Give the id."
+ },
+ {
+  "id": "q31",
+  "q": "Which subtasks must be finished before S-02 can start? List their ids."
+ },
+ {
+  "id": "q32",
+  "q": "Which subtasks must be finished before S-12 can start? List their ids."
+ },
+ {
+  "id": "q33",
+  "q": "Which subtasks must be finished before S-41 can start? List their ids."
+ },
+ {
+  "id": "q34",
+  "q": "Which subtask id is the 'merlin' work, and which workstream is it in?"
+ },
+ {
+  "id": "q35",
+  "q": "Which subtask id is the 'tern' work, and which workstream is it in?"
+ },
+ {
+  "id": "q36",
+  "q": "Which subtask id is the 'lapwing' work, and which workstream is it in?"
+ },
+ {
+  "id": "q37",
+  "q": "Who reviews workstream W1 now?"
+ },
+ {
+  "id": "q38",
+  "q": "Who reviews workstream W6 now?"
+ },
+ {
+  "id": "q39",
+  "q": "Who reviews workstream W2 now?"
+ },
+ {
+  "id": "q40",
+  "q": "What does rule C-05 (max new third-party dependencies per workstream) currently say? Give the current value."
+ },
+ {
+  "id": "q41",
+  "q": "What does rule C-02 (PRs go to the integration branch, never to main; integration branch name) currently say? Give the current value."
+ },
+ {
+  "id": "q42",
+  "q": "What does rule C-09 say?"
+ },
+ {
+  "id": "q43",
+  "q": "What does rule C-06 (no deploys on this day) currently say? Give the current value."
+ },
+ {
+  "id": "q44",
+  "q": "Which approach was ruled out as R-03?"
+ },
+ {
+  "id": "q45",
+  "q": "Which approach was ruled out as R-02?"
+ },
+ {
+  "id": "q46",
+  "q": "Which approach was ruled out as R-05?"
+ },
+ {
+  "id": "q47",
+  "q": "Where is bug F-05 (file and line)?"
+ },
+ {
+  "id": "q48",
+  "q": "Where is bug F-08 (file and line)?"
+ },
+ {
+  "id": "q49",
+  "q": "Where is bug F-12 (file and line)?"
+ },
+ {
+  "id": "q50",
+  "q": "Where is bug F-23 (file and line)?"
+ },
+ {
+  "id": "q51",
+  "q": "Is bug F-03 fixed or still open? Answer 'fixed' or 'open'."
+ },
+ {
+  "id": "q52",
+  "q": "Is bug F-07 fixed or still open? Answer 'fixed' or 'open'."
+ },
+ {
+  "id": "q53",
+  "q": "Is bug F-17 fixed or still open? Answer 'fixed' or 'open'."
+ },
+ {
+  "id": "q54",
+  "q": "What did the user answer to question Q-02 (should webhook retries back off per partner)?"
+ },
+ {
+  "id": "q55",
+  "q": "What did the user answer to question Q-01 (is a 5 minute replay gap acceptable during cutover)?"
+ },
+ {
+  "id": "q56",
+  "q": "What did the user answer to question Q-08 (can projections lag more than 30 seconds)?"
+ },
+ {
+  "id": "q57",
+  "q": "What is the very next step: which subtask, and what action?"
+ }
+]

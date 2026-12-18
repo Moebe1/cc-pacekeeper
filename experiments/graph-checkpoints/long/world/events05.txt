@@ -1,0 +1,21 @@
+USER: New rule C-07: tenant excluded from every canary: t-0042. Please stick to it.
+USER: Tomas is off W2 (outbox) now; Lars reviews W2 from here on.
+USER: Changing K-06 (ingest queue max depth) from 1174 msgs to 6630 msgs, because Keiko measured 73299 errors per hour.
+USER: Changing K-03 (bus partition count) from 7940 partitions to 5954 partitions, because it cost about $73454 a month.
+USER: Decision D-09 on money representation: go with int64-cents. Reason: it cost about $60638 a month.
+ASSISTANT: I looked at JSON for events (R-03) and ruled it out: the schema drifts silently. Not doing that.
+ASSISTANT: New subtask S-15 'harrier' in W2: add poison-message parking, after S-12, S-01.
+ASSISTANT: New subtask S-16 'hobby' in W6: add dashboards for outbox lag, after S-09, S-04.
+ASSISTANT: New subtask S-17 'curlew' in W1: parse the new acquirer CSV format.
+ASSISTANT: New subtask S-18 'petrel' in W6: write the rollback runbook, after S-14, S-02.
+ASSISTANT: New subtask S-19 'jay' in W2: make relay idempotent on restart, after S-16.
+ASSISTANT: the martin work is done and merged.
+ASSISTANT: S-14 (dunlin) is done and merged.
+ASSISTANT: Starting the curlew work.
+ASSISTANT: Starting S-02 (tern).
+ASSISTANT: Found bug F-08: leaked goroutine per consumer at api/v1/compat.go:547. Logging it; not blocking anything yet.
+ASSISTANT: Fixed F-06 (unbounded retry on 409) in commit 3591ed8.
+ASSISTANT: Question Q-02 for you, no rush: should webhook retries back off per partner?
+USER: On Q-01 (is a 5 minute replay gap acceptable during cutover): yes, if alerted. Go ahead with S-12.
+USER: Park S-10 (jackdaw): not this quarter.
+ASSISTANT: Context is nearly full, saving here. Next up: S-17 (curlew): open the PR against the integration branch.

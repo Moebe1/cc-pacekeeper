@@ -1,0 +1,21 @@
+[
+{"op":"set","id":"W2","set":{"owner":"Amara","why":"user: Lars is off W2; Amara reviews W2 from here on"}},
+{"op":"set","id":"K-02","set":{"value":"6319 rows","why":"user: Ravi measured 32991 errors per hour"}},
+{"op":"set","id":"K-08","set":{"value":"15.9%","why":"user: p99 hit 78144ms in the soak test"}},
+{"op":"add","node":{"id":"D-22","type":"decision","text":"retry policy","value":"expo-jitter","why":"user: it cost about $12643 a month","status":"current"}},
+{"op":"supersede","old":"D-02","node":{"id":"D-23","type":"decision","text":"event bus","value":"nats","why":"user: replay broke for tenant t-4733 (kafka scrapped)","status":"current"}},
+{"op":"add","node":{"id":"R-11","type":"rejected","text":"per-request DB transactions for idempotency","why":"it deadlocks under retries"}},
+{"op":"add","node":{"id":"Q-12","type":"question","text":"do FX reconciliations need the bank's mid rate?","status":"open"}},
+{"op":"add","node":{"id":"S-49","type":"subtask","text":"swift: write ledger rows and outbox rows in one transaction","status":"blocked","why":"added and started this session; on hold until user answers Q-12"}},
+{"op":"link","from":"S-49","to":"W2","type":"part_of"},
+{"op":"link","from":"S-49","to":"Q-12","type":"blocked_by"},
+{"op":"set","id":"S-42","set":{"status":"done"}},
+{"op":"set","id":"S-05","set":{"status":"done"}},
+{"op":"set","id":"S-32","set":{"status":"done"}},
+{"op":"set","id":"S-44","set":{"status":"in_progress"}},
+{"op":"set","id":"S-48","set":{"status":"in_progress"}},
+{"op":"set","id":"S-38","set":{"status":"deferred","why":"user: parked, not this quarter"}},
+{"op":"set","id":"F-24","set":{"status":"fixed","value":"0f13892"}},
+{"op":"set","id":"F-16","set":{"status":"fixed","value":"586342b"}},
+{"op":"next","text":"S-39 (tit): add the metric and dashboard panel","subtask":"S-39"}
+]

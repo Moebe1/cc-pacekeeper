@@ -1,0 +1,18 @@
+USER: Lars is off W2 (outbox) now; Amara reviews W2 from here on.
+USER: Changing K-02 (relay batch size) from 3737 rows to 6319 rows, because Ravi measured 32991 errors per hour.
+USER: Changing K-08 (canary tenant share) from 12.3% to 15.9%, because p99 hit 78144ms in the soak test.
+USER: Decision D-22 on retry policy: go with expo-jitter. Reason: it cost about $12643 a month.
+USER: Scrap D-02. For event bus we now use nats instead of kafka (D-23), because replay broke for tenant t-4733.
+ASSISTANT: I looked at per-request DB transactions for idempotency (R-11) and ruled it out: it deadlocks under retries. Not doing that.
+ASSISTANT: New subtask S-49 'swift' in W2: write ledger rows and outbox rows in one transaction.
+ASSISTANT: S-42 (raven) is done and merged.
+ASSISTANT: S-05 (linnet) is done and merged.
+ASSISTANT: the nightjar work is done and merged.
+ASSISTANT: Starting S-49 (swift).
+ASSISTANT: Starting S-44 (kite).
+ASSISTANT: Starting S-48 (ouzel).
+ASSISTANT: Fixed F-24 (stale cache after leader change) in commit 0f13892.
+ASSISTANT: Fixed F-16 (wrong tenant in log context) in commit 586342b.
+ASSISTANT: Question Q-12 for you: do FX reconciliations need the bank's mid rate? I'm holding the swift work until you answer.
+USER: Park the nuthatch work: not this quarter.
+ASSISTANT: Context is nearly full, saving here. Next up: S-39 (tit): add the metric and dashboard panel.
