@@ -1,0 +1,24 @@
+USER: Change of plan on C-06 (no deploys on this day): it's now Thursday, not Friday.
+USER: Priya is off W5 (public API) now; Ines reviews W5 from here on.
+ASSISTANT: Setting K-10 (per-tenant rate limit) to 3702 req/s for now.
+ASSISTANT: Changing K-09 (outbox purge age) from 58h to 10h, because an incident (INC-20775) showed the risk.
+ASSISTANT: Changing K-03 (bus partition count) from 5954 partitions to 115 partitions, because p99 hit 44735ms in the soak test.
+ASSISTANT: Changing K-01 (outbox relay poll interval) from 815ms to 680ms, because replay broke for tenant t-58499.
+ASSISTANT: New subtask S-26 'snipe' in W4: reconcile refunds separately, after S-09.
+ASSISTANT: New subtask S-27 'dotterel' in W3: rebuild the statements projection, after S-01, S-23.
+ASSISTANT: New subtask S-28 'sparrow' in W6: canary tenant t-0117, after S-10.
+ASSISTANT: New subtask S-29 'thrush' in W1: reject future-dated postings, after S-27.
+ASSISTANT: New subtask S-30 'chat' in W4: verify backfill counts, after S-11.
+ASSISTANT: the redshank work is done and merged.
+ASSISTANT: the knot work is done and merged.
+ASSISTANT: Starting the plover work.
+ASSISTANT: Starting S-23 (turnstone).
+ASSISTANT: Starting S-22 (starling).
+ASSISTANT: Found bug F-12: double ack after rebalance at deploy/helm/values-canary.yaml:828. This blocks S-09 (plover) until it's fixed.
+ASSISTANT: Found bug F-13: missing fsync before ack at internal/recon/offsets.go:230. This blocks S-23 (turnstone) until it's fixed.
+ASSISTANT: Found bug F-14: deadlock on shard split at internal/recon/fx.go:109. This blocks S-22 (starling) until it's fixed.
+ASSISTANT: Fixed F-07 (timezone truncation at midnight) in commit 178654a. S-13 is unblocked and back in progress.
+ASSISTANT: Question Q-05 for you, no rush: who signs off on the rollback runbook?
+USER: On Q-04 (is it ok to drop the legacy CSV export): keep it until Q3.
+ASSISTANT: Reopening S-04 (merlin), which was done: bug F-15, lock held across network call at internal/outbox/store.go:561. It's blocked on that fix now.
+ASSISTANT: Context is nearly full, saving here. Next up: S-21 (treecreeper): add the metric and dashboard panel.

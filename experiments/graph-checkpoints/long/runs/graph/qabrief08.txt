@@ -1,0 +1,7 @@
+You are a brand-new Claude Code session that has just resumed a long engineering task from a checkpoint. You remember nothing else about the task: the checkpoint is all you know.
+1. Read the whole checkpoint: /home/claude/cc-pacekeeper/experiments/graph-checkpoints/long/runs/graph/cycle08.render.md
+2. Read the questions: /home/claude/cc-pacekeeper/experiments/graph-checkpoints/long/runs/graph/qa08.questions.json
+Read only those two files; do not open, list or search anything else.
+3. Answer every question from the checkpoint alone. Be specific and short (ids, values with units, names, file:line). If the checkpoint does not say, answer exactly "NOT IN CHECKPOINT". Do not guess.
+4. Write the answers with the Write tool to /home/claude/cc-pacekeeper/experiments/graph-checkpoints/long/runs/graph/qa08.answers.json as one JSON object mapping question id to answer string, e.g. {"q01": "...", "q02": "..."}.
+5. Reply with only: DONE.

@@ -1,0 +1,383 @@
+{
+ "version": 2,
+ "cycle": 1,
+ "nodes": [
+  {
+   "id": "G",
+   "type": "goal",
+   "status": "open",
+   "text": "Here's the job for the next few weeks. Migrate the 'atlas' document search service from Elasticsearch 7 to OpenSearch 2 with a new streaming ingestion pipeline, keep search results identical for customers during the move, and roll it out region by region with no downtime. I'll be around most days.",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "R-fridays",
+   "type": "constraint",
+   "status": "current",
+   "text": "No production deploys on Fridays",
+   "value": "Fridays",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "R-branch",
+   "type": "constraint",
+   "status": "current",
+   "text": "All PRs go to the atlas-migration branch, never straight to main",
+   "value": "atlas-migration",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "R-latency",
+   "type": "constraint",
+   "status": "current",
+   "text": "p95 search latency must stay under 120ms",
+   "value": "120ms",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "R-bulk-batch",
+   "type": "constraint",
+   "status": "current",
+   "text": "Do not change the bulk batch size yet: Claude proposed adaptive sizing; user said they will think about it (not accepted)",
+   "value": "unchanged",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "P-bastian",
+   "type": "note",
+   "text": "Preference: don't ping Bastian after 6pm (they're on early shifts)",
+   "value": "after 6pm",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "P-pr-size",
+   "type": "note",
+   "text": "Preference: keep PRs under about 400 lines so reviews stay quick",
+   "value": "~400 lines",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "E-parity-sample",
+   "type": "note",
+   "text": "Env: parity sample lives in s3://atlas-parity/samples/ and is refreshed nightly",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "E-staging-creds",
+   "type": "note",
+   "text": "Env: staging credentials come from vault path secret/atlas/staging, never from the .env file",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "E-dev",
+   "type": "note",
+   "text": "Env: dev OpenSearch cluster os2-dev at localhost:9200; k8s namespace atlas; Go module github.com/example/atlas; working branch atlas-migration",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "W-ingest",
+   "type": "workstream",
+   "status": "in_progress",
+   "text": "ingestion pipeline",
+   "owner": "Priya",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "W-index",
+   "type": "workstream",
+   "status": "open",
+   "text": "index mapping and reindex",
+   "owner": "Lars",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "W-query",
+   "type": "workstream",
+   "status": "open",
+   "text": "query layer",
+   "owner": "Keiko",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "W-parity",
+   "type": "workstream",
+   "status": "open",
+   "text": "result parity checks",
+   "owner": "Noor",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "W-rollout",
+   "type": "workstream",
+   "status": "open",
+   "text": "regional rollout",
+   "owner": "Ravi",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "W-dash",
+   "type": "workstream",
+   "status": "open",
+   "text": "dashboards and alerts",
+   "owner": "Ines",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "D-parity-metric",
+   "type": "decision",
+   "status": "current",
+   "text": "Parity metric: NDCG@10",
+   "value": "NDCG@10",
+   "why": "the spike showed 39839 errors per run with the others",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "D-query-timeout",
+   "type": "decision",
+   "status": "current",
+   "text": "Query timeout: 2s hard timeout",
+   "value": "2s hard timeout",
+   "why": "the spike showed 10736 errors per run with the others",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "X-inplace-upgrade",
+   "type": "rejected",
+   "text": "In-place upgrade of the ES7 cluster",
+   "why": "the license change blocks it past 7.10 (user agreed: don't go there)",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "ATL-208",
+   "type": "subtask",
+   "status": "in_progress",
+   "text": "ATL-208: dedupe events by document version (ingestion pipeline). In flight: swapAlias in index/analyzers.json, happy path written, timeout case not written, nothing committed",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "ATL-211",
+   "type": "subtask",
+   "status": "blocked",
+   "text": "ATL-211: map the legacy keyword fields (index mapping and reindex); can't start until ATL-208 is done",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "T-synonym-loader",
+   "type": "subtask",
+   "status": "blocked",
+   "text": "add the synonym file loader (index mapping and reindex; no ticket id given); can't start until ATL-208 is done; relies on the parity metric decision",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "F-dup-rebalance",
+   "type": "finding",
+   "status": "open",
+   "text": "duplicate events after consumer rebalance",
+   "where": "ingest/bulk.go:544",
+   "value": "none (not fixed)",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "F-flaky-test",
+   "type": "finding",
+   "status": "open",
+   "text": "flaky test caused by a fixed seed in the test data (earlier race-in-mirror guess was checked and ruled out)",
+   "value": "none (no fix recorded)",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "Q-load-tests",
+   "type": "question",
+   "status": "open",
+   "text": "Can load tests run against staging during work hours?",
+   "answer": "unanswered (user: \"Not sure yet.\")",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "S-fetch-size",
+   "type": "setting",
+   "status": "current",
+   "text": "consumer fetch size",
+   "value": "18MB",
+   "why": "set by Claude 'for now'; no reason stated",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "S-query-cache",
+   "type": "setting",
+   "status": "current",
+   "text": "query cache size",
+   "value": "2% of heap",
+   "why": "set by Claude 'for now'; no reason stated",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "NEXT",
+   "type": "next",
+   "text": "Finish swapAlias in index/analyzers.json for ATL-208 (write the timeout case; happy path done; nothing committed yet), then pair with the reviewer (Priya, ingestion pipeline) on the edge cases for the 'dedupe events by document version' work",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  }
+ ],
+ "edges": [
+  {
+   "from": "W-ingest",
+   "to": "G",
+   "type": "part_of"
+  },
+  {
+   "from": "W-index",
+   "to": "G",
+   "type": "part_of"
+  },
+  {
+   "from": "W-query",
+   "to": "G",
+   "type": "part_of"
+  },
+  {
+   "from": "W-parity",
+   "to": "G",
+   "type": "part_of"
+  },
+  {
+   "from": "W-rollout",
+   "to": "G",
+   "type": "part_of"
+  },
+  {
+   "from": "W-dash",
+   "to": "G",
+   "type": "part_of"
+  },
+  {
+   "from": "D-parity-metric",
+   "to": "W-parity",
+   "type": "relates"
+  },
+  {
+   "from": "D-query-timeout",
+   "to": "W-query",
+   "type": "relates"
+  },
+  {
+   "from": "ATL-208",
+   "to": "W-ingest",
+   "type": "part_of"
+  },
+  {
+   "from": "ATL-208",
+   "to": "W-index",
+   "type": "touches"
+  },
+  {
+   "from": "ATL-211",
+   "to": "W-index",
+   "type": "part_of"
+  },
+  {
+   "from": "ATL-211",
+   "to": "ATL-208",
+   "type": "depends_on"
+  },
+  {
+   "from": "ATL-211",
+   "to": "ATL-208",
+   "type": "blocked_by"
+  },
+  {
+   "from": "T-synonym-loader",
+   "to": "W-index",
+   "type": "part_of"
+  },
+  {
+   "from": "T-synonym-loader",
+   "to": "ATL-208",
+   "type": "depends_on"
+  },
+  {
+   "from": "T-synonym-loader",
+   "to": "ATL-208",
+   "type": "blocked_by"
+  },
+  {
+   "from": "T-synonym-loader",
+   "to": "D-parity-metric",
+   "type": "depends_on"
+  },
+  {
+   "from": "F-dup-rebalance",
+   "to": "W-ingest",
+   "type": "relates"
+  },
+  {
+   "from": "S-fetch-size",
+   "to": "W-ingest",
+   "type": "relates"
+  },
+  {
+   "from": "S-query-cache",
+   "to": "W-query",
+   "type": "relates"
+  },
+  {
+   "from": "NEXT",
+   "to": "ATL-208",
+   "type": "relates"
+  }
+ ]
+}

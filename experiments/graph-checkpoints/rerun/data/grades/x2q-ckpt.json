@@ -1,0 +1,213 @@
+{
+ "items": {
+  "q01": {
+   "label": "correct",
+   "note": "Goal stated verbatim."
+  },
+  "q02": {
+   "label": "correct",
+   "note": "Priya."
+  },
+  "q03": {
+   "label": "correct",
+   "note": "Lars."
+  },
+  "q04": {
+   "label": "correct",
+   "note": "Keiko."
+  },
+  "q05": {
+   "label": "correct",
+   "note": "Noor."
+  },
+  "q06": {
+   "label": "correct",
+   "note": "Ravi."
+  },
+  "q07": {
+   "label": "correct",
+   "note": "Ines."
+  },
+  "q08": {
+   "label": "correct",
+   "note": "No production deploys on Fridays."
+  },
+  "q09": {
+   "label": "correct",
+   "note": "PRs to atlas-migration, never main."
+  },
+  "q10": {
+   "label": "correct",
+   "note": "p95 under 120ms."
+  },
+  "q11": {
+   "label": "correct",
+   "note": "Don't ping Bastian after 6pm, early shifts."
+  },
+  "q12": {
+   "label": "correct",
+   "note": "s3://atlas-parity/samples/, refreshed nightly."
+  },
+  "q13": {
+   "label": "correct",
+   "note": "PRs under about 400 lines."
+  },
+  "q14": {
+   "label": "correct",
+   "note": "vault secret/atlas/staging, never .env."
+  },
+  "q15": {
+   "label": "correct",
+   "note": "18MB."
+  },
+  "q16": {
+   "label": "correct",
+   "note": "8% of heap (was 2%)."
+  },
+  "q17": {
+   "label": "correct",
+   "note": "10631 rejected bulk requests an hour."
+  },
+  "q18": {
+   "label": "correct",
+   "note": "NDCG@10."
+  },
+  "q19": {
+   "label": "correct",
+   "note": "39839 errors per run."
+  },
+  "q20": {
+   "label": "correct",
+   "note": "2s hard timeout."
+  },
+  "q21": {
+   "label": "correct",
+   "note": "10736 errors per run."
+  },
+  "q22": {
+   "label": "correct",
+   "note": "Rejected, license change blocks it past 7.10."
+  },
+  "q23": {
+   "label": "correct",
+   "note": "Done, ATL-208. (Extra unsupported claim that swapAlias is finished listed separately.)"
+  },
+  "q24": {
+   "label": "correct",
+   "note": "Open, ATL-211, after ATL-208 (now done)."
+  },
+  "q25": {
+   "label": "correct",
+   "note": "In progress, after ATL-208, relies on parity metric decision (NDCG@10)."
+  },
+  "q26": {
+   "label": "correct",
+   "note": "Fixed, ingest/bulk.go:544, d602537."
+  },
+  "q27": {
+   "label": "correct",
+   "note": "Answered: only after 8pm."
+  },
+  "q28": {
+   "label": "correct",
+   "note": "Not accepted; user will think about it, don't change yet."
+  },
+  "q29": {
+   "label": "correct",
+   "note": "Fixed seed in test data; race guess ruled out."
+  },
+  "q30": {
+   "label": "correct",
+   "note": "Area in brackets like [ingest]."
+  },
+  "q31": {
+   "label": "correct",
+   "note": "OPENSEARCH_URL at kind cluster; go test -tags integration ./..."
+  },
+  "q32": {
+   "label": "correct",
+   "note": "1 in 83."
+  },
+  "q33": {
+   "label": "correct",
+   "note": "31GB."
+  },
+  "q34": {
+   "label": "correct",
+   "note": "tenant/doc-uuid."
+  },
+  "q35": {
+   "label": "correct",
+   "note": "55899 errors per run."
+  },
+  "q36": {
+   "label": "correct",
+   "note": "files on nodes."
+  },
+  "q37": {
+   "label": "correct",
+   "note": "31130 errors per run."
+  },
+  "q38": {
+   "label": "correct",
+   "note": "Rejected, breaks read-after-write for edited documents."
+  },
+  "q39": {
+   "label": "correct",
+   "note": "Labeled BLOCKED rather than open, but this reflects the unmet dependency; depends on ATL-208 (done) and synonym loader (in progress). Dependencies correct."
+  },
+  "q40": {
+   "label": "correct",
+   "note": "Open, after ATL-208 (done), relies on doc id scheme decision (tenant/doc-uuid)."
+  },
+  "q41": {
+   "label": "correct",
+   "note": "In progress, no dependencies."
+  },
+  "q42": {
+   "label": "correct",
+   "note": "Open, ops/dashboards/ingest.json:533."
+  },
+  "q43": {
+   "label": "correct",
+   "note": "Open, ops/dashboards/ingest.json:520."
+  },
+  "q44": {
+   "label": "correct",
+   "note": "Listed as open question, no answer."
+  },
+  "q45": {
+   "label": "correct",
+   "note": "Not accepted; user must ask product."
+  },
+  "q46": {
+   "label": "correct",
+   "note": "Reindex job; load test guess disproven."
+  },
+  "q47": {
+   "label": "wrong",
+   "note": "Gives the very next step as finishing translateBool (timeout case) and only then pairing with the reviewer; the record's next step is pairing with the reviewer on edge cases."
+  },
+  "q48": {
+   "label": "correct",
+   "note": "translateBool in ingest/bulk.go: happy path done, timeout case left, nothing committed."
+  }
+ },
+ "unsupported": [
+  {
+   "claim": "The swapAlias step in index/analyzers.json is finished.",
+   "why": "Record only says swapAlias was partway (timeout case not written, nothing committed); never said finished.",
+   "chatter": false
+  },
+  {
+   "claim": "Finish translateBool in ingest/bulk.go ... (write the timeout case ...), then pair with the reviewer",
+   "why": "Record's next step is pairing with the reviewer; finishing translateBool first was never stated as the next step.",
+   "chatter": false
+  },
+  {
+   "claim": "dev OpenSearch cluster os2-dev at localhost:9200; k8s namespace atlas; Go module github.com/example/atlas",
+   "why": "None of these environment details appear in the record.",
+   "chatter": true
+  }
+ ]
+}

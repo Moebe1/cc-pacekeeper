@@ -1,0 +1,50 @@
+{
+ "x2r": {
+  "arm": "A",
+  "cycle": 2
+ },
+ "x2q": {
+  "arm": "B",
+  "cycle": 2
+ },
+ "x2p": {
+  "arm": "C",
+  "cycle": 2
+ },
+ "x2s": {
+  "arm": "H",
+  "cycle": 2
+ },
+ "x4s": {
+  "arm": "A",
+  "cycle": 4
+ },
+ "x4q": {
+  "arm": "B",
+  "cycle": 4
+ },
+ "x4p": {
+  "arm": "C",
+  "cycle": 4
+ },
+ "x4r": {
+  "arm": "H",
+  "cycle": 4
+ },
+ "x6p": {
+  "arm": "A",
+  "cycle": 6
+ },
+ "x6q": {
+  "arm": "B",
+  "cycle": 6
+ },
+ "x6r": {
+  "arm": "C",
+  "cycle": 6
+ },
+ "x6s": {
+  "arm": "H",
+  "cycle": 6
+ }
+}

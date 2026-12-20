@@ -1,0 +1,19 @@
+⏺ My guess is the ingest lag is from GC pauses. Let me check.
+> Change to the freeze rule: it's Thursdays now, not Fridays. Everything else about it stays.
+⏺ I've set the retry ceiling to 204s for now.
+> Changing the consumer fetch size from 18MB to 40MB, because Noor's benchmark showed 96241 docs/s, too slow.
+> For the load test tool, go with k6.
+⏺ Adding a task ATL-242 under regional rollout: cut over eu-west-1. It can't start until the 'flag queries that drift above the threshold' work and the 'diff top-10 results per query' work is done.
+⏺ The 'add the query timeout guard' work is done and merged.
+⏺ Starting the 'batch writes to the bulk API' work.
+⏺ Starting the 'flag queries that drift above the threshold' work.
+⏺ Found a bug: missing refresh after bulk at parity/mirror.go:453. the 'batch writes to the bulk API' work is blocked until that's fixed.
+⏺ Fixed the off-by-one in the scroll cursor bug in afe1207. ATL-223 is unblocked.
+⏺ Question for you: can the parity mirror sample enterprise tenants? I'm holding the 'diff top-10 results per query' work until you answer.
+> I'll find out.
+> On your question (do we need per-tenant synonym files): yes, per tenant. Go ahead.
+⏺ Idea: we could rename the ingest service to atlas-stream. Want me to?
+> hmm, not sure, park it.
+⏺ Checked the earlier guess about the ingest lag: it was actually the consumer fetch size, GC is fine.
+⏺ I'm partway through loadSynonyms in deploy/opensearch/values.yaml for the 'flag queries that drift above the threshold' work: the happy path is written, the error branch is not, and nothing is committed yet.
+⏺ Context is nearly full, so I'll save a checkpoint here. Next up: finish the alias swap script for the 'flag queries that drift above the threshold' work.

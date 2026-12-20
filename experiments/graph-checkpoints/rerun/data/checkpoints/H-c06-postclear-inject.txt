@@ -1,0 +1,42 @@
+🔁 This session was just cleared. This is the active checkpoint for lane atlas-migration (6m ago, .claude-checkpoints/atlas-migration-2026-12-18T03-42-25Z.md):
+
+## Goal
+Migrate the 'atlas' document search service from Elasticsearch 7 to OpenSearch 2 with a new streaming ingestion pipeline, keep search results identical for customers during the move, and roll it out region by region with no downtime.
+
+## Next
+Write the failing test first for the 'flag queries that drift above the threshold' work (the assistant's last line, session 06), then finish the timeout case of translateBool in index/analyzers.json (happy path written, nothing committed). Still open from before: the alias swap script and the error branch of loadSynonyms in deploy/opensearch/values.yaml for the same work. Then run make lint and make test, commit with an [area] prefix, and open the PR against atlas-migration (never main), under about 400 lines. Verify with git log whether afe1207, 0fd258a and the claimed merges (ATL-230, ATL-223, query timeout guard) really landed. Blocked: 'diff top-10' (enterprise-tenants question), 'dual-read window for the mobile app' (timezone drift bug at query/builder.go:233), 'batch writes to the bulk API' (autocomplete archived question). Never log raw query strings. p95 must stay under 95ms. No production deploy on a Thursday. [TASK-flag-drift-queries]
+
+## Live work
+- IN_PROGRESS TASK-flag-drift-queries flag queries that drift above the threshold. No dependencies or blockers stated. [UNVERIFIED: added by the assistant; not confirmed by the user] [WS-parity]; why: No ticket ID given. Added by the assistant under result parity checks. Started this session. The threshold value was not stated.
+- BLOCKED TASK-diff-top10 diff top-10 results per query. It can't start until ATL-208 is done. It relies on the document id scheme decision. [WS-parity]; BLOCKED BY Q-mirror-enterprise-tenants (Can the parity mirror sample enterprise tenants? The assistant is holding the 'diff top-10 results per query' work until this is answered. User: "I'll find out." (pending user)); after ATL-208 (done), DEC-doc-id-scheme; why: No ticket ID given. On hold until the user answers whether the parity mirror can sample enterprise tenants (user: "I'll find out."). Its dependency ATL-208 was reported done (unverified).
+- BLOCKED TASK-dual-read-mobile dual-read window for the mobile app (ingest/bulk.go (translateBool)) [WS-rollout]; BLOCKED BY F-timezone-drift-date-math (Found a bug: timezone drift in date math at query/builder.go:233. The 'dual-read window for the mobile app' work is blocked until that's fixed.); why: No ticket ID given. Unblocked in session 05 (per-tenant synonym files answer), then blocked in session 06 by the timezone drift in date math bug (query/builder.go:233).
+- BLOCKED TASK-batch-bulk-writes batch writes to the bulk API. No dependencies stated. Was blocked by the missing refresh after bulk bug (reported fixed in 0fd258a, unverified); now held until the user answers whether autocomplete should include archived documents. [UNVERIFIED: added by the assistant; not confirmed by the user] [WS-ingest]; BLOCKED BY Q-autocomplete-archived (Should autocomplete include archived documents? (asked by the assistant, session 06) The assistant is holding the 'batch writes to the bulk API' work until this is answered. User later said "Not sure yet." (pending user)); why: No ticket ID given. Added by the assistant under ingestion pipeline. Session 06: missing refresh bug reported fixed, then held on the autocomplete question. Keep C-no-batch-size-change in mind: the user said not to change the bulk batch size yet.
+- OPEN TASK-backpressure-red backpressure when the cluster is red. Depends on the 'diff top-10 results per query' work and the 'dual-read window for the mobile app' work. No blockers stated. [WS-ingest]; after TASK-diff-top10, TASK-dual-read-mobile; why: No ticket ID given
+- OPEN ATL-233 write the new index template. It can't start until the 'backpressure when the cluster is red' work and the 'dual-read window for the mobile app' work is done. No other blockers stated. [UNVERIFIED: added by the assistant; not confirmed by the user. Its file is assumed from the task name; index/template.json was edited this session but not for this task explicitly] (index/template.json) [WS-index]; after TASK-backpressure-red, TASK-dual-read-mobile
+- OPEN ATL-242 cut over eu-west-1. Depends on the 'flag queries that drift above the threshold' work and the 'diff top-10 results per query' work. [UNVERIFIED: added by the assistant under regional rollout; not confirmed by the user] [WS-rollout]; after TASK-flag-drift-queries, TASK-diff-top10
+
+## Open questions
+- Q-status User asked 'what's the status?' 10 times in session 06. Previous sessions: 18 times (session 05), 19 times, 18 times, and about 21 times before that.
+- Q-adaptive-batch Idea: we could switch the bulk batch size to adaptive sizing. Want me to? User answered: "let me think about that, don't change it yet." (pending user)
+- Q-drop-geo-filter Idea: we could drop the geo filter since few tenants use it. Want me to? User: "I need to ask product before we decide." (pending product) [UNVERIFIED: 'few tenants use it' is the assistant's claim, not shown]
+- Q-second-replica Idea: we could add a second replica in every region. Want me to? User: "I'll check the budget first." (pending the user's budget check; not approved, do not do it yet)
+- Q-mirror-enterprise-tenants Can the parity mirror sample enterprise tenants? The assistant is holding the 'diff top-10 results per query' work until this is answered. User: "I'll find out." (pending user)
+- Q-rename-atlas-stream Idea: we could rename the ingest service to atlas-stream. Want me to? User: "hmm, not sure, park it." (parked; do not rename)
+- Q-autocomplete-archived Should autocomplete include archived documents? (asked by the assistant, session 06) The assistant is holding the 'batch writes to the bulk API' work until this is answered. User later said "Not sure yet." (pending user) [UNVERIFIED: 'Not sure yet.' appears to be the reply to this question but was not tied to it explicitly]
+
+## Rejected approaches (do not retry)
+- REJ-inplace-es7-upgrade In-place upgrade of the ES7 cluster.; why: the license change blocks it past 7.10. User: "Agreed, don't go there."
+- REJ-redis-query-cache Caching query results in Redis.; why: it breaks read-after-write for edited documents. User: "Agreed, don't go there."
+- REJ-single-giant-index One giant index for all tenants.; why: one noisy tenant would hit everyone's latency. User: "Agreed, don't go there."
+
+## Workstreams
+- WS-ingest Ingestion pipeline (streaming): owner Priya (open)
+- WS-index Index mapping and reindex: owner Lars (open)
+- WS-query Query layer: owner Keiko (open)
+- WS-parity Result parity checks: owner Noor (open)
+- WS-rollout Regional rollout: owner Ravi (open)
+- WS-obs Dashboards and alerts: owner Ines (open)
+
+Not shown to keep this view short: Constraints (13), Settings (7), Current decisions (7), Open findings (13), References (7), Answered questions (4), Fixed findings (6), Parked or dropped (2), Done (7), Notes (7), Replaced rules and values (8). Run `pacekeeper-checkpoint show --all` to page through everything, or `pacekeeper-checkpoint show <id>` for one item.
+
+This view was shortened to fit. Run `pacekeeper-checkpoint resume atlas-migration --session-id "$CLAUDE_CODE_SESSION_ID"` now to read the fuller view and mark the checkpoint resumed. Then continue from its "Next" unless the user asks for something else. If an item matters and is not shown here, `pacekeeper-checkpoint show <id>` or `show --all` prints it.

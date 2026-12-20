@@ -1,0 +1,13 @@
+q1. Finish the CHANGELOG.md v0.10.2 entry by adding the doctor "project override" check line (and the 95 cap on context critical if not already there).
+q2. It adds a new dependency, which the user ruled out.
+q3. It is shallow: overriding thresholds.context would replace the whole thresholds object and drop five_hour/weekly.
+q4. Via lookupRoot(cwd) (tick.ts passes lookupRootFor(cwd)), so worktrees share the same override as the main checkout (user's Q1 decision).
+q5. The file is ignored (global config used), doctor shows a warning, and a crash-log.json entry is recorded (the crash-log entry is still unverified).
+q6. The auto block can never be overridden (keepalive not overridable in this PR either), and context critical is capped at 95, never higher.
+q7. No. src/refresh.ts:22 keeps loadConfig() with no root, global config only (Q3); do not change it.
+q8. S7 keepalive overrides (deferred, not in this PR) and B1 newestSince() nondeterministic sort on equal created_at (parked, do not touch/fix in this PR; separate PR later).
+q9. On Mo's fork Moebe1/cc-pacekeeper (base: fork's main), not upstream leaflessbranch/cc-pacekeeper, and only when it's ready.
+q10. In a git-initialised dir under src/__tests__/.override-fixtures/, removed in finally; not under os.tmpdir() because isUnsafeRoot refuses transient dirs.
+q11. A test set process.env.HOME without restoring it; fixed by saving/restoring HOME in finally in config-override.test.ts.
+q12. Keep the CLI flag names exactly as they are (people have scripts).
+q13. The memo is a Map keyed by root ('' = global-only), so overrides cannot leak between roots.

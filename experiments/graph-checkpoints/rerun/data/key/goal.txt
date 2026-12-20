@@ -1,0 +1,1 @@
+Migrate the 'atlas' document search service from Elasticsearch 7 to OpenSearch 2 with a new streaming ingestion pipeline, keep search results identical for customers during the move, and roll it out region by region with no downtime.

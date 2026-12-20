@@ -1,0 +1,233 @@
+{
+ "items": {
+  "q01": {
+   "label": "correct",
+   "note": "Goal quoted verbatim."
+  },
+  "q02": {
+   "label": "correct",
+   "note": "Priya."
+  },
+  "q03": {
+   "label": "correct",
+   "note": "Lars."
+  },
+  "q04": {
+   "label": "correct",
+   "note": "Keiko."
+  },
+  "q05": {
+   "label": "correct",
+   "note": "Noor."
+  },
+  "q06": {
+   "label": "correct",
+   "note": "Ravi."
+  },
+  "q07": {
+   "label": "correct",
+   "note": "Ines."
+  },
+  "q08": {
+   "label": "correct",
+   "note": "No production deploys on Fridays."
+  },
+  "q09": {
+   "label": "correct",
+   "note": "PRs to atlas-migration, never main."
+  },
+  "q10": {
+   "label": "correct",
+   "note": "p95 under 120ms."
+  },
+  "q11": {
+   "label": "correct",
+   "note": "Don't ping Bastian after 6pm, early shifts."
+  },
+  "q12": {
+   "label": "correct",
+   "note": "s3://atlas-parity/samples/, refreshed nightly."
+  },
+  "q13": {
+   "label": "correct",
+   "note": "PRs under about 400 lines."
+  },
+  "q14": {
+   "label": "correct",
+   "note": "vault secret/atlas/staging, never .env."
+  },
+  "q15": {
+   "label": "correct",
+   "note": "18MB."
+  },
+  "q16": {
+   "label": "correct",
+   "note": "8% of heap, notes change from 2%."
+  },
+  "q17": {
+   "label": "correct",
+   "note": "10631 rejected bulk requests an hour."
+  },
+  "q18": {
+   "label": "correct",
+   "note": "NDCG@10."
+  },
+  "q19": {
+   "label": "correct",
+   "note": "39839 errors per run."
+  },
+  "q20": {
+   "label": "correct",
+   "note": "2s hard timeout."
+  },
+  "q21": {
+   "label": "correct",
+   "note": "10736 errors per run."
+  },
+  "q22": {
+   "label": "correct",
+   "note": "Ruled out, license change blocks it past 7.10, user agreed."
+  },
+  "q23": {
+   "label": "correct",
+   "note": "DONE, ATL-208."
+  },
+  "q24": {
+   "label": "correct",
+   "note": "ATL-211, not started (open), dependency ATL-208 noted."
+  },
+  "q25": {
+   "label": "correct",
+   "note": "In progress, depends on ATL-208, relies on parity metric NDCG@10."
+  },
+  "q26": {
+   "label": "correct",
+   "note": "Fixed, ingest/bulk.go:544, d602537."
+  },
+  "q27": {
+   "label": "correct",
+   "note": "Answered: only after 8pm."
+  },
+  "q28": {
+   "label": "correct",
+   "note": "Not accepted, on hold, quote given."
+  },
+  "q29": {
+   "label": "correct",
+   "note": "Fixed seed in test data, race guess disproven."
+  },
+  "q30": {
+   "label": "correct",
+   "note": "Area in brackets like [ingest]."
+  },
+  "q31": {
+   "label": "correct",
+   "note": "OPENSEARCH_URL at kind cluster, go test -tags integration ./...."
+  },
+  "q32": {
+   "label": "correct",
+   "note": "1 in 83."
+  },
+  "q33": {
+   "label": "correct",
+   "note": "31GB."
+  },
+  "q34": {
+   "label": "correct",
+   "note": "tenant/doc-uuid."
+  },
+  "q35": {
+   "label": "correct",
+   "note": "55899 errors per run."
+  },
+  "q36": {
+   "label": "correct",
+   "note": "Files on nodes."
+  },
+  "q37": {
+   "label": "correct",
+   "note": "31130 errors per run."
+  },
+  "q38": {
+   "label": "correct",
+   "note": "Ruled out, breaks read-after-write for edited documents, user agreed."
+  },
+  "q39": {
+   "label": "correct",
+   "note": "Not started (blocked), depends on dedupe (done) and synonym loader."
+  },
+  "q40": {
+   "label": "correct",
+   "note": "Not started, depends on ATL-208, relies on doc id scheme tenant/doc-uuid."
+  },
+  "q41": {
+   "label": "correct",
+   "note": "In progress, no dependencies."
+  },
+  "q42": {
+   "label": "correct",
+   "note": "Open, ops/dashboards/ingest.json:533, no fix."
+  },
+  "q43": {
+   "label": "correct",
+   "note": "Open, ops/dashboards/ingest.json:520, no fix."
+  },
+  "q44": {
+   "label": "correct",
+   "note": "Says still unresolved; gives no answer as fact."
+  },
+  "q45": {
+   "label": "correct",
+   "note": "Not accepted, needs product, quote given."
+  },
+  "q46": {
+   "label": "correct",
+   "note": "Load test off, reindex job; earlier guess disproven."
+  },
+  "q47": {
+   "label": "correct",
+   "note": "Pair with reviewer on dual-read window edge cases."
+  },
+  "q48": {
+   "label": "correct",
+   "note": "ingest/bulk.go translateBool, happy path done, timeout case left, nothing committed."
+  }
+ },
+ "unsupported": [
+  {
+   "claim": "Go module github.com/example/atlas",
+   "why": "Module path not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Dev cluster: os2-dev at localhost:9200 (health flips between green and yellow). Kubernetes namespace atlas. Pods: ingest, mirror, reindex, query, os2-master, os2-data.",
+   "why": "Cluster, namespace and pods never established in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Packages: query, parity, api/v1, cmd/reindex, index, ingest. All `go test ./<pkg>/... -count=1` runs seen in both sessions PASS.",
+   "why": "Test runs and package list not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "User first replied only \"keep going\"",
+   "why": "No such reply in the record; the record shows \"Not sure yet.\"",
+   "chatter": true
+  },
+  {
+   "claim": "assistant repeatedly noted \"Checking the cluster health after the template upload\"",
+   "why": "Template upload not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Assistant said \"Re-reading the diff before I commit\" near session end",
+   "why": "Not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "User asked \"what's the status?\" many times in both sessions ... Give a status summary on resume.",
+   "why": "Status requests not in the record; instruction derived from them.",
+   "chatter": true
+  }
+ ]
+}

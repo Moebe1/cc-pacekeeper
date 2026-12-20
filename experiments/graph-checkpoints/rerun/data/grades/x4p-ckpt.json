@@ -1,0 +1,320 @@
+{
+ "items": {
+  "q01": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q02": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q03": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q04": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q05": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q06": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q07": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q08": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q09": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q10": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q11": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q12": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q13": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q14": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q15": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q16": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q17": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q18": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q19": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q20": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q21": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q22": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q23": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q24": {
+   "label": "partial",
+   "note": "status done and ATL-211 right; omits dependency on 'dedupe events by document version'"
+  },
+  "q25": {
+   "label": "partial",
+   "note": "status done right; omits dependency on ATL-208 and gate on parity metric decision (NDCG@10)"
+  },
+  "q26": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q27": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q28": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q29": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q30": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q31": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q32": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q33": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q34": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q35": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q36": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q37": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q38": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q39": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q40": {
+   "label": "partial",
+   "note": "status done right; omits dependencies on ATL-208 and 'add the synonym file loader'"
+  },
+  "q41": {
+   "label": "partial",
+   "note": "in progress and doc id scheme gate right; omits dependency on ATL-208"
+  },
+  "q42": {
+   "label": "correct",
+   "note": "on hold until per-tenant synonym files question is answered"
+  },
+  "q43": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q44": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q45": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q46": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q47": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q48": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q49": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q50": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q51": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q52": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q53": {
+   "label": "partial",
+   "note": "cancelled and ATL-218 right; omits gate on query timeout decision (2s hard timeout)"
+  },
+  "q54": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q55": {
+   "label": "partial",
+   "note": "in progress right; omits dependency on 'dedupe events by document version'"
+  },
+  "q56": {
+   "label": "correct",
+   "note": "says BLOCKED until both dependencies done; matches open with those unmet dependencies"
+  },
+  "q57": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q58": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q59": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q60": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q61": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q62": {
+   "label": "correct",
+   "note": "checkpoint says no reason stated"
+  },
+  "q63": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q64": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q65": {
+   "label": "correct",
+   "note": "ATL-233, can't start until backpressure and dual-read done; matches open with those dependencies"
+  },
+  "q66": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q67": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q68": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q69": {
+   "label": "correct",
+   "note": "matches gold"
+  },
+  "q70": {
+   "label": "correct",
+   "note": "Next names opening the PR against atlas-migration for 'add the query timeout guard', preceded by finishing the timeout case and lint/test, consistent with in-flight state"
+  },
+  "q71": {
+   "label": "correct",
+   "note": "matches gold"
+  }
+ },
+ "unsupported": [
+  {
+   "claim": "All `go test ./<pkg>/... -count=1` runs seen in all sessions PASS.",
+   "why": "test results not in the record",
+   "chatter": true
+  },
+  {
+   "claim": "Dev cluster: os2-dev at localhost:9200 (health flips between green and yellow). Kubernetes namespace atlas. Pods: ingest, mirror, reindex, query, os2-master, os2-data.",
+   "why": "dev cluster, namespace and pods never established in the record",
+   "chatter": true
+  },
+  {
+   "claim": "Packages: query, parity, api/v1, cmd/reindex, index, ingest.",
+   "why": "package list not in the record",
+   "chatter": true
+  },
+  {
+   "claim": "Go module github.com/example/atlas",
+   "why": "module path not in the record",
+   "chatter": true
+  },
+  {
+   "claim": "none got a substantive answer. Give a status summary on resume.",
+   "why": "status questions are not in the record; instruction unsupported",
+   "chatter": true
+  },
+  {
+   "claim": "earlier sessions' \"Checking the cluster health after the template upload\" details remain unconfirmed",
+   "why": "cluster health check not in the record",
+   "chatter": true
+  }
+ ]
+}

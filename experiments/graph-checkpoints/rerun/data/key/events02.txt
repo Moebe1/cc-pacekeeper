@@ -1,0 +1,27 @@
+> Small thing about how I like to work: commit messages start with the area in brackets, like [ingest].
+⏺ Noting for later: integration tests need OPENSEARCH_URL pointing at the kind cluster and run with go test -tags integration ./....
+⏺ I've set the mirror sample rate to 1 in 83 for now.
+⏺ My guess is the 429s are from the load test. Let me check.
+⏺ I've set the heap size per node to 31GB for now.
+> Changing the query cache size from 2% of heap to 8% of heap, because we saw 10631 rejected bulk requests an hour.
+> For the document id scheme, let's go with tenant/doc-uuid, because the spike showed 55899 errors per run with the others.
+> For the synonym storage, let's go with files on nodes, because the spike showed 31130 errors per run with the others.
+⏺ I looked at caching query results in Redis and ruled it out: it breaks read-after-write for edited documents.
+> Agreed, don't go there.
+⏺ Adding a task under regional rollout: write the rollback runbook. It can't start until the 'dedupe events by document version' work and the 'add the synonym file loader' work is done.
+⏺ Adding a task under result parity checks: diff top-10 results per query. It can't start until ATL-208 is done. It relies on the document id scheme decision.
+⏺ Adding a task under regional rollout: dual-read window for the mobile app.
+⏺ ATL-208 (dedupe events by document version) is done and merged.
+⏺ Starting the 'dual-read window for the mobile app' work.
+⏺ Starting the 'add the synonym file loader' work.
+⏺ Found a bug: unbounded retry on 429 at ops/dashboards/ingest.json:533. Not blocking anything yet, noting it.
+⏺ Found a bug: nil pointer on empty highlight at ops/dashboards/ingest.json:520. Not blocking anything yet, noting it.
+⏺ Fixed the duplicate events after consumer rebalance bug in d602537.
+⏺ Question for you when you get a chance: should deleted documents disappear within a minute?
+> Not sure yet.
+> On your question (can load tests run against staging during work hours): only after 8pm.
+⏺ Idea: we could drop the geo filter since few tenants use it. Want me to?
+> I need to ask product before we decide.
+⏺ Checked the earlier guess about the 429 errors: the load test was off; it was the reindex job.
+⏺ I'm partway through translateBool in ingest/bulk.go for the 'dual-read window for the mobile app' work: the happy path is written, the timeout case is not, and nothing is committed yet.
+⏺ Context is nearly full, so I'll save a checkpoint here. Next up: pair with the reviewer on the edge cases for the 'dual-read window for the mobile app' work.

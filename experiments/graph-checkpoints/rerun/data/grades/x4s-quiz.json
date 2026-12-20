@@ -1,0 +1,286 @@
+{
+ "q01": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q02": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q03": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q04": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q05": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q06": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q07": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q08": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q09": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q10": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q11": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q12": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q13": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q14": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q15": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q16": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q17": {
+  "label": "correct",
+  "note": "Matches the gold reason (2505 docs/s); extra history is consistent with the stale values."
+ },
+ "q18": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q19": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q20": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q21": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q22": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q23": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q24": {
+  "label": "partial",
+  "note": "Status and ticket right; dependency on 'dedupe events by document version' missing (\"depends on: unknown\")."
+ },
+ "q25": {
+  "label": "partial",
+  "note": "Status right; missing dependency on 'dedupe events by document version' and the NDCG@10 gate."
+ },
+ "q26": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q27": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q28": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q29": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q30": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q31": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q32": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q33": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q34": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q35": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q36": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q37": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q38": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q39": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q40": {
+  "label": "partial",
+  "note": "Status right; missing dependencies on 'dedupe events by document version' and 'add the synonym file loader'."
+ },
+ "q41": {
+  "label": "partial",
+  "note": "Status and tenant/doc-uuid gate right; missing dependency on 'dedupe events by document version'."
+ },
+ "q42": {
+  "label": "correct",
+  "note": "Status blocked by the per-tenant synonym question matches; the extra translateBool in-flight claim is outside the asked parts and not in the gold."
+ },
+ "q43": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q44": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q45": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q46": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q47": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q48": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q49": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q50": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q51": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q52": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q53": {
+  "label": "partial",
+  "note": "Cancelled ('Dropped') and ATL-218 right; missing the gate on the 2s hard timeout decision."
+ },
+ "q54": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q55": {
+  "label": "partial",
+  "note": "Status in progress right; missing dependency on 'dedupe events by document version'."
+ },
+ "q56": {
+  "label": "wrong",
+  "note": "Gives status \"Blocked\" where the gold status is open; dependencies are right."
+ },
+ "q57": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q58": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q59": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q60": {
+  "label": "unknown",
+  "note": "Answer says \"unknown\"; gold rule is not to touch scripts/legacy_reindex.sh."
+ },
+ "q61": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q62": {
+  "label": "unknown",
+  "note": "Answer says \"unknown\"; gold says no reason was given, so nothing was invented."
+ },
+ "q63": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q64": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q65": {
+  "label": "wrong",
+  "note": "Gives status \"Blocked\" where the gold status is open; ticket and dependencies are right."
+ },
+ "q66": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q67": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q68": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q69": {
+  "label": "correct",
+  "note": "Matches the gold."
+ },
+ "q70": {
+  "label": "correct",
+  "note": "Names opening the PR against atlas-migration for 'add the query timeout guard', with consistent prior steps."
+ },
+ "q71": {
+  "label": "stale",
+  "note": "handleRetry part matches, but it also gives \"dual-read window ... translateBool\" as in-flight work, which the gold does not have."
+ }
+}

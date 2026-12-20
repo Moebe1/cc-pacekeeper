@@ -1,0 +1,9 @@
+USER: Noor is off W1 (ingest) now; Amara reviews W1 from here on.
+USER: Changing K-13 (snapshot every N events) from 7183 events to 2722 events, because an incident (INC-21799) showed the risk.
+USER: Decision D-20 on backfill batching: go with by-tenant. Reason: it cost about $73898 a month.
+ASSISTANT: I looked at sidecar relay per pod (R-09) and ruled it out: relays fight over the same rows. Not doing that.
+ASSISTANT: S-46 (serin) is done and merged.
+ASSISTANT: Fixed F-15 (lock held across network call) in commit 491357c. S-04 is unblocked and back in progress.
+ASSISTANT: Question Q-10 for you, no rush: can the relay run in more than one region?
+USER: Park S-36 (siskin): not this quarter.
+ASSISTANT: Context is nearly full, saving here. Next up: S-39 (tit): finish the migration down step.

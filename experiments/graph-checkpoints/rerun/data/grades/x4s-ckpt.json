@@ -1,0 +1,305 @@
+{
+ "items": {
+  "q01": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q02": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q03": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q04": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q05": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q06": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q07": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q08": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q09": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q10": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q11": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q12": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q13": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q14": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q15": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q16": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q17": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q18": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q19": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q20": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q21": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q22": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q23": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q24": {
+   "label": "partial",
+   "note": "Done, ATL-211 right; dependency on ATL-208 (dedupe) not stated."
+  },
+  "q25": {
+   "label": "partial",
+   "note": "Done right; dependency on dedupe and gate on parity metric decision not stated."
+  },
+  "q26": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q27": {
+   "label": "correct",
+   "note": "Standing rule: load tests against staging only after 8pm."
+  },
+  "q28": {
+   "label": "correct",
+   "note": "Open question, user said don't change it yet."
+  },
+  "q29": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q30": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q31": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q32": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q33": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q34": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q35": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q36": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q37": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q38": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q39": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q40": {
+   "label": "partial",
+   "note": "Done right; dependencies on dedupe and synonym loader not stated."
+  },
+  "q41": {
+   "label": "partial",
+   "note": "In progress and reliance on tenant/doc-uuid right; dependency on dedupe not stated."
+  },
+  "q42": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q43": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q44": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q45": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q46": {
+   "label": "correct",
+   "note": "Open question, ask product first."
+  },
+  "q47": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q48": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q49": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q50": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q51": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q52": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q53": {
+   "label": "partial",
+   "note": "Dropped, ATL-218 right; gate on query timeout decision not stated."
+  },
+  "q54": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q55": {
+   "label": "partial",
+   "note": "In progress right; dependency on dedupe not stated."
+  },
+  "q56": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q57": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q58": {
+   "label": "correct",
+   "note": "Listed as open, dual-read on hold."
+  },
+  "q59": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q60": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q61": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q62": {
+   "label": "correct",
+   "note": "Only the user's words quoted, no reason given."
+  },
+  "q63": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q64": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q65": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q66": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q67": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q68": {
+   "label": "correct",
+   "note": "Open, user will think."
+  },
+  "q69": {
+   "label": "correct",
+   "note": "Open, user checking budget."
+  },
+  "q70": {
+   "label": "correct",
+   "note": "Last stated next step: open the PR against atlas-migration for the timeout guard."
+  },
+  "q71": {
+   "label": "correct",
+   "note": "handleRetry in index/analyzers.json, happy path done, timeout case left, nothing committed."
+  }
+ },
+ "unsupported": [
+  {
+   "claim": "All package tests green at last run: ./query, ./parity, ./api/v1, ./cmd/reindex, ./ingest, ./index. os2-dev moves between green and yellow (0-4 unassigned shards); all atlas pods Running.",
+   "why": "Test and cluster status not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Go repo github.com/example/atlas, branch atlas-migration, k8s namespace atlas, dev cluster os2-dev (localhost:9200)",
+   "why": "Repo, namespace and dev cluster not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Files touched: ingest/bulk.go, ingest/consumer.go, ingest/tombstones.go, ... runbooks/rollback.md",
+   "why": "Most of these files never appear in the record.",
+   "chatter": true
+  }
+ ]
+}

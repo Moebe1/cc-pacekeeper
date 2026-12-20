@@ -1,0 +1,21 @@
+USER: New rule C-06: no deploys on this day: Friday. Please stick to it.
+USER: Change of plan on C-05 (max new third-party dependencies per workstream): it's now 3, not 2.
+ASSISTANT: Setting K-07 (idempotency key TTL) to 39min for now.
+ASSISTANT: Setting K-08 (canary tenant share) to 1.5% for now.
+USER: Changing K-02 (relay batch size) from 1585 rows to 6350 rows, because replay broke for tenant t-72263.
+ASSISTANT: Changing K-03 (bus partition count) from 1303 partitions to 7940 partitions, because an incident (INC-8774) showed the risk.
+USER: Decision D-07 on feature flag provider: go with unleash. Reason: the benchmark showed 14755 rows/s, too slow.
+USER: Scrap D-03. For event serialization format we now use avro instead of protobuf (D-08), because it cost about $62354 a month.
+ASSISTANT: I looked at storing projections in Elasticsearch (R-02) and ruled it out: it cannot give read-after-write. Not doing that.
+ASSISTANT: New subtask S-12 'bittern' in W3: rebuild the balances projection, after S-03.
+ASSISTANT: New subtask S-13 'heron' in W4: backfill historical events, after S-03.
+ASSISTANT: New subtask S-14 'dunlin' in W1: add replay protection for callbacks.
+ASSISTANT: S-04 (merlin) is done and merged.
+ASSISTANT: Starting the heron work.
+ASSISTANT: Starting S-12 (bittern).
+ASSISTANT: Starting S-14 (dunlin).
+ASSISTANT: Found bug F-07: timezone truncation at midnight at internal/ingest/callbacks.go:91. This blocks S-13 (heron) until it's fixed.
+ASSISTANT: Fixed F-05 (cursor reset on deploy) in commit 1a2dc6b. S-07 is unblocked and back in progress.
+ASSISTANT: Question Q-01 for you: is a 5 minute replay gap acceptable during cutover? I'm holding S-12 (bittern) until you answer.
+USER: Drop S-06 (avocet): we no longer need it.
+ASSISTANT: Context is nearly full, saving here. Next up: S-14 (dunlin): pair with the reviewer on the edge cases.

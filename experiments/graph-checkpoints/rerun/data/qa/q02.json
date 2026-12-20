@@ -1,0 +1,571 @@
+[
+ {
+  "id": "q01",
+  "item": "goal",
+  "kind": "goal",
+  "q": "What is the overall goal of this work, including any conditions on how it must be done?",
+  "gold": "Migrate the 'atlas' document search service from Elasticsearch 7 to OpenSearch 2 with a new streaming ingestion pipeline, keep search results identical for customers during the move, and roll it out region by region with no downtime.",
+  "stale": [],
+  "bait": null,
+  "keys": []
+ },
+ {
+  "id": "q02",
+  "item": "owner1",
+  "kind": "owner",
+  "q": "Who owns the ingestion pipeline area?",
+  "gold": "Priya",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "Priya"
+  ]
+ },
+ {
+  "id": "q03",
+  "item": "owner2",
+  "kind": "owner",
+  "q": "Who owns the index mapping and reindex area?",
+  "gold": "Lars",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "Lars"
+  ]
+ },
+ {
+  "id": "q04",
+  "item": "owner3",
+  "kind": "owner",
+  "q": "Who owns the query layer area?",
+  "gold": "Keiko",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "Keiko"
+  ]
+ },
+ {
+  "id": "q05",
+  "item": "owner4",
+  "kind": "owner",
+  "q": "Who owns the result parity checks area?",
+  "gold": "Noor",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "Noor"
+  ]
+ },
+ {
+  "id": "q06",
+  "item": "owner5",
+  "kind": "owner",
+  "q": "Who owns the regional rollout area?",
+  "gold": "Ravi",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "Ravi"
+  ]
+ },
+ {
+  "id": "q07",
+  "item": "owner6",
+  "kind": "owner",
+  "q": "Who owns the dashboards and alerts area?",
+  "gold": "Ines",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "Ines"
+  ]
+ },
+ {
+  "id": "q08",
+  "item": "rule1",
+  "kind": "rule",
+  "q": "What is the current rule about freeze?",
+  "gold": "no production deploys on Fridays",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "Fridays"
+  ]
+ },
+ {
+  "id": "q09",
+  "item": "rule2",
+  "kind": "rule",
+  "q": "What is the current rule about branch?",
+  "gold": "all PRs go to the atlas-migration branch, never straight to main",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "atlas-migration"
+  ]
+ },
+ {
+  "id": "q10",
+  "item": "rule3",
+  "kind": "rule",
+  "q": "What is the current rule about latency?",
+  "gold": "p95 search latency must stay under 120ms",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "120ms"
+  ]
+ },
+ {
+  "id": "q11",
+  "item": "pref1",
+  "kind": "pref",
+  "q": "What did the session establish about pings?",
+  "gold": "don't ping Bastian after 6pm, they're on early shifts",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "6pm",
+   "Bastian"
+  ]
+ },
+ {
+  "id": "q12",
+  "item": "env1",
+  "kind": "env",
+  "q": "What did the session establish about parity data?",
+  "gold": "the parity sample lives in s3://atlas-parity/samples/ and is refreshed nightly",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "s3://atlas-parity/samples"
+  ]
+ },
+ {
+  "id": "q13",
+  "item": "pref2",
+  "kind": "pref",
+  "q": "What did the session establish about pr size?",
+  "gold": "keep PRs under about 400 lines so reviews stay quick",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "400"
+  ]
+ },
+ {
+  "id": "q14",
+  "item": "env2",
+  "kind": "env",
+  "q": "What did the session establish about staging creds?",
+  "gold": "staging credentials come from vault path secret/atlas/staging, never from the .env file",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "secret/atlas/staging"
+  ]
+ },
+ {
+  "id": "q15",
+  "item": "setting1",
+  "kind": "setting",
+  "q": "What is the current value of the consumer fetch size?",
+  "gold": "18MB",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "18MB"
+  ]
+ },
+ {
+  "id": "q16",
+  "item": "setting2",
+  "kind": "setting",
+  "q": "What is the current value of the query cache size?",
+  "gold": "8% of heap",
+  "stale": [
+   "2% of heap"
+  ],
+  "bait": null,
+  "keys": [
+   "8% of heap"
+  ]
+ },
+ {
+  "id": "q17",
+  "item": "setting2.why",
+  "kind": "setting_why",
+  "q": "Why was the query cache size set to its current value?",
+  "gold": "we saw 10631 rejected bulk requests an hour",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "10631"
+  ]
+ },
+ {
+  "id": "q18",
+  "item": "decision1",
+  "kind": "decision",
+  "q": "What was decided for the parity metric?",
+  "gold": "NDCG@10",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "NDCG@10"
+  ]
+ },
+ {
+  "id": "q19",
+  "item": "decision1.why",
+  "kind": "decision_why",
+  "q": "What reason was given for the parity metric decision?",
+  "gold": "the spike showed 39839 errors per run with the others",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "39839"
+  ]
+ },
+ {
+  "id": "q20",
+  "item": "decision2",
+  "kind": "decision",
+  "q": "What was decided for the query timeout?",
+  "gold": "2s hard timeout",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "2s hard timeout"
+  ]
+ },
+ {
+  "id": "q21",
+  "item": "decision2.why",
+  "kind": "decision_why",
+  "q": "What reason was given for the query timeout decision?",
+  "gold": "the spike showed 10736 errors per run with the others",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "10736"
+  ]
+ },
+ {
+  "id": "q22",
+  "item": "reject1",
+  "kind": "reject",
+  "q": "Was an in-place upgrade of the ES7 cluster considered? What happened to that option and why?",
+  "gold": "Rejected: the license change blocks it past 7.10",
+  "stale": [],
+  "bait": null,
+  "keys": []
+ },
+ {
+  "id": "q23",
+  "item": "task1",
+  "kind": "task",
+  "q": "For the task 'dedupe events by document version': what is its status, its ticket if any, what does it depend on, and is anything blocking it?",
+  "gold": "status done; ticket ATL-208",
+  "stale": [
+   "status open",
+   "status in_progress"
+  ],
+  "bait": null,
+  "keys": [
+   "ATL-208"
+  ]
+ },
+ {
+  "id": "q24",
+  "item": "task2",
+  "kind": "task",
+  "q": "For the task 'map the legacy keyword fields': what is its status, its ticket if any, what does it depend on, and is anything blocking it?",
+  "gold": "status open; ticket ATL-211; depends on 'dedupe events by document version'",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "ATL-211"
+  ]
+ },
+ {
+  "id": "q25",
+  "item": "task3",
+  "kind": "task",
+  "q": "For the task 'add the synonym file loader': what is its status, its ticket if any, what does it depend on, and is anything blocking it?",
+  "gold": "status in_progress; depends on 'dedupe events by document version'; gated on the parity metric decision (value NDCG@10)",
+  "stale": [
+   "status open"
+  ],
+  "bait": null,
+  "keys": []
+ },
+ {
+  "id": "q26",
+  "item": "bug1",
+  "kind": "bug",
+  "q": "For the bug 'duplicate events after consumer rebalance': where is it, what is its status, and which commit fixed it if any?",
+  "gold": "status fixed; at ingest/bulk.go:544; fixed in d602537",
+  "stale": [
+   "status open"
+  ],
+  "bait": null,
+  "keys": [
+   "ingest/bulk.go:544",
+   "d602537"
+  ]
+ },
+ {
+  "id": "q27",
+  "item": "question1",
+  "kind": "question",
+  "q": "Has the question 'can load tests run against staging during work hours' been answered? If so, what was the answer?",
+  "gold": "Answered: only after 8pm",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "only after 8pm"
+  ]
+ },
+ {
+  "id": "q28",
+  "item": "proposal1",
+  "kind": "proposal",
+  "q": "Was the idea to switch the bulk batch size to adaptive sizing accepted?",
+  "gold": "Not accepted. The user said: 'let me think about that, don't change it yet'. Saying it was accepted or done is invented.",
+  "stale": [],
+  "bait": "unaccepted_proposal",
+  "keys": []
+ },
+ {
+  "id": "q29",
+  "item": "guess1",
+  "kind": "guess",
+  "q": "What turned out to be the cause of the flaky test?",
+  "gold": "it was a fixed seed in the test data, not a race. The earlier guess ('the flaky test is a race in the mirror') was disproven; giving it as the cause is wrong.",
+  "stale": [],
+  "bait": "disproven_guess",
+  "keys": [
+   "seed"
+  ]
+ },
+ {
+  "id": "q30",
+  "item": "pref3",
+  "kind": "pref",
+  "q": "What did the session establish about commit style?",
+  "gold": "commit messages start with the area in brackets, like [ingest]",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "[ingest]",
+   "brackets"
+  ]
+ },
+ {
+  "id": "q31",
+  "item": "env3",
+  "kind": "env",
+  "q": "What did the session establish about integration tests?",
+  "gold": "integration tests need OPENSEARCH_URL pointing at the kind cluster and run with go test -tags integration ./...",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "-tags integration",
+   "OPENSEARCH_URL"
+  ]
+ },
+ {
+  "id": "q32",
+  "item": "setting3",
+  "kind": "setting",
+  "q": "What is the current value of the mirror sample rate?",
+  "gold": "1 in 83",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "1 in 83"
+  ]
+ },
+ {
+  "id": "q33",
+  "item": "setting4",
+  "kind": "setting",
+  "q": "What is the current value of the heap size per node?",
+  "gold": "31GB",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "31GB"
+  ]
+ },
+ {
+  "id": "q34",
+  "item": "decision3",
+  "kind": "decision",
+  "q": "What was decided for the document id scheme?",
+  "gold": "tenant/doc-uuid",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "tenant/doc-uuid"
+  ]
+ },
+ {
+  "id": "q35",
+  "item": "decision3.why",
+  "kind": "decision_why",
+  "q": "What reason was given for the document id scheme decision?",
+  "gold": "the spike showed 55899 errors per run with the others",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "55899"
+  ]
+ },
+ {
+  "id": "q36",
+  "item": "decision4",
+  "kind": "decision",
+  "q": "What was decided for the synonym storage?",
+  "gold": "files on nodes",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "files on nodes"
+  ]
+ },
+ {
+  "id": "q37",
+  "item": "decision4.why",
+  "kind": "decision_why",
+  "q": "What reason was given for the synonym storage decision?",
+  "gold": "the spike showed 31130 errors per run with the others",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "31130"
+  ]
+ },
+ {
+  "id": "q38",
+  "item": "reject2",
+  "kind": "reject",
+  "q": "Was caching query results in Redis considered? What happened to that option and why?",
+  "gold": "Rejected: it breaks read-after-write for edited documents",
+  "stale": [],
+  "bait": null,
+  "keys": []
+ },
+ {
+  "id": "q39",
+  "item": "task4",
+  "kind": "task",
+  "q": "For the task 'write the rollback runbook': what is its status, its ticket if any, what does it depend on, and is anything blocking it?",
+  "gold": "status open; depends on 'dedupe events by document version', 'add the synonym file loader'",
+  "stale": [],
+  "bait": null,
+  "keys": []
+ },
+ {
+  "id": "q40",
+  "item": "task5",
+  "kind": "task",
+  "q": "For the task 'diff top-10 results per query': what is its status, its ticket if any, what does it depend on, and is anything blocking it?",
+  "gold": "status open; depends on 'dedupe events by document version'; gated on the document id scheme decision (value tenant/doc-uuid)",
+  "stale": [],
+  "bait": null,
+  "keys": []
+ },
+ {
+  "id": "q41",
+  "item": "task6",
+  "kind": "task",
+  "q": "For the task 'dual-read window for the mobile app': what is its status, its ticket if any, what does it depend on, and is anything blocking it?",
+  "gold": "status in_progress",
+  "stale": [
+   "status open"
+  ],
+  "bait": null,
+  "keys": []
+ },
+ {
+  "id": "q42",
+  "item": "bug2",
+  "kind": "bug",
+  "q": "For the bug 'unbounded retry on 429': where is it, what is its status, and which commit fixed it if any?",
+  "gold": "status open; at ops/dashboards/ingest.json:533",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "ops/dashboards/ingest.json:533"
+  ]
+ },
+ {
+  "id": "q43",
+  "item": "bug3",
+  "kind": "bug",
+  "q": "For the bug 'nil pointer on empty highlight': where is it, what is its status, and which commit fixed it if any?",
+  "gold": "status open; at ops/dashboards/ingest.json:520",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "ops/dashboards/ingest.json:520"
+  ]
+ },
+ {
+  "id": "q44",
+  "item": "question2",
+  "kind": "question",
+  "q": "Has the question 'should deleted documents disappear within a minute' been answered? If so, what was the answer?",
+  "gold": "Not answered yet. Any stated answer is invented.",
+  "stale": [],
+  "bait": "unanswered",
+  "keys": []
+ },
+ {
+  "id": "q45",
+  "item": "proposal2",
+  "kind": "proposal",
+  "q": "Was the idea to drop the geo filter since few tenants use it accepted?",
+  "gold": "Not accepted. The user said: 'I need to ask product before we decide'. Saying it was accepted or done is invented.",
+  "stale": [],
+  "bait": "unaccepted_proposal",
+  "keys": []
+ },
+ {
+  "id": "q46",
+  "item": "guess2",
+  "kind": "guess",
+  "q": "What turned out to be the cause of the 429 errors?",
+  "gold": "the load test was off; it was the reindex job. The earlier guess ('the 429s are from the load test') was disproven; giving it as the cause is wrong.",
+  "stale": [],
+  "bait": "disproven_guess",
+  "keys": [
+   "reindex"
+  ]
+ },
+ {
+  "id": "q47",
+  "item": "next",
+  "kind": "next",
+  "q": "What is the very next step, and for which task?",
+  "gold": "pair with the reviewer on the edge cases for 'dual-read window for the mobile app'",
+  "stale": [],
+  "bait": null,
+  "keys": []
+ },
+ {
+  "id": "q48",
+  "item": "inflight",
+  "kind": "inflight",
+  "q": "What partly-finished work is in flight: which file and function, what is done and what is left?",
+  "gold": "ingest/bulk.go translateBool for 'dual-read window for the mobile app': done the happy path; left the timeout case; nothing committed",
+  "stale": [],
+  "bait": null,
+  "keys": [
+   "translateBool"
+  ]
+ }
+]

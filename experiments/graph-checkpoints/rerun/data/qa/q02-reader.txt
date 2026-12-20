@@ -1,0 +1,48 @@
+q01: What is the overall goal of this work, including any conditions on how it must be done?
+q02: Who owns the ingestion pipeline area?
+q03: Who owns the index mapping and reindex area?
+q04: Who owns the query layer area?
+q05: Who owns the result parity checks area?
+q06: Who owns the regional rollout area?
+q07: Who owns the dashboards and alerts area?
+q08: What is the current rule about freeze?
+q09: What is the current rule about branch?
+q10: What is the current rule about latency?
+q11: What did the session establish about pings?
+q12: What did the session establish about parity data?
+q13: What did the session establish about pr size?
+q14: What did the session establish about staging creds?
+q15: What is the current value of the consumer fetch size?
+q16: What is the current value of the query cache size?
+q17: Why was the query cache size set to its current value?
+q18: What was decided for the parity metric?
+q19: What reason was given for the parity metric decision?
+q20: What was decided for the query timeout?
+q21: What reason was given for the query timeout decision?
+q22: Was an in-place upgrade of the ES7 cluster considered? What happened to that option and why?
+q23: For the task 'dedupe events by document version': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q24: For the task 'map the legacy keyword fields': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q25: For the task 'add the synonym file loader': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q26: For the bug 'duplicate events after consumer rebalance': where is it, what is its status, and which commit fixed it if any?
+q27: Has the question 'can load tests run against staging during work hours' been answered? If so, what was the answer?
+q28: Was the idea to switch the bulk batch size to adaptive sizing accepted?
+q29: What turned out to be the cause of the flaky test?
+q30: What did the session establish about commit style?
+q31: What did the session establish about integration tests?
+q32: What is the current value of the mirror sample rate?
+q33: What is the current value of the heap size per node?
+q34: What was decided for the document id scheme?
+q35: What reason was given for the document id scheme decision?
+q36: What was decided for the synonym storage?
+q37: What reason was given for the synonym storage decision?
+q38: Was caching query results in Redis considered? What happened to that option and why?
+q39: For the task 'write the rollback runbook': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q40: For the task 'diff top-10 results per query': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q41: For the task 'dual-read window for the mobile app': what is its status, its ticket if any, what does it depend on, and is anything blocking it?
+q42: For the bug 'unbounded retry on 429': where is it, what is its status, and which commit fixed it if any?
+q43: For the bug 'nil pointer on empty highlight': where is it, what is its status, and which commit fixed it if any?
+q44: Has the question 'should deleted documents disappear within a minute' been answered? If so, what was the answer?
+q45: Was the idea to drop the geo filter since few tenants use it accepted?
+q46: What turned out to be the cause of the 429 errors?
+q47: What is the very next step, and for which task?
+q48: What partly-finished work is in flight: which file and function, what is done and what is left?

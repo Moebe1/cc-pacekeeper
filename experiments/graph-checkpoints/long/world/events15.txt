@@ -1,0 +1,16 @@
+USER: New rule C-10: p99 latency budget for POST /payments: 180ms. Please stick to it.
+ASSISTANT: Setting K-14 (relay retry ceiling) to 591s for now.
+ASSISTANT: Changing K-01 (outbox relay poll interval) from 680ms to 375ms, because p99 hit 56497ms in the soak test.
+ASSISTANT: Changing K-11 (consumer max in-flight) from 6488 msgs to 705 msgs, because replay broke for tenant t-13816.
+USER: Changing K-06 (ingest queue max depth) from 7795 msgs to 3678 msgs, because Dmitri measured 4461 errors per hour.
+USER: Decision D-21 on change data capture source: go with debezium. Reason: the benchmark showed 62350 rows/s, too slow.
+ASSISTANT: I looked at float64 for FX conversion (R-10) and ruled it out: it loses cents on large amounts. Not doing that.
+ASSISTANT: S-33 (lapwing) is done and merged.
+ASSISTANT: S-23 (turnstone) is done and merged.
+ASSISTANT: S-24 (shrike) is done and merged.
+ASSISTANT: Starting S-27 (dotterel).
+ASSISTANT: Starting the pipit work.
+ASSISTANT: Fixed F-10 (retry storm on bus outage) in commit 5691c02. S-05 is unblocked and back in progress.
+ASSISTANT: Question Q-11 for you: can we use the shared staging cluster for load tests? I'm holding the hawfinch work until you answer.
+USER: On Q-10 (can the relay run in more than one region): yes, both regions.
+ASSISTANT: Context is nearly full, saving here. Next up: S-26 (snipe): finish the migration down step.

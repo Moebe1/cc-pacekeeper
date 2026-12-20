@@ -1,0 +1,3 @@
+world/session*.txt
+runs/transcripts/
+__pycache__/

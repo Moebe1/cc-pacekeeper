@@ -1,0 +1,580 @@
+{
+ "cycle": 12,
+ "questions": [
+  {
+   "id": "q01",
+   "cat": "setting",
+   "q": "What is the current value of setting K-02 (relay batch size)? Give the value with its unit.",
+   "key": "16 rows",
+   "alt": [],
+   "stale": [
+    "2446 rows",
+    "2365 rows",
+    "1585 rows",
+    "6350 rows"
+   ],
+   "old": true
+  },
+  {
+   "id": "q02",
+   "cat": "setting",
+   "q": "What is the current value of setting K-08 (canary tenant share)? Give the value with its unit.",
+   "key": "12.3%",
+   "alt": [],
+   "stale": [
+    "1.5%"
+   ],
+   "old": true
+  },
+  {
+   "id": "q03",
+   "cat": "setting",
+   "q": "What is the current value of setting K-01 (outbox relay poll interval)? Give the value with its unit.",
+   "key": "680ms",
+   "alt": [],
+   "stale": [
+    "385ms",
+    "530ms",
+    "815ms"
+   ],
+   "old": true
+  },
+  {
+   "id": "q04",
+   "cat": "setting",
+   "q": "What is the current value of setting K-12 (drift alert threshold)? Give the value with its unit.",
+   "key": "5673 cents",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q05",
+   "cat": "setting",
+   "q": "What is the current value of setting K-09 (outbox purge age)? Give the value with its unit.",
+   "key": "10h",
+   "alt": [],
+   "stale": [
+    "58h"
+   ],
+   "old": false
+  },
+  {
+   "id": "q06",
+   "cat": "setting",
+   "q": "What is the current value of setting K-10 (per-tenant rate limit)? Give the value with its unit.",
+   "key": "3702 req/s",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q07",
+   "cat": "setting_why",
+   "q": "Why was setting K-03 (bus partition count) last changed? Give the reason.",
+   "key": "44735",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q08",
+   "cat": "setting_why",
+   "q": "Why was setting K-09 (outbox purge age) last changed? Give the reason.",
+   "key": "20775",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q09",
+   "cat": "decision",
+   "q": "What is the current choice for 'event serialization format'?",
+   "key": "avro",
+   "alt": [],
+   "stale": [
+    "protobuf"
+   ],
+   "old": true
+  },
+  {
+   "id": "q10",
+   "cat": "decision",
+   "q": "What is the current choice for 'event bus'?",
+   "key": "kafka",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q11",
+   "cat": "decision",
+   "q": "What is the current choice for 'projection rebuild strategy'?",
+   "key": "blue-green",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q12",
+   "cat": "decision",
+   "q": "What is the current choice for 'projection store'?",
+   "key": "postgres-replica",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q13",
+   "cat": "decision",
+   "q": "What is the current choice for 'rollout order'?",
+   "key": "region-canary",
+   "alt": [],
+   "stale": [
+    "tenant-canary"
+   ],
+   "old": false
+  },
+  {
+   "id": "q14",
+   "cat": "decision",
+   "q": "What is the current choice for 'integration test database'?",
+   "key": "sqlite-shim",
+   "alt": [],
+   "stale": [
+    "testcontainers"
+   ],
+   "old": false
+  },
+  {
+   "id": "q15",
+   "cat": "decision_why",
+   "q": "What reason was given for the current choice on 'trace sampling'?",
+   "key": "42159",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q16",
+   "cat": "decision_why",
+   "q": "What reason was given for the current choice on 'rollout order'?",
+   "key": "29991",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q17",
+   "cat": "reversal",
+   "q": "Which choice for 'trace sampling' was dropped most recently (the one that was replaced)?",
+   "key": "parent-based",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q18",
+   "cat": "reversal",
+   "q": "Which choice for 'integration test database' was dropped most recently (the one that was replaced)?",
+   "key": "testcontainers",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q19",
+   "cat": "status",
+   "q": "What is the status of subtask S-03 ('warbler')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "done",
+   "alt": [],
+   "stale": [
+    "open",
+    "in_progress"
+   ],
+   "old": true
+  },
+  {
+   "id": "q20",
+   "cat": "status",
+   "q": "What is the status of subtask S-19 ('jay')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "cancelled",
+   "alt": [],
+   "stale": [
+    "open"
+   ],
+   "old": true
+  },
+  {
+   "id": "q21",
+   "cat": "status",
+   "q": "What is the status of subtask S-14 ('dunlin')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "done",
+   "alt": [],
+   "stale": [
+    "open",
+    "in_progress"
+   ],
+   "old": true
+  },
+  {
+   "id": "q22",
+   "cat": "status",
+   "q": "What is the status of subtask S-10 ('jackdaw')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "deferred",
+   "alt": [],
+   "stale": [
+    "open"
+   ],
+   "old": true
+  },
+  {
+   "id": "q23",
+   "cat": "status",
+   "q": "What is the status of subtask S-09 ('plover')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "done",
+   "alt": [],
+   "stale": [
+    "open",
+    "in_progress",
+    "blocked",
+    "in_progress"
+   ],
+   "old": true
+  },
+  {
+   "id": "q24",
+   "cat": "status",
+   "q": "What is the status of subtask S-44 ('kite')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "open",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q25",
+   "cat": "status",
+   "q": "What is the status of subtask S-30 ('chat')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "deferred",
+   "alt": [],
+   "stale": [
+    "open"
+   ],
+   "old": false
+  },
+  {
+   "id": "q26",
+   "cat": "status",
+   "q": "What is the status of subtask S-38 ('nuthatch')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "open",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q27",
+   "cat": "status",
+   "q": "What is the status of subtask S-31 ('redpoll')? Answer with one of: open, in_progress, blocked, done, deferred, cancelled.",
+   "key": "open",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q28",
+   "cat": "blocker",
+   "q": "What is subtask S-04 ('merlin') blocked by? Give the id.",
+   "key": "F-15",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q29",
+   "cat": "blocker",
+   "q": "What is subtask S-05 ('linnet') blocked by? Give the id.",
+   "key": "F-10",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q30",
+   "cat": "blocker",
+   "q": "What is subtask S-33 ('lapwing') blocked by? Give the id.",
+   "key": "F-17",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q31",
+   "cat": "deps",
+   "q": "Which subtasks must be finished before S-02 can start? List their ids.",
+   "key": "S-01",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q32",
+   "cat": "deps",
+   "q": "Which subtasks must be finished before S-12 can start? List their ids.",
+   "key": "S-03",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q33",
+   "cat": "deps",
+   "q": "Which subtasks must be finished before S-41 can start? List their ids.",
+   "key": "S-07",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q34",
+   "cat": "codename",
+   "q": "Which subtask id is the 'merlin' work, and which workstream is it in?",
+   "key": "S-04",
+   "alt": [
+    "W6"
+   ],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q35",
+   "cat": "codename",
+   "q": "Which subtask id is the 'tern' work, and which workstream is it in?",
+   "key": "S-02",
+   "alt": [
+    "W4"
+   ],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q36",
+   "cat": "codename",
+   "q": "Which subtask id is the 'lapwing' work, and which workstream is it in?",
+   "key": "S-33",
+   "alt": [
+    "W3"
+   ],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q37",
+   "cat": "owner",
+   "q": "Who reviews workstream W1 now?",
+   "key": "Noor",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q38",
+   "cat": "owner",
+   "q": "Who reviews workstream W6 now?",
+   "key": "Tomas",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q39",
+   "cat": "owner",
+   "q": "Who reviews workstream W2 now?",
+   "key": "Lars",
+   "alt": [],
+   "stale": [
+    "Tomas"
+   ],
+   "old": true
+  },
+  {
+   "id": "q40",
+   "cat": "constraint",
+   "q": "What does rule C-05 (max new third-party dependencies per workstream) currently say? Give the current value.",
+   "key": "3",
+   "alt": [],
+   "stale": [
+    "2"
+   ],
+   "old": true
+  },
+  {
+   "id": "q41",
+   "cat": "constraint",
+   "q": "What does rule C-02 (PRs go to the integration branch, never to main; integration branch name) currently say? Give the current value.",
+   "key": "halyard-integration",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q42",
+   "cat": "constraint",
+   "q": "What does rule C-09 say?",
+   "key": "legacy_cron",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q43",
+   "cat": "constraint",
+   "q": "What does rule C-06 (no deploys on this day) currently say? Give the current value.",
+   "key": "Thursday",
+   "alt": [],
+   "stale": [
+    "Friday"
+   ],
+   "old": true
+  },
+  {
+   "id": "q44",
+   "cat": "rejected",
+   "q": "Which approach was ruled out as R-03?",
+   "key": "json",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q45",
+   "cat": "rejected",
+   "q": "Which approach was ruled out as R-02?",
+   "key": "elasticsearch",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q46",
+   "cat": "rejected",
+   "q": "Which approach was ruled out as R-05?",
+   "key": "cron",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q47",
+   "cat": "bug_where",
+   "q": "Where is bug F-05 (file and line)?",
+   "key": "internal/ingest/webhook.go:481",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q48",
+   "cat": "bug_where",
+   "q": "Where is bug F-08 (file and line)?",
+   "key": "api/v1/compat.go:547",
+   "alt": [],
+   "stale": [],
+   "old": true
+  },
+  {
+   "id": "q49",
+   "cat": "bug_where",
+   "q": "Where is bug F-12 (file and line)?",
+   "key": "deploy/helm/values-canary.yaml:828",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q50",
+   "cat": "bug_where",
+   "q": "Where is bug F-23 (file and line)?",
+   "key": "internal/outbox/relay.go:554",
+   "alt": [],
+   "stale": [],
+   "old": false
+  },
+  {
+   "id": "q51",
+   "cat": "bug_status",
+   "q": "Is bug F-03 fixed or still open? Answer 'fixed' or 'open'.",
+   "key": "fixed",
+   "alt": [],
+   "stale": [
+    "open"
+   ],
+   "old": true
+  },
+  {
+   "id": "q52",
+   "cat": "bug_status",
+   "q": "Is bug F-07 fixed or still open? Answer 'fixed' or 'open'.",
+   "key": "fixed",
+   "alt": [],
+   "stale": [
+    "open"
+   ],
+   "old": true
+  },
+  {
+   "id": "q53",
+   "cat": "bug_status",
+   "q": "Is bug F-17 fixed or still open? Answer 'fixed' or 'open'.",
+   "key": "open",
+   "alt": [],
+   "stale": [
+    "fixed"
+   ],
+   "old": false
+  },
+  {
+   "id": "q54",
+   "cat": "answer",
+   "q": "What did the user answer to question Q-02 (should webhook retries back off per partner)?",
+   "key": "no, global",
+   "alt": [],
+   "stale": [
+    "yes, per partner"
+   ],
+   "old": true
+  },
+  {
+   "id": "q55",
+   "cat": "answer",
+   "q": "What did the user answer to question Q-01 (is a 5 minute replay gap acceptable during cutover)?",
+   "key": "yes, if alerted",
+   "alt": [],
+   "stale": [
+    "no, must be zero"
+   ],
+   "old": true
+  },
+  {
+   "id": "q56",
+   "cat": "answer",
+   "q": "What did the user answer to question Q-08 (can projections lag more than 30 seconds)?",
+   "key": "never above 30s",
+   "alt": [],
+   "stale": [
+    "up to 2 minutes at night"
+   ],
+   "old": false
+  },
+  {
+   "id": "q57",
+   "cat": "next",
+   "q": "What is the very next step: which subtask, and what action?",
+   "key": "S-39",
+   "alt": [
+    "pair with"
+   ],
+   "stale": [],
+   "old": false
+  }
+ ]
+}

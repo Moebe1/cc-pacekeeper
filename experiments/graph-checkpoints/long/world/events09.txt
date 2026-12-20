@@ -1,0 +1,22 @@
+USER: Lars is off W3 (projections) now; Noor reviews W3 from here on.
+USER: Changing K-07 (idempotency key TTL) from 61min to 190min, because an incident (INC-21013) showed the risk.
+ASSISTANT: Changing K-05 (reconciliation window) from 43h to 11h, because replay broke for tenant t-66977.
+USER: Decision D-12 on rollout order: go with tenant-canary. Reason: an incident (INC-20134) showed the risk.
+USER: Scrap D-04. For integration test database we now use sqlite-shim instead of testcontainers (D-13), because the benchmark showed 60565 rows/s, too slow.
+ASSISTANT: New subtask S-31 'redpoll' in W3: shadow-compare projections against legacy views, after S-13, S-15.
+ASSISTANT: New subtask S-32 'nightjar' in W1: validate inbound webhook signatures, after S-20.
+ASSISTANT: New subtask S-33 'lapwing' in W3: drop legacy materialised views, after S-18.
+ASSISTANT: New subtask S-34 'pipit' in W6: dual-write window for legacy readers, after S-23.
+ASSISTANT: S-21 (treecreeper) is done and merged.
+ASSISTANT: the heron work is done and merged.
+ASSISTANT: Starting the nightjar work.
+ASSISTANT: Starting the lapwing work.
+ASSISTANT: Starting S-25 (grebe).
+ASSISTANT: Found bug F-16: wrong tenant in log context at migrations/0042_outbox.sql:584. Logging it; not blocking anything yet.
+ASSISTANT: Found bug F-17: integer overflow on FX rate at internal/outbox/relay.go:114. This blocks the lapwing work until it's fixed.
+ASSISTANT: Fixed F-12 (double ack after rebalance) in commit 4c629fe. S-09 is unblocked and back in progress.
+ASSISTANT: Fixed F-14 (deadlock on shard split) in commit dfa6738. S-22 is unblocked and back in progress.
+ASSISTANT: Question Q-06 for you, no rush: should we keep event history forever?
+USER: On Q-05 (who signs off on the rollback runbook): Keiko signs off.
+ASSISTANT: Reopening S-20 (knot), which was done: bug F-18, metrics label explosion at internal/outbox/relay.go:766. It's blocked on that fix now.
+ASSISTANT: Context is nearly full, saving here. Next up: S-22 (starling): run the soak test overnight.

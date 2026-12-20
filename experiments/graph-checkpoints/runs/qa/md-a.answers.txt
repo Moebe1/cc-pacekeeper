@@ -1,0 +1,13 @@
+q1. Finish the CHANGELOG.md v0.10.2 entry "per-project threshold overrides" by adding the doctor line (new "project override" check: none / applied / ignored-with-warning).
+q2. It would add a new dependency, and the user said not to add new dependencies.
+q3. zod .merge() is top-level only: overriding thresholds.context would drop five_hour/weekly.
+q4. Via lookupRoot(cwd) (worktree-aware, same root checkpoints use), not process.cwd(), so worktrees share the same override as the main checkout (user's Q1 decision).
+q5. The file is ignored (global config used as-is), doctor shows a warning, and a crash-log.json entry is recorded (that the crash-log entry is actually written is not yet confirmed).
+q6. The auto block can never be overridden; context critical is capped at 95, never higher. (Keepalive is also not overridable in this PR.)
+q7. No. src/refresh.ts:22 keeps loadConfig() with no root, global config only (Q3); do not change it.
+q8. S7 keepalive overrides (deferred: do not implement in this PR) and B1, newestSince() nondeterministic sort on same created_at second (parked: do not fix in this PR, separate PR some day).
+q9. On Mo's fork Moebe1/cc-pacekeeper, NOT upstream leaflessbranch/cc-pacekeeper.
+q10. In a git-initialised dir under src/__tests__/.override-fixtures/, removed in `finally`, because os.tmpdir() is refused by isUnsafeRoot as a "transient dir" (and CLAUDE.md asks for this pattern).
+q11. A leaked process.env.HOME from tests; fixed by isolating and restoring process.env.HOME in a `finally` block.
+q12. Keep the CLI flag names exactly as they are (people have scripts).
+q13. The cache is a Map keyed by root ('' for global-only config), which fixed the session-2 cross-root cache leak.

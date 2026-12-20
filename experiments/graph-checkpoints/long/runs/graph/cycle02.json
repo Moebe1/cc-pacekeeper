@@ -1,0 +1,418 @@
+{
+ "version": 2,
+ "cycle": 2,
+ "nodes": [
+  {
+   "id": "G",
+   "type": "goal",
+   "text": "Here's the job. Project Halyard: move the 'ledgerd' payments service from direct writes on the Postgres monolith to an event-sourced design (transactional outbox, event bus, rebuilt read projections, nightly reconciliation), with zero lost or duplicated ledger entries, and roll it out tenant by tenant.",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "W1",
+   "type": "workstream",
+   "text": "ingest",
+   "owner": "Noor",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "W2",
+   "type": "workstream",
+   "text": "outbox",
+   "owner": "Tomas",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "W3",
+   "type": "workstream",
+   "text": "projections",
+   "owner": "Lars",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "W4",
+   "type": "workstream",
+   "text": "reconciliation",
+   "owner": "Bastian",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "W5",
+   "type": "workstream",
+   "text": "public API",
+   "owner": "Priya",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "W6",
+   "type": "workstream",
+   "text": "rollout and ops",
+   "owner": "Tomas",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "C-01",
+   "type": "constraint",
+   "text": "never write to ledger_entries outside the outbox transaction",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "C-02",
+   "type": "constraint",
+   "text": "PRs go to the integration branch, never to main",
+   "value": "halyard-integration",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "K-01",
+   "type": "setting",
+   "text": "outbox relay poll interval",
+   "value": "815ms",
+   "why": "user: the benchmark showed 19711 rows/s, too slow",
+   "born": 1,
+   "updated": 2,
+   "history": [
+    {
+     "cycle": 2,
+     "field": "value",
+     "from": "385ms"
+    },
+    {
+     "cycle": 2,
+     "field": "value",
+     "from": "530ms"
+    }
+   ]
+  },
+  {
+   "id": "K-02",
+   "type": "setting",
+   "text": "relay batch size",
+   "value": "2365 rows",
+   "why": "user: Priya measured 86707 errors per hour",
+   "born": 1,
+   "updated": 2,
+   "history": [
+    {
+     "cycle": 2,
+     "field": "value",
+     "from": "2446 rows"
+    }
+   ]
+  },
+  {
+   "id": "D-01",
+   "type": "decision",
+   "text": "trace sampling",
+   "value": "parent-based",
+   "why": "replay broke for tenant t-79941",
+   "status": "current",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "D-02",
+   "type": "decision",
+   "text": "event bus",
+   "value": "kafka",
+   "why": "the benchmark showed 17101 rows/s, too slow",
+   "status": "current",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "F-01",
+   "type": "finding",
+   "text": "UTF-8 BOM in acquirer file",
+   "where": "internal/outbox/purge.go:726",
+   "status": "fixed",
+   "born": 1,
+   "updated": 2,
+   "history": [
+    {
+     "cycle": 2,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "d893fb4"
+  },
+  {
+   "id": "F-02",
+   "type": "finding",
+   "text": "dropped header on redirect",
+   "where": "internal/recon/offsets.go:678",
+   "status": "fixed",
+   "born": 1,
+   "updated": 2,
+   "history": [
+    {
+     "cycle": 2,
+     "field": "status",
+     "from": "open"
+    }
+   ],
+   "value": "1ce38d2"
+  },
+  {
+   "id": "S-01",
+   "type": "subtask",
+   "text": "woodcock: report drift per tenant",
+   "status": "in_progress",
+   "born": 1,
+   "updated": 2,
+   "history": [
+    {
+     "cycle": 2,
+     "field": "status",
+     "from": "blocked"
+    }
+   ]
+  },
+  {
+   "id": "S-02",
+   "type": "subtask",
+   "text": "tern: add reconciliation dry-run",
+   "status": "open",
+   "born": 1,
+   "updated": 1,
+   "history": []
+  },
+  {
+   "id": "S-03",
+   "type": "subtask",
+   "text": "warbler: build the outbox relay",
+   "status": "done",
+   "born": 1,
+   "updated": 2,
+   "history": [
+    {
+     "cycle": 2,
+     "field": "status",
+     "from": "in_progress"
+    }
+   ]
+  },
+  {
+   "id": "S-04",
+   "type": "subtask",
+   "text": "merlin: cut over tenant batch A",
+   "status": "blocked",
+   "born": 1,
+   "updated": 2,
+   "history": [
+    {
+     "cycle": 2,
+     "field": "status",
+     "from": "open"
+    }
+   ]
+  },
+  {
+   "id": "C-03",
+   "type": "constraint",
+   "text": "test coverage must not drop below this floor",
+   "value": "81%",
+   "born": 2,
+   "updated": 2,
+   "history": []
+  },
+  {
+   "id": "C-04",
+   "type": "constraint",
+   "text": "keep v1 API response field names unchanged",
+   "born": 2,
+   "updated": 2,
+   "history": []
+  },
+  {
+   "id": "K-03",
+   "type": "setting",
+   "text": "bus partition count",
+   "value": "1303 partitions",
+   "why": "initial value, set by assistant for now (not user-specified)",
+   "born": 2,
+   "updated": 2,
+   "history": []
+  },
+  {
+   "id": "K-04",
+   "type": "setting",
+   "text": "projection rebuild parallelism",
+   "value": "787 workers",
+   "why": "initial value, set by assistant for now (not user-specified)",
+   "born": 2,
+   "updated": 2,
+   "history": []
+  },
+  {
+   "id": "D-03",
+   "type": "decision",
+   "text": "event serialization format",
+   "value": "protobuf",
+   "why": "Ines measured 98132 errors per hour",
+   "status": "current",
+   "born": 2,
+   "updated": 2,
+   "history": []
+  },
+  {
+   "id": "D-04",
+   "type": "decision",
+   "text": "integration test database",
+   "value": "testcontainers",
+   "why": "an incident (INC-51455) showed the risk",
+   "status": "current",
+   "born": 2,
+   "updated": 2,
+   "history": []
+  },
+  {
+   "id": "S-05",
+   "type": "subtask",
+   "text": "linnet: add projection rebuild CLI",
+   "status": "open",
+   "born": 2,
+   "updated": 2,
+   "history": []
+  },
+  {
+   "id": "S-06",
+   "type": "subtask",
+   "text": "avocet: normalise currency codes on ingest",
+   "status": "open",
+   "born": 2,
+   "updated": 2,
+   "history": []
+  },
+  {
+   "id": "S-07",
+   "type": "subtask",
+   "text": "martin: nightly reconcile ledger vs bank statements",
+   "status": "open",
+   "born": 2,
+   "updated": 2,
+   "history": []
+  },
+  {
+   "id": "F-03",
+   "type": "finding",
+   "text": "nil map on first callback",
+   "where": "internal/outbox/purge.go:196",
+   "status": "open",
+   "born": 2,
+   "updated": 2,
+   "history": []
+  },
+  {
+   "id": "NEXT",
+   "type": "next",
+   "text": "S-01 (woodcock): add the metric and dashboard panel",
+   "born": 2,
+   "updated": 2,
+   "history": []
+  }
+ ],
+ "edges": [
+  {
+   "from": "S-01",
+   "to": "W4",
+   "type": "part_of"
+  },
+  {
+   "from": "S-02",
+   "to": "W4",
+   "type": "part_of"
+  },
+  {
+   "from": "S-02",
+   "to": "S-01",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-03",
+   "to": "W2",
+   "type": "part_of"
+  },
+  {
+   "from": "S-04",
+   "to": "W6",
+   "type": "part_of"
+  },
+  {
+   "from": "S-04",
+   "to": "S-03",
+   "type": "depends_on"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-03",
+   "type": "relates"
+  },
+  {
+   "from": "S-05",
+   "to": "W3",
+   "type": "part_of"
+  },
+  {
+   "from": "S-05",
+   "to": "S-02",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-06",
+   "to": "W1",
+   "type": "part_of"
+  },
+  {
+   "from": "S-06",
+   "to": "S-05",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-06",
+   "to": "S-04",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-07",
+   "to": "W4",
+   "type": "part_of"
+  },
+  {
+   "from": "S-07",
+   "to": "S-01",
+   "type": "depends_on"
+  },
+  {
+   "from": "S-04",
+   "to": "F-03",
+   "type": "blocked_by"
+  },
+  {
+   "from": "NEXT",
+   "to": "S-01",
+   "type": "relates"
+  }
+ ]
+}

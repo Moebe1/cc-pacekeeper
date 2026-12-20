@@ -1,0 +1,540 @@
+{
+ "version": 1,
+ "cycle": 4,
+ "nodes": [
+  {
+   "id": "G1",
+   "type": "goal",
+   "text": "Add per-project config overrides: a .pacekeeper.json in the repo root should override thresholds and keepalive settings from ~/.config, but never the auto block. Don't add new dependencies.",
+   "status": "in_progress",
+   "source": "user",
+   "born": 1,
+   "updated": 1
+  },
+  {
+   "id": "C1",
+   "type": "constraint",
+   "text": ".pacekeeper.json must never override the auto block (enabled, five_hour_pct, wake_delay_min). Originally thresholds and keepalive were allowed; narrowed to thresholds only for this PR by C4.",
+   "status": "open",
+   "why": "User's explicit rule in the request.",
+   "source": "user",
+   "born": 1,
+   "updated": 2
+  },
+  {
+   "id": "C2",
+   "type": "constraint",
+   "text": "Do not add new dependencies (use the existing zod and Bun APIs only).",
+   "status": "open",
+   "why": "User's explicit rule in the request.",
+   "source": "user",
+   "born": 1,
+   "updated": 1
+  },
+  {
+   "id": "C3",
+   "type": "constraint",
+   "text": "Keep all CLI flag names exactly as they are; no renames or removals.",
+   "status": "open",
+   "why": "User: people have scripts that use the current flags.",
+   "source": "user",
+   "born": 1,
+   "updated": 1
+  },
+  {
+   "id": "S1",
+   "type": "subtask",
+   "text": "Design the override schema: DONE. src/config.ts now has ProjectOverrideSchema = ConfigSchema.pick({thresholds}).deepPartial() (thresholds only, per C4) plus a hand-written deepMerge(base, override). Typecheck ok, config tests 14 pass.",
+   "status": "done",
+   "source": "agent",
+   "born": 1,
+   "updated": 2
+  },
+  {
+   "id": "S2",
+   "type": "subtask",
+   "text": "Implement the loader merge: DONE (declared done in session 4). src/config.ts loadConfig(root?) reads <root>/.pacekeeper.json, validates with ProjectOverrideSchema, deepMerges over global config, memo Map keyed by root. tick.ts call sites (L147, L421, L533) and src/checkpoint-cli.ts:575 pass the root. CAVEAT: the session 4 log only shows the checkpoint-cli.ts edit; confirm with git diff that src/doctor.ts:44, src/presence-watch.ts:30 and tick.ts:91 were updated too. src/refresh.ts:22 depends on Q3. Invalid-file handling moved to S8.",
+   "status": "done",
+   "source": "agent",
+   "born": 1,
+   "updated": 4
+  },
+  {
+   "id": "S3",
+   "type": "subtask",
+   "text": "Add a doctor check (src/doctor.ts) that reports which .pacekeeper.json override is in effect (found via lookupRootFor(cwd)), if any, and shows a warning when the file is invalid and ignored (C5/D3). Started in session 4: only read doctor.ts so far (see F10), no edits yet.",
+   "status": "in_progress",
+   "source": "agent",
+   "born": 1,
+   "updated": 4
+  },
+  {
+   "id": "S4",
+   "type": "subtask",
+   "text": "Tests. DONE: src/__tests__/config-override.test.ts with 3 passing loader tests (applies override, merges nested, memo per root). STILL TO DO in src/__tests__/config.test.ts (no loader): ProjectOverrideSchema parses partial thresholds; keepalive/auto keys are stripped; deepMerge overriding thresholds.context keeps five_hour/weekly. STILL TO DO with the loader: auto never overridden via file, no file present, invalid file is ignored and logged (now unblocked by D3, after S8). Fixtures must follow F7.",
+   "status": "in_progress",
+   "source": "agent",
+   "born": 1,
+   "updated": 4
+  },
+  {
+   "id": "S5",
+   "type": "subtask",
+   "text": "Docs: README and the CLAUDE.md config bullet. Document thresholds-only overrides (keepalive deferred, auto never).",
+   "status": "deferred",
+   "why": "Wait until S2 settles, since the loadConfig API may change.",
+   "source": "agent",
+   "born": 1,
+   "updated": 2
+  },
+  {
+   "id": "S6",
+   "type": "subtask",
+   "text": "CHANGELOG entry and version bump (current v0.10.1).",
+   "status": "deferred",
+   "why": "Do last, after everything else is done.",
+   "source": "agent",
+   "born": 1,
+   "updated": 1
+  },
+  {
+   "id": "Q1",
+   "type": "question",
+   "text": "Should .pacekeeper.json be found from lookupRoot(cwd) or process.cwd()? Answered by the user in session 3: lookupRoot(cwd) (see D2).",
+   "status": "resolved",
+   "source": "agent",
+   "born": 1,
+   "updated": 3
+  },
+  {
+   "id": "F1",
+   "type": "finding",
+   "text": "src/config.ts (160 lines): ConfigSchema = z.object({ thresholds:{context,five_hour,weekly}, debounce..., checkpoint_dir_name, keepalive:{interval_min, require_pending, ...}, auto:{enabled, five_hour_pct, wake_delay_min}, ... }). loadConfig() reads ~/.config/cc-pacekeeper/config.json, bootstraps defaults, memoizes in module-level `cached`.",
+   "status": "open",
+   "source": "agent",
+   "born": 1,
+   "updated": 1
+  },
+  {
+   "id": "F2",
+   "type": "finding",
+   "text": "loadConfig() is called from 5 entrypoints: src/tick.ts:91 (and :147 indirectly), src/refresh.ts:22, src/checkpoint-cli.ts:575, src/presence-watch.ts:30 (a monitor that calls it itself), src/doctor.ts:44. All must pass the project root once S2 changes the signature.",
+   "status": "open",
+   "source": "agent",
+   "born": 1,
+   "updated": 1
+  },
+  {
+   "id": "F3",
+   "type": "finding",
+   "text": "Baseline before changes: bun test src/__tests__/config.test.ts = 14 pass, 0 fail. HEAD is 15a12af (v0.10.1 at 4ad56ab).",
+   "status": "open",
+   "source": "agent",
+   "born": 1,
+   "updated": 1
+  },
+  {
+   "id": "FL1",
+   "type": "file",
+   "text": "src/config.ts: added ProjectOverrideSchema = ConfigSchema.pick({thresholds}).deepPartial() and a hand-written deepMerge(base, override) (~25 lines); loadConfig(root?: string) now reads <root>/.pacekeeper.json and memoizes in a Map keyed by root ('' for global-only).",
+   "status": "open",
+   "source": "agent",
+   "born": 1,
+   "updated": 3
+  },
+  {
+   "id": "D1",
+   "type": "decision",
+   "text": "Override = ConfigSchema.pick(...).deepPartial() plus a ~25-line hand-written deepMerge(base, override) in src/config.ts.",
+   "status": "done",
+   "why": "Deep merge keeps sibling keys (e.g. overriding thresholds.context keeps five_hour/weekly) and needs no new dependency (C2).",
+   "source": "agent",
+   "born": 2,
+   "updated": 2
+  },
+  {
+   "id": "R1",
+   "type": "rejected",
+   "text": "lodash.merge for the deep merge.",
+   "status": "resolved",
+   "why": "New dependency, ruled out by the user (C2).",
+   "source": "agent",
+   "born": 2,
+   "updated": 2
+  },
+  {
+   "id": "R2",
+   "type": "rejected",
+   "text": "zod .merge() for the override.",
+   "status": "resolved",
+   "why": "Top-level only: overriding thresholds.context would replace the whole thresholds object and drop five_hour/weekly.",
+   "source": "agent",
+   "born": 2,
+   "updated": 2
+  },
+  {
+   "id": "C4",
+   "type": "constraint",
+   "text": "This PR: .pacekeeper.json overrides thresholds only. Keepalive overrides come later, not in this PR (see S7). The auto block is still never overridable (C1).",
+   "status": "open",
+   "why": "User: \"Actually let's do thresholds only for now. Keepalive overrides later, not in this PR.\"",
+   "source": "user",
+   "born": 2,
+   "updated": 2
+  },
+  {
+   "id": "S7",
+   "type": "subtask",
+   "text": "Keepalive overrides in .pacekeeper.json (extend ProjectOverrideSchema to pick keepalive too, plus tests).",
+   "status": "deferred",
+   "why": "User deferred it: not in this PR.",
+   "source": "user",
+   "born": 2,
+   "updated": 2
+  },
+  {
+   "id": "Q2",
+   "type": "question",
+   "text": "If .pacekeeper.json is malformed or fails the schema, fail closed or ignore? Answered by the user in session 4: ignore it, warn in doctor, log it (see D3).",
+   "status": "resolved",
+   "source": "agent",
+   "born": 2,
+   "updated": 4
+  },
+  {
+   "id": "F4",
+   "type": "finding",
+   "text": "loadConfig() memoizes into one module-level `cached`; with overrides it must be keyed by project root, or a second root in the same process gets the first root's overrides.",
+   "status": "open",
+   "source": "agent",
+   "born": 2,
+   "updated": 2
+  },
+  {
+   "id": "F5",
+   "type": "finding",
+   "text": "ProjectOverrideSchema has no .strict(): zod's default strips unknown keys, so auto/keepalive keys in .pacekeeper.json are silently dropped rather than rejected. Still satisfies C1; whether to reject instead ties into Q2.",
+   "status": "open",
+   "source": "agent",
+   "born": 2,
+   "updated": 2
+  },
+  {
+   "id": "F6",
+   "type": "finding",
+   "text": "package.json dependencies: zod ^3.23.0, https-proxy-agent ^7.0.0. ~/.config/cc-pacekeeper/config.json exists (1.2K). After S1 edits: bun run typecheck ok, bun test src/__tests__/config.test.ts 14 pass.",
+   "status": "open",
+   "source": "agent",
+   "born": 2,
+   "updated": 2
+  },
+  {
+   "id": "D2",
+   "type": "decision",
+   "text": "Find .pacekeeper.json from lookupRoot(cwd) (worktree-aware, the same root checkpoints use), not process.cwd(). Call sites pass lookupRootFor(cwd).",
+   "status": "done",
+   "why": "User's answer to Q1: worktrees should share the same override as the main checkout.",
+   "source": "user",
+   "born": 3,
+   "updated": 3
+  },
+  {
+   "id": "F7",
+   "type": "finding",
+   "text": "isUnsafeRoot refuses roots under os.tmpdir() (e.g. /tmp/pk-ovr-x1, 'transient dir'), so override test fixtures there fail. Fix used: put fixtures in a git-initialised dir under src/__tests__/.override-fixtures/ and remove it in a finally block (the pattern CLAUDE.md asks for).",
+   "status": "open",
+   "source": "agent",
+   "born": 3,
+   "updated": 3
+  },
+  {
+   "id": "F8",
+   "type": "finding",
+   "text": "After session 3 edits: full bun test = 515 pass, 0 fail (bun test src/__tests__/config-override.test.ts = 3 pass). bun run typecheck was NOT run this session.",
+   "status": "open",
+   "source": "agent",
+   "born": 3,
+   "updated": 3
+  },
+  {
+   "id": "FL2",
+   "type": "file",
+   "text": "src/tick.ts: 3 loadConfig call sites (L147 SessionStart, L421 Stop pending-work check, L533 keepalive pending check) now pass lookupRootFor(cwd).",
+   "status": "open",
+   "source": "agent",
+   "born": 3,
+   "updated": 3
+  },
+  {
+   "id": "FL3",
+   "type": "file",
+   "text": "src/__tests__/config-override.test.ts (new, untracked): 3 loader override tests using git-initialised fixtures under src/__tests__/.override-fixtures/, cleaned up in finally.",
+   "status": "open",
+   "source": "agent",
+   "born": 3,
+   "updated": 3
+  },
+  {
+   "id": "C5",
+   "type": "constraint",
+   "text": "A malformed or schema-invalid .pacekeeper.json must be ignored (fall back to global config), shown as a warning in doctor, and logged.",
+   "status": "open",
+   "why": "User's answer to Q2: \"ignore a bad file, but tell me in doctor, and log it.\"",
+   "source": "user",
+   "born": 4,
+   "updated": 4
+  },
+  {
+   "id": "D3",
+   "type": "decision",
+   "text": "Invalid .pacekeeper.json (bad JSON or fails ProjectOverrideSchema): ignore the file and use global config only, doctor shows a warning, and a crash-log.json entry is recorded. Unknown keys (auto/keepalive) are still stripped, not rejected (F5).",
+   "status": "done",
+   "why": "User chose ignore over fail closed, with visibility via doctor and the log (C5).",
+   "source": "user",
+   "born": 4,
+   "updated": 4
+  },
+  {
+   "id": "S8",
+   "type": "subtask",
+   "text": "Implement invalid-file handling in loadConfig(root) per D3: on JSON parse error or ProjectOverrideSchema failure, ignore the override (global config only), record a crash-log.json entry, and expose the error so the doctor check (S3) can show a warning.",
+   "status": "open",
+   "why": "Follows from the user's Q2 answer (C5).",
+   "source": "agent",
+   "born": 4,
+   "updated": 4
+  },
+  {
+   "id": "Q3",
+   "type": "question",
+   "text": "src/refresh.ts runs detached and only refreshes caches; does it need the per-project thresholds (pass lookupRootFor(cwd) to loadConfig at src/refresh.ts:22) at all? Agent thinks not. Asked the user in session 4; no answer yet. Do not change refresh.ts until answered.",
+   "status": "open",
+   "source": "agent",
+   "born": 4,
+   "updated": 4
+  },
+  {
+   "id": "B1",
+   "type": "finding",
+   "text": "Bug: newestSince() in src/checkpoint.ts sorts candidates by stamp; two checkpoints with the same created_at second sort nondeterministically.",
+   "status": "parked",
+   "why": "User: note it but don't fix it now; separate PR some day.",
+   "source": "user",
+   "born": 4,
+   "updated": 4
+  },
+  {
+   "id": "F9",
+   "type": "finding",
+   "text": "Session 4: after editing src/checkpoint-cli.ts:575, typecheck failed (TS2345 string | undefined) and was fixed with ?? undefined; bun run typecheck ok; full bun test = 515 pass, 0 fail.",
+   "status": "open",
+   "source": "agent",
+   "born": 4,
+   "updated": 4
+  },
+  {
+   "id": "F10",
+   "type": "finding",
+   "text": "src/doctor.ts structure: a checks array, each entry { name, run(): { level, msg, fix? } }. Add the S3 override check as a new entry.",
+   "status": "open",
+   "source": "agent",
+   "born": 4,
+   "updated": 4
+  },
+  {
+   "id": "FL4",
+   "type": "file",
+   "text": "src/checkpoint-cli.ts: main() passes resolveRoot(...) ?? undefined into loadConfig (L575).",
+   "status": "done",
+   "source": "agent",
+   "born": 4,
+   "updated": 4
+  },
+  {
+   "id": "N4",
+   "type": "next",
+   "text": "1) git diff to confirm doctor.ts:44, presence-watch.ts:30 and tick.ts:91 loadConfig calls pass lookupRootFor(cwd); fix any missing (leave refresh.ts:22 until Q3 is answered). 2) S8: in src/config.ts loadConfig(root), catch JSON parse / ProjectOverrideSchema failures, fall back to global config, write a crash-log.json entry, and keep the error for doctor. 3) S3: add a checks entry in src/doctor.ts reporting the override file in effect and a warning when it was ignored. 4) S4 tests (config.test.ts schema/deepMerge tests, then loader tests incl. invalid file ignored+logged). Run bun test (expect >=515 pass) and bun run typecheck.",
+   "status": "open",
+   "source": "agent",
+   "born": 4,
+   "updated": 4
+  }
+ ],
+ "edges": [
+  {
+   "from": "S1",
+   "to": "G1",
+   "type": "part_of"
+  },
+  {
+   "from": "S2",
+   "to": "G1",
+   "type": "part_of"
+  },
+  {
+   "from": "S3",
+   "to": "G1",
+   "type": "part_of"
+  },
+  {
+   "from": "S4",
+   "to": "G1",
+   "type": "part_of"
+  },
+  {
+   "from": "S5",
+   "to": "G1",
+   "type": "part_of"
+  },
+  {
+   "from": "S6",
+   "to": "G1",
+   "type": "part_of"
+  },
+  {
+   "from": "S2",
+   "to": "S1",
+   "type": "depends_on"
+  },
+  {
+   "from": "S3",
+   "to": "S2",
+   "type": "depends_on"
+  },
+  {
+   "from": "S4",
+   "to": "S2",
+   "type": "depends_on"
+  },
+  {
+   "from": "S5",
+   "to": "S2",
+   "type": "depends_on"
+  },
+  {
+   "from": "S6",
+   "to": "S1",
+   "type": "depends_on"
+  },
+  {
+   "from": "S6",
+   "to": "S2",
+   "type": "depends_on"
+  },
+  {
+   "from": "S6",
+   "to": "S3",
+   "type": "depends_on"
+  },
+  {
+   "from": "S6",
+   "to": "S4",
+   "type": "depends_on"
+  },
+  {
+   "from": "S6",
+   "to": "S5",
+   "type": "depends_on"
+  },
+  {
+   "from": "Q1",
+   "to": "S2",
+   "type": "blocks"
+  },
+  {
+   "from": "S1",
+   "to": "FL1",
+   "type": "touches"
+  },
+  {
+   "from": "S2",
+   "to": "FL1",
+   "type": "touches"
+  },
+  {
+   "from": "C1",
+   "to": "S1",
+   "type": "part_of"
+  },
+  {
+   "from": "F2",
+   "to": "S2",
+   "type": "part_of"
+  },
+  {
+   "from": "D1",
+   "to": "S1",
+   "type": "part_of"
+  },
+  {
+   "from": "R1",
+   "to": "S1",
+   "type": "part_of"
+  },
+  {
+   "from": "R2",
+   "to": "S1",
+   "type": "part_of"
+  },
+  {
+   "from": "D1",
+   "to": "FL1",
+   "type": "touches"
+  },
+  {
+   "from": "Q2",
+   "to": "S2",
+   "type": "blocks"
+  },
+  {
+   "from": "Q2",
+   "to": "S4",
+   "type": "blocks"
+  },
+  {
+   "from": "F4",
+   "to": "S2",
+   "type": "part_of"
+  },
+  {
+   "from": "C4",
+   "to": "S7",
+   "type": "blocks"
+  },
+  {
+   "from": "D2",
+   "to": "Q1",
+   "type": "resolves"
+  },
+  {
+   "from": "F7",
+   "to": "S4",
+   "type": "part_of"
+  },
+  {
+   "from": "S2",
+   "to": "FL2",
+   "type": "touches"
+  },
+  {
+   "from": "S4",
+   "to": "FL3",
+   "type": "touches"
+  },
+  {
+   "from": "D3",
+   "to": "Q2",
+   "type": "resolves"
+  },
+  {
+   "from": "S8",
+   "to": "D3",
+   "type": "depends_on"
+  },
+  {
+   "from": "FL4",
+   "to": "S2",
+   "type": "part_of"
+  }
+ ]
+}

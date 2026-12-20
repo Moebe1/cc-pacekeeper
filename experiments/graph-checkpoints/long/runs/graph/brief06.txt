@@ -1,0 +1,22 @@
+You are taking part in an experiment that simulates one Claude Code session in a very long engineering task. Play it straight: you are the Claude that did this session's work and must now save a checkpoint, because the context window is nearly full. The user will then clear the session, and a brand-new session that sees ONLY your checkpoint will carry on. Anything it needs must be in the checkpoint.
+
+Read only the files named below. Do not open, list or search any other file or directory, and do not use scripts or grep to skim: read files with the Read tool, in chunks with offset/limit until you reach the end.
+
+1. At the start of this session you resumed this checkpoint (rendered from a graph). Read all of it: /home/claude/cc-pacekeeper/experiments/graph-checkpoints/long/runs/graph/cycle05.render.md
+2. This is everything that happened in this session, a long transcript. Read all of it, start to end: /home/claude/cc-pacekeeper/experiments/graph-checkpoints/long/runs/transcripts/session06.txt
+
+3. Save the checkpoint as graph ops. The checkpoint is a graph; you never rewrite it. You write a JSON array of ops; code applies them to the previous graph, and every node you do not touch is kept exactly as it was. So send only what changed or is new this session.
+   Ops:
+   {"op":"add","node":{"id":"S-07","type":"subtask","text":"kestrel: validate webhook signatures","status":"open"}}
+   {"op":"set","id":"S-07","set":{"status":"done"}}            (set changes any of: text, status, value, owner, why, where, answer; old values are kept as history automatically)
+   {"op":"link","from":"S-07","to":"W1","type":"part_of"}       (edge types: depends_on, blocked_by, supersedes, part_of, touches, relates)
+   {"op":"unlink","from":"S-07","to":"S-03","type":"depends_on"}
+   {"op":"supersede","old":"D-03","node":{"id":"D-09","text":"event bus","value":"nats","why":"..."}}   (a reversed decision or replaced rule: old one is kept and marked superseded)
+   {"op":"next","text":"the very next concrete step","subtask":"S-07"}   (exactly one per save; replaces the previous next)
+   Node types: goal, constraint, workstream, subtask, setting, decision, rejected, question, finding, next, note.
+   Statuses: open, in_progress, blocked, done, deferred, cancelled (subtasks); current, superseded (decisions); open, answered (questions); open, fixed (bugs).
+   Conventions: use the task's own ids (S-07, D-03, K-02, C-04, F-05, Q-02, R-01, W3) as node ids. Goal node id G, text = the user's request verbatim; it is locked after the first save. Settings: type setting, text = name, value = current value with unit, why = reason for the last change. Rules: type constraint, value = the variable part if any. Workstreams: type workstream, owner = reviewer. Decisions: type decision, text = topic, value = choice, why = reason. Rejected approaches: type rejected, why = reason. Bugs: type finding, text = cause, where = file:line, value = fix commit once fixed. Questions: answer = the user's answer. Subtasks: link part_of to their workstream, depends_on to prerequisites; a blocked subtask must have a blocked_by edge to the bug, question or subtask blocking it (it is removed automatically when you set another status).
+4. Write the ops to /home/claude/cc-pacekeeper/experiments/graph-checkpoints/long/runs/graph/cycle06.ops.json, then run:
+   bun /home/claude/cc-pacekeeper/experiments/graph-checkpoints/long/cli2.ts apply /home/claude/cc-pacekeeper/experiments/graph-checkpoints/long/runs/graph/cycle05.json /home/claude/cc-pacekeeper/experiments/graph-checkpoints/long/runs/graph/cycle06.ops.json 6 /home/claude/cc-pacekeeper/experiments/graph-checkpoints/long/runs/graph/cycle06.json
+   If it prints errors, nothing was saved: fix the ops file and run apply again until it prints "saved". Warnings are worth fixing too. You may look up any existing node with: bun /home/claude/cc-pacekeeper/experiments/graph-checkpoints/long/cli2.ts show /home/claude/cc-pacekeeper/experiments/graph-checkpoints/long/runs/graph/cycle05.json <id>
+5. Reply with only: DONE <number of ops> <number of apply attempts>.

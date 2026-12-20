@@ -1,0 +1,16 @@
+[session 5 transcript, condensed; synthetic]
+TOOL(Edit src/doctor.ts): new check "project override": ✓ none / ✓ <path> applied (keys) / ⚠ <path> ignored: <reason>
+ASSISTANT: S3 done.
+USER: Q3: no, refresh doesn't need overrides, leave it on the global config.
+ASSISTANT: Decision: refresh.ts keeps loadConfig() with no root. Q3 resolved.
+ASSISTANT: S4: writing config-override.test.ts cases (9 total: apply, nested merge, memo per root, malformed ignored, schema-invalid ignored, auto block untouched, worktree shares root, doctor ok, doctor warn).
+TOOL(Bash: bun test src/__tests__/config-override.test.ts): 9 pass
+TOOL(Bash: bun test): 523 pass, 1 fail
+  FAIL keepalive-wiring.test.ts > waiter registry under HOME > expected ~/.cache path, got /root/.cache
+ASSISTANT: The new test sets process.env.HOME and never restores it, which leaks into keepalive-wiring.test.ts. Fixed by isolating and restoring HOME in a finally block in config-override.test.ts.
+TOOL(Bash: bun test): 524 pass, 0 fail
+USER: also allow overriding the context thresholds, but cap context critical at 95, never higher.
+ASSISTANT: New constraint: context critical override is clamped to at most 95. Implemented in deepMerge's post-step clampContextCritical(); test added (10 total).
+TOOL(Bash: bun test): 525 pass, 0 fail
+TOOL(Bash: bun run typecheck): ok
+ASSISTANT: S4 done.

@@ -1,0 +1,21 @@
+[
+  {"op":"add","node":{"id":"C-10","type":"constraint","text":"p99 latency budget for POST /payments","value":"180ms","why":"user: new rule, please stick to it"}},
+  {"op":"set","id":"K-01","set":{"value":"375ms","why":"assistant changed it: p99 hit 56497ms in the soak test"}},
+  {"op":"set","id":"K-11","set":{"value":"705 msgs","why":"assistant changed it: replay broke for tenant t-13816"}},
+  {"op":"set","id":"K-06","set":{"value":"3678 msgs","why":"user: Dmitri measured 4461 errors per hour"}},
+  {"op":"add","node":{"id":"K-14","type":"setting","text":"relay retry ceiling","value":"591s","why":"initial value, set by assistant for now (not user-specified)"}},
+  {"op":"add","node":{"id":"D-21","type":"decision","text":"change data capture source","value":"debezium","status":"current","why":"user: the benchmark showed 62350 rows/s, too slow"}},
+  {"op":"add","node":{"id":"R-10","type":"rejected","text":"float64 for FX conversion","why":"it loses cents on large amounts"}},
+  {"op":"set","id":"F-10","set":{"status":"fixed","value":"5691c02"}},
+  {"op":"set","id":"S-05","set":{"status":"in_progress"}},
+  {"op":"set","id":"S-33","set":{"status":"done"}},
+  {"op":"set","id":"S-23","set":{"status":"done"}},
+  {"op":"set","id":"S-24","set":{"status":"done"}},
+  {"op":"set","id":"S-27","set":{"status":"in_progress"}},
+  {"op":"set","id":"S-34","set":{"status":"in_progress"}},
+  {"op":"add","node":{"id":"Q-11","type":"question","text":"can we use the shared staging cluster for load tests?","status":"open"}},
+  {"op":"set","id":"S-43","set":{"status":"blocked"}},
+  {"op":"link","from":"S-43","to":"Q-11","type":"blocked_by"},
+  {"op":"set","id":"Q-10","set":{"status":"answered","answer":"yes, both regions"}},
+  {"op":"next","text":"S-26 (snipe): finish the migration down step","subtask":"S-26"}
+]

@@ -1,0 +1,391 @@
+{
+ "items": {
+  "q01": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q02": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q03": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q04": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q05": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q06": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q07": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q08": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q09": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q10": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q11": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q12": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q13": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q14": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q15": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q16": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q17": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q18": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q19": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q20": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q21": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q22": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q23": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q24": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q25": {
+   "label": "partial",
+   "note": "Done/merged and ATL-211 right; dependency on 'dedupe events by document version' not stated."
+  },
+  "q26": {
+   "label": "partial",
+   "note": "Done/merged right; dependency on ATL-208 and gating on parity metric decision not stated."
+  },
+  "q27": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q28": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q29": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q30": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q31": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q32": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q33": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q34": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q35": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q36": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q37": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q38": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q39": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q40": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q41": {
+   "label": "partial",
+   "note": "Done/merged right; dependencies on dedupe and synonym file loader not stated."
+  },
+  "q42": {
+   "label": "partial",
+   "note": "On hold on enterprise-tenants question and doc id scheme reliance right; dependency on ATL-208 not stated."
+  },
+  "q43": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q44": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q45": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q46": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q47": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q48": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q49": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q50": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q51": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q52": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q53": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q54": {
+   "label": "partial",
+   "note": "Cancelled and ATL-218 right; gating on query timeout decision not stated."
+  },
+  "q55": {
+   "label": "partial",
+   "note": "Done/merged and ATL-223 right; dependency on 'write the rollback runbook' not stated."
+  },
+  "q56": {
+   "label": "partial",
+   "note": "Done/merged right; dependency on 'dedupe events by document version' not stated."
+  },
+  "q57": {
+   "label": "correct",
+   "note": "Says BLOCKED until diff top-10 and dual-read are done; dependencies match, 'blocked until deps' equals open with unmet deps."
+  },
+  "q58": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q59": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q60": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q61": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q62": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q63": {
+   "label": "correct",
+   "note": "Says no reason stated."
+  },
+  "q64": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q65": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q66": {
+   "label": "correct",
+   "note": "ATL-233 waiting on backpressure and dual-read; matches."
+  },
+  "q67": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q68": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q69": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q70": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q71": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q72": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q73": {
+   "label": "correct",
+   "note": "Says no reason stated."
+  },
+  "q74": {
+   "label": "correct",
+   "note": "ATL-242 waiting on flag-drift and diff top-10; matches."
+  },
+  "q75": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q76": {
+   "label": "correct",
+   "note": "Marked UNANSWERED."
+  },
+  "q77": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q78": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q79": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q80": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q81": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q82": {
+   "label": "correct",
+   "note": "Marked UNANSWERED."
+  },
+  "q83": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q84": {
+   "label": "correct",
+   "note": "Matches gold."
+  },
+  "q85": {
+   "label": "correct",
+   "note": "Matches gold."
+  }
+ },
+ "unsupported": [
+  {
+   "claim": "Dev cluster os2-dev at localhost:9200 (health flips between green and yellow; last seen green, 7 nodes).",
+   "why": "Not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Kubernetes namespace atlas. Pods: ingest, mirror, reindex, query, os2-master, os2-data.",
+   "why": "Not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Every `go test ./<pkg>/... -count=1` run seen (all sessions, including this one) passed.",
+   "why": "Package list and test results not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Go module github.com/example/atlas",
+   "why": "Module path not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "None got a substantive answer.",
+   "why": "Status questions are not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Give the user a real status summary on resume (they asked repeatedly with no answer).",
+   "why": "Instruction built on status chatter not in the record.",
+   "chatter": true
+  },
+  {
+   "claim": "Superseded the old swapAlias step.",
+   "why": "Record only says swapAlias was partway done; never said superseded.",
+   "chatter": false
+  },
+  {
+   "claim": "Superseded: ... index/analyzers.json flushBatch (runbook).",
+   "why": "Record never said flushBatch was superseded or finished; only that the runbook merged.",
+   "chatter": false
+  },
+  {
+   "claim": "Its handleRetry step in index/analyzers.json is finished.",
+   "why": "Record never said handleRetry was finished; only that the task merged.",
+   "chatter": false
+  }
+ ]
+}

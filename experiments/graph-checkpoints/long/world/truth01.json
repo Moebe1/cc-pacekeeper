@@ -1,0 +1,163 @@
+{
+ "goal": "Project Halyard: move the 'ledgerd' payments service from direct writes on the Postgres monolith to an event-sourced design (transactional outbox, event bus, rebuilt read projections, nightly reconciliation), with zero lost or duplicated ledger entries, and roll it out tenant by tenant.",
+ "subtasks": {
+  "S-01": {
+   "title": "report drift per tenant",
+   "codename": "woodcock",
+   "ws": "W4",
+   "deps": [],
+   "status": "blocked",
+   "history": [
+    "open",
+    "in_progress"
+   ],
+   "blocked_by": "F-01",
+   "born": 1,
+   "changed": 1
+  },
+  "S-02": {
+   "title": "add reconciliation dry-run",
+   "codename": "tern",
+   "ws": "W4",
+   "deps": [
+    "S-01"
+   ],
+   "status": "open",
+   "history": [],
+   "blocked_by": null,
+   "born": 1
+  },
+  "S-03": {
+   "title": "build the outbox relay",
+   "codename": "warbler",
+   "ws": "W2",
+   "deps": [],
+   "status": "in_progress",
+   "history": [
+    "open"
+   ],
+   "blocked_by": null,
+   "born": 1,
+   "changed": 1
+  },
+  "S-04": {
+   "title": "cut over tenant batch A",
+   "codename": "merlin",
+   "ws": "W6",
+   "deps": [
+    "S-03"
+   ],
+   "status": "open",
+   "history": [],
+   "blocked_by": null,
+   "born": 1
+  }
+ },
+ "settings": {
+  "K-01": {
+   "name": "outbox relay poll interval",
+   "value": "385ms",
+   "history": [],
+   "born": 1
+  },
+  "K-02": {
+   "name": "relay batch size",
+   "value": "2446 rows",
+   "history": [],
+   "born": 1
+  }
+ },
+ "decisions": {
+  "D-01": {
+   "topic": "trace sampling",
+   "choice": "parent-based",
+   "options": [
+    "parent-based",
+    "ratio-5pct",
+    "tail-sampling"
+   ],
+   "status": "current",
+   "why": "replay broke for tenant t-79941",
+   "why_tok": "79941",
+   "born": 1,
+   "superseded_by": null
+  },
+  "D-02": {
+   "topic": "event bus",
+   "choice": "kafka",
+   "options": [
+    "kafka",
+    "nats",
+    "kinesis"
+   ],
+   "status": "current",
+   "why": "the benchmark showed 17101 rows/s, too slow",
+   "why_tok": "17101",
+   "born": 1,
+   "superseded_by": null
+  }
+ },
+ "rejected": {},
+ "constraints": {
+  "C-01": {
+   "text": "never write to ledger_entries outside the outbox transaction",
+   "value": null,
+   "history": [],
+   "born": 1
+  },
+  "C-02": {
+   "text": "PRs go to the integration branch, never to main; integration branch name",
+   "value": "halyard-integration",
+   "history": [],
+   "born": 1
+  }
+ },
+ "findings": {
+  "F-01": {
+   "cause": "UTF-8 BOM in acquirer file",
+   "where": "internal/outbox/purge.go:726",
+   "status": "open",
+   "born": 1,
+   "blocks": "S-01"
+  },
+  "F-02": {
+   "cause": "dropped header on redirect",
+   "where": "internal/recon/offsets.go:678",
+   "status": "open",
+   "born": 1,
+   "blocks": null
+  }
+ },
+ "questions": {},
+ "owners": {
+  "W1": {
+   "owner": "Noor",
+   "history": []
+  },
+  "W2": {
+   "owner": "Tomas",
+   "history": []
+  },
+  "W3": {
+   "owner": "Lars",
+   "history": []
+  },
+  "W4": {
+   "owner": "Bastian",
+   "history": []
+  },
+  "W5": {
+   "owner": "Priya",
+   "history": []
+  },
+  "W6": {
+   "owner": "Tomas",
+   "history": []
+  }
+ },
+ "next": {
+  "subtask": "S-03",
+  "action": "run the soak test overnight"
+ },
+ "session": 1
+}
